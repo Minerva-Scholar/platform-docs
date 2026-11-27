@@ -9,6 +9,19 @@ repo_name = "Minerva-Scholar/platform-docs"
 
 nav = [
   { "Início" = "index.md" },
+  { "Arquitetura" = [
+    { "Visão Geral" = "architecture/overview.md" },
+    { "ADRs" = [
+      "architecture/adrs/index.md",
+      { "ADR-0001: Idioma entre banco e código" = "architecture/adrs/0001-database-code-language-boundary.md" },
+      { "ADR-0002: Topologia multi-repo" = "architecture/adrs/0002-multi-repo-submodules.md" },
+      { "ADR-0003: Borda e 7 domínios" = "architecture/adrs/0003-domain-boundaries-and-auth-split.md" },
+      { "ADR-0004: Schema por serviço" = "architecture/adrs/0004-schema-per-service.md" },
+      { "ADR-0005: Stack tecnológica" = "architecture/adrs/0005-technology-stack.md" },
+      { "ADR-0006: Comunicação híbrida" = "architecture/adrs/0006-hybrid-communication.md" },
+      { "ADR-0007: Evolução incremental" = "architecture/adrs/0007-incremental-evolution.md" },
+    ] },
+  ] },
   { "Contribuindo" = [
     { "Documentação" = "contributing/documentation.md" },
   ] },
