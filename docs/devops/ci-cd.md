@@ -16,7 +16,18 @@ flowchart LR
 
 ---
 
-## 2. CI — Microsserviços e Gateway
+## 2. Centralização com Reusable Workflows
+
+!!! info "Decisão"
+    A lógica dos pipelines dos microsserviços é centralizada como **Reusable Workflows (`workflow_call`)** no repositório especial da organização **`Minerva-Scholar/.github`**.
+
+    - Cada microsserviço mantém apenas um arquivo chamador mínimo em `.github/workflows/` para disparar os gatilhos (`push`, `pull_request`), referenciando o workflow central (ex.: `uses: Minerva-Scholar/.github/.github/workflows/java-service-ci.yml@v1`).
+    
+    **OBS.:** Se o repositório `.github` for privado, é necessário habilitar o acesso interno da organização em *Settings → Actions → General → Access*.
+
+---
+
+## 3. CI — Microsserviços e Gateway
 
 !!! info "Decisão"
     Disparado em `pull_request` e `push` na branch `develop`:
@@ -26,7 +37,7 @@ flowchart LR
 
 ---
 
-## 3. CI — Repositório Agregador (`platform`)
+## 4. CI — Repositório Agregador (`platform`)
 
 !!! info "Decisão"
     Disparado em `pull_request` e `push` na branch `develop`:
@@ -36,7 +47,7 @@ flowchart LR
 
 ---
 
-## 4. CD — Release e Publicação de Imagens
+## 5. CD — Release e Publicação de Imagens
 
 !!! info "Decisão"
     Disparado no **merge** de um Pull Request de `develop` para `main` cujo título siga o padrão `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>` ([Gitflow e PRs](../contributing/gitflow.md)):
@@ -49,7 +60,7 @@ flowchart LR
 
 ---
 
-## 5. CI/CD — Documentação (`platform-docs`)
+## 6. CI/CD — Documentação (`platform-docs`)
 
 !!! info "Decisão"
     - **Em `pull_request` para `main`:** executa `uv sync --frozen` e `uv run zensical build --clean` para validar o build.
