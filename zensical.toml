@@ -24,8 +24,12 @@ nav = [
       { "ADR-0008: Nomenclatura e layout" = "architecture/adrs/0008-naming-and-repository-layout.md" },
     ] },
   ] },
+  { "DevOps" = [
+    { "CI/CD" = "devops/ci-cd.md" },
+  ] },
   { "Contribuindo" = [
     { "Documentação" = "contributing/documentation.md" },
+    { "Gitflow e PRs" = "contributing/gitflow.md" },
   ] },
 ]
 
