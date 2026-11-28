@@ -3,7 +3,7 @@
 Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Scholar**, com seu contexto, a escolha feita e suas consequências.
 
 !!! info "Decisão"
-    ADRs são imutáveis após aceitos. Quando uma decisão muda, cria-se um novo ADR que marca o anterior como **Substituído**.
+    Alterações ou detalhamentos de um assunto já documentado são registrados diretamente no ADR existente, adicionando uma entrada no **sumário de revisões** no topo do documento. Novos ADRs são criados apenas para assuntos novos ou substituições estruturais.
 
 ## Índice de ADRs
 
@@ -16,3 +16,4 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
 | [ADR-0005](0005-technology-stack.md) | Stack tecnológica de referência | Aceito |
 | [ADR-0006](0006-hybrid-communication.md) | Comunicação híbrida (síncrona e assíncrona) | Aceito |
 | [ADR-0007](0007-incremental-evolution.md) | Evolução incremental (*Measure first*) | Aceito |
+| [ADR-0008](0008-naming-and-repository-layout.md) | Nomenclatura de repositórios, serviços e pacotes | Aceito |

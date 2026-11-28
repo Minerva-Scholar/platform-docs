@@ -1,0 +1,41 @@
+# ADR-0008: Nomenclatura de Repositórios, Serviços e Pacotes
+
+- **Status:** Aceito
+- **Data:** 2026-11-27
+
+## Contexto
+
+Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md)), dos 7 domínios de negócio separados de `auth` ([ADR-0003](0003-domain-boundaries-and-auth-split.md)) e da fronteira de idioma banco (`pt-BR`) / código (`en`) ([ADR-0001](0001-database-code-language-boundary.md)), é necessário padronizar nomes de repositórios, submodules, diretórios de infraestrutura e pacotes Java antes da criação dos serviços.
+
+## Decisão
+
+!!! info "Decisão"
+    ### 1. Repositórios na organização `Minerva-Scholar`
+
+    Microsserviços utilizam sufixo `-service`; repositórios de plataforma, gateway e documentação utilizam nome direto:
+
+    - **Plataforma e borda:** `platform`, `platform-docs`, `gateway`, `auth-service`
+    - **Domínios de negócio:**
+
+    | Schema (banco em `pt-BR`) | Nome técnico (`en`) | Repositório | Pacote Java (`groupId` / base) |
+    | --- | --- | --- | --- |
+    | `pessoas` | `people` | `people-service` | `org.minervascholar.people` |
+    | `docencia` | `faculty` | `faculty-service` | `org.minervascholar.faculty` |
+    | `academico` | `academic` | `academic-service` | `org.minervascholar.academic` |
+    | `matriculas` | `enrollment` | `enrollment-service` | `org.minervascholar.enrollment` |
+    | `agenda_academica` | `academic-schedule` | `academic-schedule-service` | `org.minervascholar.academicschedule` |
+    | `espacos` | `spaces` | `spaces-service` | `org.minervascholar.spaces` |
+    | `reservas` | `booking` | `booking-service` | `org.minervascholar.booking` |
+
+    Para `gateway` e `auth-service`, os pacotes seguem o mesmo prefixo: `org.minervascholar.gateway` e `org.minervascholar.auth`.
+
+    ### 2. Layout do agregador `platform/`
+
+    - **Submodules de serviços:** montados em `platform/services/<nome>/`.
+    - **Infraestrutura compartilhada:** concentrada em `platform/infra/` (Compose, observabilidade, configurações de banco).
+    - **`edge` (Nginx):** mantido em `platform/infra/edge/`, sem repositório separado.
+
+## Consequências
+
+- **Positivas:** padronização uniforme entre GitHub, submodules, diretórios locais e pacotes Maven (`org.minervascholar.*`), evitando colisões de nomes na organização e dispensando um repositório dedicado apenas para configuração do Nginx.
+- **Negativas:** nomes de repositórios ligeiramente mais longos devido ao sufixo `-service`, e remoção do hífen no pacote Java de `academic-schedule` (`academicschedule`) por restrição da linguagem.

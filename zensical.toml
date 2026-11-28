@@ -20,6 +20,7 @@ nav = [
       { "ADR-0005: Stack tecnológica" = "architecture/adrs/0005-technology-stack.md" },
       { "ADR-0006: Comunicação híbrida" = "architecture/adrs/0006-hybrid-communication.md" },
       { "ADR-0007: Evolução incremental" = "architecture/adrs/0007-incremental-evolution.md" },
+      { "ADR-0008: Nomenclatura e layout" = "architecture/adrs/0008-naming-and-repository-layout.md" },
     ] },
   ] },
   { "Contribuindo" = [
