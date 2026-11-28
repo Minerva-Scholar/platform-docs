@@ -60,7 +60,15 @@ flowchart LR
 
 ---
 
-## 6. CI/CD — Documentação (`platform-docs`)
+## 6. CI/CD — Bibliotecas Java (`java-service-starter`)
+
+!!! info "Decisão"
+    - **CI (`develop` e PRs):** executa `./mvnw verify` via `java-library-ci.yml`.
+    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>`):** define a versão `X.Y.Z` no `pom.xml`, executa `./mvnw deploy` publicando o artefato no **GitHub Packages** (`org.minervascholar:minerva-service-starter:X.Y.Z`) com `GITHUB_TOKEN` e cria a tag Git `vX.Y.Z`.
+
+---
+
+## 7. CI/CD — Documentação (`platform-docs`)
 
 !!! info "Decisão"
     - **Em `pull_request` para `main`:** executa `uv sync --frozen` e `uv run zensical build --clean` para validar o build.

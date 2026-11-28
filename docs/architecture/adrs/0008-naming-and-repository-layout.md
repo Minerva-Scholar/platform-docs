@@ -3,6 +3,12 @@
 - **Status:** Aceito
 - **Data:** 2026-11-27
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-11-28 | Adicionados os repositórios de suporte à engenharia de serviços Java: `java-service-template` e `java-service-starter` (`org.minervascholar:minerva-service-starter`). |
+
 ## Contexto
 
 Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md)), dos 7 domínios de negócio separados de `auth` ([ADR-0003](0003-domain-boundaries-and-auth-split.md)) e da fronteira de idioma banco (`pt-BR`) / código (`en`) ([ADR-0001](0001-database-code-language-boundary.md)), é necessário padronizar nomes de repositórios, submodules, diretórios de infraestrutura e pacotes Java antes da criação dos serviços.
@@ -15,6 +21,7 @@ Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md
     Microsserviços utilizam sufixo `-service`; repositórios de plataforma, gateway e documentação utilizam nome direto:
 
     - **Plataforma e borda:** `platform`, `platform-docs`, `gateway`, `auth-service`
+    - **Suporte a serviços Java:** `java-service-template` (template de criação de novos serviços) e `java-service-starter` (biblioteca Spring Boot compartilhada `org.minervascholar:minerva-service-starter`)
     - **Domínios de negócio:**
 
     | Schema (banco em `pt-BR`) | Nome técnico (`en`) | Repositório | Pacote Java (`groupId` / base) |

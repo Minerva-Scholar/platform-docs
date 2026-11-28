@@ -3,26 +3,29 @@
 - **Status:** Aceito
 - **Data:** 2026-11-27
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-11-28 | Fixadas as versões iniciais da stack Java: Java 21 LTS, Spring Boot `4.1.3`, Spring Cloud `2025.1.5`, Maven Wrapper e PostgreSQL 17. |
+
 ## Contexto
 
-O Minerva-Scholar utiliza como referência a arquitetura apresentada na disciplina (edições 2026.2 e 2027.1). Definir uma stack base única reduz atrito entre repositórios e garante alinhamento com os padrões de observabilidade, testes de carga e entrega contínua.
+O Minerva-Scholar utiliza como referência a arquitetura apresentada na disciplina (edições 2026.2 e 2027.1). Definir uma stack base única reduz atrito entre repositórios e garante alinhamento com os padrões de observabilidade e entrega contínua.
 
 ## Decisão
 
 !!! info "Decisão"
     Adota-se a seguinte stack de referência:
 
-    - **Serviços principais:** Java 21 (LTS), Spring Boot, Spring Cloud (incluindo Spring Cloud Gateway) e Maven.
+    - **Serviços principais:** Java 21 (LTS), Spring Boot `4.1.3`, Spring Cloud `2025.1.5` (incluindo Spring Cloud Gateway) e Maven Wrapper (`mvnw`).
     - **Convenção Java:** sem Lombok; DTOs modelados como Java `record`.
     - **Serviços auxiliares (quando aplicável):** Python 3.12 com FastAPI e `uv`.
-    - **Dados e mensageria:** PostgreSQL, Redis e Apache Kafka em modo KRaft.
+    - **Dados e mensageria:** PostgreSQL 17, Redis e Apache Kafka em modo KRaft (introduzidos sob demanda conforme [ADR-0007](0007-incremental-evolution.md)).
     - **Borda e observabilidade:** Nginx, OpenTelemetry e `grafana/otel-lgtm`.
-    - **Ambiente local e carga:** Docker Compose e k6.
+    - **Ambiente local:** Docker Compose.
 
 ## Consequências
 
-- **Positivas:** alinhamento direto com a referência da disciplina, ecossistema maduro para microsserviços e observabilidade padronizada via OpenTelemetry.
+- **Positivas:** linha Spring Boot `4.1.x` com suporte OSS até julho/2027, compatibilidade oficial com Spring Cloud `2025.1.5` e starters modularizados do Boot 4 (`spring-boot-starter-flyway`, Jackson 3, `springdoc-openapi 3.x`).
 - **Negativas:** maior consumo de memória em ambiente local quando muitos serviços JVM sobem simultaneamente, mitigado pela evolução incremental ([ADR-0007](0007-incremental-evolution.md)).
-
-!!! question "Em aberto"
-    As versões exatas de Spring Boot / Spring Cloud e a estratégia de orquestração em nuvem serão fixadas na inicialização do primeiro serviço.
