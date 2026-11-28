@@ -9,6 +9,7 @@ repo_name = "Minerva-Scholar/platform-docs"
 
 nav = [
   { "Início" = "index.md" },
+  { "Roadmap" = "roadmap.md" },
   { "Arquitetura" = [
     { "Visão Geral" = "architecture/overview.md" },
     { "ADRs" = [
