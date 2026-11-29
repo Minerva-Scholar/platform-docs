@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-11-28 | Adicionado **Keycloak** como gestor de identidade (IdP) oficial na camada de plataforma. |
 | 2026-11-28 | Fixadas as versões iniciais da stack Java: Java 21 LTS, Spring Boot `4.1.3`, Spring Cloud `2025.1.5`, Maven Wrapper e PostgreSQL 17. |
 
 ## Contexto
@@ -22,7 +23,7 @@ O Minerva-Scholar utiliza como referência a arquitetura apresentada na discipli
     - **Convenção Java:** sem Lombok; DTOs modelados como Java `record`.
     - **Serviços auxiliares (quando aplicável):** Python 3.12 com FastAPI e `uv`.
     - **Dados e mensageria:** PostgreSQL 17, Redis e Apache Kafka em modo KRaft (introduzidos sob demanda conforme [ADR-0007](0007-incremental-evolution.md)).
-    - **Borda e observabilidade:** Nginx, OpenTelemetry e `grafana/otel-lgtm`.
+    - **Borda, identidade e observabilidade:** Nginx, Keycloak (IdP), OpenTelemetry e `grafana/otel-lgtm`.
     - **Ambiente local:** Docker Compose.
 
 ## Consequências

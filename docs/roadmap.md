@@ -7,7 +7,7 @@ Ordem planejada de construção incremental dos serviços e capacidades do **Min
 
 ## V1
 
-- `platform` (Docker Compose, PostgreSQL e `infra/edge` Nginx)
+- `platform` (Docker Compose, PostgreSQL, Keycloak e `infra/edge` Nginx)
 - `gateway`
 - `auth-service`
 - `people-service`

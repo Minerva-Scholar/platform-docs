@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-11-28 | Adotado Keycloak como IdP já na V1: `auth-service` atua como camada anticorrupção stateless (sem schema próprio) e `id_usuario` referencia o UUID (`sub`) do usuário no Keycloak. |
 | 2026-11-28 | Definida a direção do vínculo lógico entre `auth-service` e `people-service`: `people-service` guarda `id_usuario` (`user_id`, sem FK), mantendo `auth-service` agnóstico a dados de negócio. |
 
 ## Contexto
@@ -18,9 +19,9 @@ A modelagem inicial agrupa `tb_usuario` junto às entidades cadastrais em `pesso
 !!! info "Decisão"
     A arquitetura separa explicitamente:
 
-    - **Camada de borda e plataforma:** `edge` (Nginx), `gateway` (Spring Cloud Gateway) e `auth` (credenciais, autenticação e emissão de tokens — retirando a responsabilidade de `tb_usuario` do domínio `pessoas`).
+    - **Camada de borda e plataforma:** `edge` (Nginx), `gateway` (Spring Cloud Gateway), **Keycloak** (gestor de identidade / IdP) e `auth-service` (camada anticorrupção stateless sobre o Keycloak, sem banco próprio).
     - **Domínios de negócio:** mantêm-se os **7 domínios** como serviços independentes (`pessoas`, `docencia`, `academico`, `matriculas`, `agenda_academica`, `espacos`, `reservas`), construídos gradualmente.
-    - **Vínculo `auth-service` ↔ `people-service`:** `people-service` armazena o identificador lógico `id_usuario` (`user_id`, sem FK) em `tb_pessoa`. O `auth-service` permanece 100% agnóstico a dados cadastrais ou de negócio, tratando exclusivamente de identidade de acesso.
+    - **Vínculo `auth-service` ↔ `people-service`:** `people-service` armazena o identificador lógico `id_usuario` (`user_id`, sem FK), correspondendo ao UUID (`sub`) do usuário no Keycloak. O `auth-service` e o Keycloak permanecem 100% agnósticos a dados cadastrais ou de negócio.
 
 ## Consequências
 
