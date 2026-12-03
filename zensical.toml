@@ -12,6 +12,7 @@ nav = [
   { "Roadmap" = "roadmap.md" },
   { "Arquitetura" = [
     { "Visão Geral" = "architecture/overview.md" },
+    { "Autenticação e Autorização" = "architecture/auth-flow.md" },
     { "ADRs" = [
       "architecture/adrs/index.md",
       { "ADR-0001: Idioma entre banco e código" = "architecture/adrs/0001-database-code-language-boundary.md" },
