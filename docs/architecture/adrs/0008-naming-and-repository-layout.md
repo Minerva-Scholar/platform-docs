@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-12-02 | Padronizado o repositório do gateway como `gateway-service` e explicitado que o sufixo `-service` se aplica apenas ao nome do repositório/submódulo, enquanto o nome técnico do serviço, artefato Maven e serviço Docker é curto (`gateway`, `auth`, `people`, etc.). |
 | 2026-11-28 | Adicionados os repositórios de suporte à engenharia de serviços Java: `java-service-template` e `java-service-starter` (`org.minervascholar:minerva-service-starter`). |
 
 ## Contexto
@@ -18,9 +19,9 @@ Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md
 !!! info "Decisão"
     ### 1. Repositórios na organização `Minerva-Scholar`
 
-    Microsserviços utilizam sufixo `-service`; repositórios de plataforma, gateway e documentação utilizam nome direto:
+    Todos os serviços (incluindo gateway e autenticação) utilizam sufixo `-service` no **nome do repositório e do submódulo**; repositórios de plataforma e documentação utilizam nome direto. No código, artefato Maven (`artifactId`), `spring.application.name`, rotas HTTP e nomes de serviços na rede Docker, utiliza-se o **nome técnico curto** sem sufixo (`gateway`, `auth`, `people`, etc.):
 
-    - **Plataforma e borda:** `platform`, `platform-docs`, `gateway`, `auth-service`
+    - **Plataforma e borda:** `platform`, `platform-docs`, `gateway-service`, `auth-service`
     - **Suporte a serviços Java:** `java-service-template` (template de criação de novos serviços) e `java-service-starter` (biblioteca Spring Boot compartilhada `org.minervascholar:minerva-service-starter`)
     - **Domínios de negócio:**
 
@@ -34,7 +35,7 @@ Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md
     | `espacos` | `spaces` | `spaces-service` | `org.minervascholar.spaces` |
     | `reservas` | `booking` | `booking-service` | `org.minervascholar.booking` |
 
-    Para `gateway` e `auth-service`, os pacotes seguem o mesmo prefixo: `org.minervascholar.gateway` e `org.minervascholar.auth`.
+    Para `gateway-service` e `auth-service`, os nomes técnicos são `gateway` e `auth`, e os pacotes seguem o mesmo prefixo: `org.minervascholar.gateway` e `org.minervascholar.auth`.
 
     ### 2. Layout do agregador `platform/`
 
