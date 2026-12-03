@@ -18,3 +18,4 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
 | [ADR-0007](0007-incremental-evolution.md) | Evolução incremental (*Measure first*) | Aceito |
 | [ADR-0008](0008-naming-and-repository-layout.md) | Nomenclatura de repositórios, serviços e pacotes | Aceito |
 | [ADR-0009](0009-multitenancy-identity-and-rbac.md) | Modelo de multi-tenancy, identidade e RBAC | Aceito |
+| [ADR-0010](0010-frontend-architecture-and-design-system.md) | Arquitetura frontend (Micro Frontends) e Design System | Aceito |
