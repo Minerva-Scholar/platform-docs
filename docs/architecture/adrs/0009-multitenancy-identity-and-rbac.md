@@ -3,6 +3,12 @@
 - **Status:** Aceito
 - **Data:** 2026-11-29
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-12-03 | Registrado que na V1 o schema de domínio `pessoas` (`people-service`) inicia sem coluna `tenant_id`, mantendo a infraestrutura de multi-tenancy (`tenant_id` no Keycloak e header `X-Tenant-Id` no gateway/starter) pronta para ativação nas fases seguintes. |
+
 ## Contexto
 
 O Minerva-Scholar precisa suportar múltiplas instituições de ensino isoladas, separar claramente a experiência e as contas de alunos e funcionários (permitindo acúmulo de funções dentro de cada mundo) e aplicar controle de acesso granular sem inflar o tamanho do JWT trafegado entre cliente e `gateway`.
