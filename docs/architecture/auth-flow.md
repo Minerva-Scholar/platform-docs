@@ -109,7 +109,7 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 
 | Categoria | Rotas | Comportamento no `gateway` |
 | --- | --- | --- |
-| **Públicas** | `GET /gateway/health`, `GET /auth/health`, `POST /auth/v1/login`, `POST /auth/v1/refresh`, `POST /auth/v1/logout` | Encaminhadas sem exigir `Authorization: Bearer` (cabeçalhos `X-User-*` ainda são sanitizados). |
+| **Públicas** | `GET /gateway/health`, `GET /auth/health`, `GET /people/health`, `POST /auth/v1/login`, `POST /auth/v1/refresh`, `POST /auth/v1/logout` | Encaminhadas sem exigir `Authorization: Bearer` (cabeçalhos `X-User-*` ainda são sanitizados). |
 | **Internas (bloqueadas)** | Qualquer rota contendo `/internal/` (ex.: `/auth/v1/internal/users/{id}/permissions`) | Bloqueadas na borda com `403 Forbidden` (`type: "forbidden"`). Acessíveis apenas entre containers na `minerva-net`. |
 | **JWKS (privado)** | `GET /auth/v1/.well-known/jwks.json` | Não é pública externamente; consumida apenas pelo `gateway` na rede interna. |
 | **Protegidas** | Demais rotas (ex.: `GET /auth/v1/me`, `POST /auth/v1/users`, `/people/v1/**`) | Exigem JWT RS256 válido; enriquecidas com os cabeçalhos confiáveis antes do encaminhamento. |
