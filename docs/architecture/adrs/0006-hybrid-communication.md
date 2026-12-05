@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-12-05 | Formalizada a convenção de paginação REST **`0`-based** (`page >= 0`, envelope `PageResponse<T>`), mantendo a eventual conversão para índices `1`-based de UI centralizada no frontend (`@minerva-scholar/web-contracts`). |
 | 2026-11-29 | Incluídos os headers `X-Tenant-Id` e `X-Account-Type` e o encapsulamento de JWKS + permissões filtradas por serviço no `gateway` ([ADR-0009](0009-multitenancy-identity-and-rbac.md)). |
 | 2026-11-28 | Fechada a adoção do **Keycloak** como IdP (emissor de JWT RS256 e JWKS), mantendo `auth-service` como camada anticorrupção stateless. |
 | 2026-11-28 | Detalhados os contratos transversais: erros RFC 9457, versionamento `/<service>/v1/...` sem rewrite no gateway, JWT RS256/JWKS com headers `X-User-*`, `X-Request-Id`, timeouts, `Idempotency-Key`, health check e padrões Kafka (Outbox, idempotência, DLT, envelope e tópicos). Registrado estudo futuro de Keycloak como IdP. |
@@ -23,6 +24,7 @@ Com o isolamento estrito de schemas ([ADR-0004](0004-schema-per-service.md)), to
     ### 1. Comunicação síncrona (HTTP/REST)
 
     - **Erros e respostas:** erros no padrão **RFC 9457** (`application/problem+json`, via `ProblemDetail`); `POST` que cria recurso retorna `201 Created` com header `Location`.
+    - **Paginação (`0`-based):** listagens paginadas utilizam índice **`0`-based** (`page >= 0`, padrão `0`, `size` padrão `20`) alinhado ao Spring Data e retornam o envelope padronizado `PageResponse<T>` (`content`, `page`, `size`, `totalElements`, `totalPages`). A conversão entre índices `0`-based da API e `1`-based de interface/URLs do navegador é responsabilidade centralizada da camada de contratos do frontend (`@minerva-scholar/web-contracts`).
     - **Rotas e versionamento:** versionamento *major* independente por serviço na URI no formato `/<service>/v1/...` (ex.: `/people/v1/...`, `/booking/v1/...`), criando nova versão apenas em *breaking changes*. Cada serviço já atende sob seu prefixo e o `gateway` encaminha **sem *path rewrite*** (`/<service>/**`).
     - **Autenticação e identidade:** **Keycloak** atua como IdP emitindo **JWT RS256** leve; `auth-service` atua como camada anticorrupção (*stateless*) expondo `/auth/v1/**` (incluindo `GET /auth/v1/.well-known/jwks.json` e resolução interna de permissões); o `gateway` valida o token localmente via JWKS em cache, **remove qualquer header `X-User-*`, `X-Tenant-Id` ou `X-Account-Type` enviado pelo cliente** e injeta `X-User-Id`, `X-User-Email`, `X-Tenant-Id`, `X-Account-Type` e `X-User-Scope` (filtrado para o serviço de destino, conforme [ADR-0009](0009-multitenancy-identity-and-rbac.md)).
     - **Rastreabilidade, resiliência e saúde:**
