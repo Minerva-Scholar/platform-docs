@@ -29,6 +29,7 @@ nav = [
   ] },
   { "DevOps" = [
     { "CI/CD" = "devops/ci-cd.md" },
+    { "Observabilidade" = "devops/observability.md" },
   ] },
   { "Contribuindo" = [
     { "Documentação" = "contributing/documentation.md" },
