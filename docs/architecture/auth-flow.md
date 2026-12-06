@@ -114,10 +114,12 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 | **JWKS (privado)** | `GET /auth/v1/.well-known/jwks.json` | Não é pública externamente; consumida apenas pelo `gateway` na rede interna. |
 | **Protegidas** | Demais rotas (ex.: `GET /auth/v1/me`, `POST /auth/v1/users`, `/people/v1/**`) | Exigem JWT RS256 válido; enriquecidas com os cabeçalhos confiáveis antes do encaminhamento. |
 
-### Resolução de permissões cross-service no bootstrap (`GET /auth/v1/me`)
+### Resolução de perfil de conta e permissões cross-service no bootstrap (`GET /auth/v1/me`)
 
-- Enquanto o `gateway` continua injetando em `X-User-Scope` **apenas** as permissões do serviço destino em cada requisição de API (preservando o isolamento definido na [ADR-0009](adrs/0009-multitenancy-identity-and-rbac.md)), o endpoint `GET /auth/v1/me` no `auth-service` agrega diretamente no Keycloak as permissões efetivas do usuário autenticado em **todos os clients de serviço de domínio** (`bearerOnly: true`, como `auth`, `people` e futuros domínios), excluindo clients não-API (como `minerva-grafana` e `minerva-api`).
-- O campo `scopes` de `MeResponse` devolve essa lista plana, deduplicada e ordenada (`["auth:users:read", "people:read", ...]`), permitindo ao frontend (`web-shell` e MFEs) filtrar menus, rotas e ações de UI com uma única chamada de bootstrap sem inflar o JWT externo.
+- Enquanto o `gateway` continua injetando em `X-User-Scope` **apenas** as permissões do serviço destino em cada requisição de API (preservando o isolamento definido na [ADR-0009](adrs/0009-multitenancy-identity-and-rbac.md)), o endpoint `GET /auth/v1/me` no `auth-service` consulta diretamente o Keycloak (reutilizando um único token de serviço) para retornar:
+  - os dados básicos de conta do usuário (`username`, `firstName` e `lastName`), úteis inclusive para contas técnicas/administrativas sem pessoa vinculada no `people-service`;
+  - as permissões efetivas agregadas em **todos os clients de serviço de domínio** (`bearerOnly: true`, como `auth`, `people` e futuros domínios), excluindo clients não-API (como `minerva-grafana` e `minerva-api`).
+- O campo `scopes` de `MeResponse` devolve essa lista plana, deduplicada e ordenada (`["auth:users:read", "people:read", ...]`), permitindo ao frontend (`web-shell` e MFEs) exibir a identificação da conta e filtrar menus, rotas e ações de UI com uma única chamada de bootstrap sem inflar o JWT externo.
 - A autorização efetiva no backend continua dependendo exclusivamente do cabeçalho `X-User-Scope` injetado pelo `gateway`.
 
 ---
