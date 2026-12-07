@@ -36,7 +36,8 @@ flowchart TB
 | **Erros HTTP (RFC 9457)** | Handler global exibe toast para falhas não opt-out | Opta por tratamento local de formulários com `SKIP_GLOBAL_HTTP_ERROR_HANDLING` + `extractFieldErrors` | Define `ProblemDetail`, `PROBLEM_TYPES`, `parseProblemDetail` e `extractFieldErrors` | — |
 | **Paginação (`1`-based ↔ `0`-based)** | — | Trabalha sempre em `1`-based usando `createPageParams` e `normalizePageResponse` | Faz a mediação `1`-based (UI) ↔ `0`-based (API REST) | `mnv-pagination` (`1`-based) |
 | **Toasts e Snackbars** | Provê `MNV_NOTIFICATION_BUS` delegando ao `web-ui` | Dispara notificações injetando `MNV_NOTIFICATION_BUS` | Define `NotificationBus`, `ToastOptions` e `SnackbarOptions` | `MnvToastService` e `MnvSnackbarService` |
-| **Tema e Brand (`Light`/`Dark`/`System`)** | Inicializa `provideMnvTheme` e expõe seletor em `/settings` | Nunca altera tema global; usa apenas tokens semânticos CSS | — | `MnvThemeService`, `tokens.css` e `theme.css` |
+| **Tema e Brand (`Light`/`Dark`/`System`)** | Inicializa `provideMnvTheme`, carrega fontes, ícones, `preflight` e tokens globais, e expõe seletor em `/settings` | Nunca altera tema global nem duplica fontes/ícones/`preflight`; usa apenas tokens semânticos CSS | — | `MnvThemeService`, `tokens.css` e `theme.css` |
+| **Utilitários Tailwind CSS v4** | Compila utilitários usados pelo próprio shell | Empacota seus próprios utilitários no bundle federado `./Routes` via componente wrapper com `ViewEncapsulation.None` | — | `styles/theme.css` (mapeamento `@theme`) |
 | **Navegação e Moldura** | Renderiza `mnv-sidebar`, seletor de módulos, `Início`, `/settings` e fallback de MFE offline | Expõe `./Manifest` (`MfeModuleDescriptor`) e `./Routes` | Define `MfeModuleDescriptor` e filtros de acesso | `mnv-sidebar` e subcomponentes |
 
 ---
@@ -96,8 +97,8 @@ const context = new HttpContext().set(SKIP_GLOBAL_HTTP_ERROR_HANDLING, true);
     - As APIs REST do backend permanecem **0-based** (`PageResponse.page` começa em `0`).
     - Os componentes visuais (`mnv-pagination`) e as telas dos MFEs operam sempre em **1-based**.
     - O `@minerva-scholar/web-contracts` centraliza a mediação sem duplicar tipos:
-      - `createPageParams({ page, size }, filters)` recebe `page` **1-based** e serializa `page - 1` (`0`-based) no `HttpParams`.
-      - `normalizePageResponse(response)` recebe o `PageResponse<T>` da API e devolve o mesmo tipo com `page` convertido para **1-based**.
+        - `createPageParams({ page, size }, filters)` recebe `page` **1-based** e serializa `page - 1` (`0`-based) no `HttpParams`.
+        - `normalizePageResponse(response)` recebe o `PageResponse<T>` da API e devolve o mesmo tipo com `page` convertido para **1-based**.
 
 ### 4.3. Disparo de toasts e snackbars pelos MFEs
 
@@ -139,9 +140,10 @@ notifications.snackbar({
 
   - O `web-shell` **não conhece em código quais nem quantos MFEs existem**; a lista de remotes vive exclusivamente em `/federation.manifest.json`.
   - Na inicialização da aplicação no navegador, o `web-shell` testa cada `remoteEntry.json` listado em `/federation.manifest.json` individualmente com timeout curto para que **um MFE offline nunca impeça o carregamento dos demais**. Como `remoteEntry.json` é servido sem cache (`no-cache`), atualizações no `./Manifest` de um MFE já conectado passam a valer no próximo recarregamento da aba sem reiniciar ou rebuildar o `web-shell`.
-  - O `MfeRegistryService` carrega `./Manifest` de cada remote alcançável via `Promise.allSettled`, **registra dinamicamente a rota raiz (`basePath` → `./Routes`) no roteador via `router.resetConfig`**, aplica `filterAccessibleModules` conforme os escopos/tipo de conta do usuário e oculta do seletor `<select>` módulos sem nenhuma página acessível.
+  - O `MfeRegistryService` carrega `./Manifest` de cada remote alcançável via `Promise.allSettled`, **registra dinamicamente a rota raiz (`basePath` → `./Routes`) no roteador via `router.resetConfig`**, aplica `filterAccessibleModules` conforme os escopos/tipo de conta do usuário e exclui das opções módulos sem nenhuma página acessível (mantendo o seletor visível em estado desabilitado com `"Nenhum módulo disponível"` quando nenhum módulo estiver acessível ou online).
   - Trocar o módulo no seletor navega automaticamente para a primeira rota acessível (`findFirstAccessibleRoute`), e navegar por URL sincroniza o módulo selecionado.
   - Caso o carregamento de `./Routes` falhe em runtime, `loadRemoteRoutes` exibe o fallback gracioso de módulo indisponível sem quebrar o shell.
+  - O usuário pode **recarregar a descoberta de módulos em runtime sem reiniciar a página** pelo botão de recarregamento ao lado do seletor na sidebar ou pelo botão `"Tentar novamente"` na tela de módulo indisponível (`MfeRegistryService.reloadModules()`), que relê `/federation.manifest.json`, testa novamente os remotes, registra novos `remoteEntry.json` via `loadRemoteModule({ remoteEntry, ... })` e atualiza as rotas dinamicamente.
 
 ### Exemplo de `mfe-manifest.ts` em um MFE
 
@@ -183,3 +185,55 @@ export const MFE_MANIFEST: MfeModuleDescriptor = {
   ],
 };
 ```
+
+---
+
+## 7. Estilos e Utilitários Tailwind CSS v4 nos MFEs
+
+Como o Native Federation carrega apenas os módulos JavaScript expostos em `./Routes` (e **não** o `styles.css` global do MFE), classes utilitárias do Tailwind CSS v4 usadas exclusivamente dentro de um MFE não existem no stylesheet gerado pelo `web-shell`.
+
+!!! info "Decisão"
+    - O **`web-shell`** é o único dono de fontes, ícones (`@phosphor-icons/web`), reset CSS (`preflight`) e tokens globais de tema (`@minerva-scholar/ui/styles/tokens.css`).
+    - Cada **MFE (`<modulo>-web`)** empacota seus próprios utilitários Tailwind CSS v4 diretamente no bundle federado `./Routes`, por meio de um componente *wrapper* leve na rota pai com `encapsulation: ViewEncapsulation.None`, atributo de host `data-mfe="<id>"` e um `styleUrl` dedicado contendo apenas:
+        - `@import 'tailwindcss/theme.css' reference;` (escala padrão de espaçamento, tamanhos e *breakpoints* do Tailwind v4 apenas por referência)
+        - `@import '@minerva-scholar/ui/styles/theme.css' reference;` (tokens semânticos do Design System apenas por referência, sem reemitir `tokens.css` nem `@layer base`)
+        - `@source '../';` (apontando para a raiz de código-fonte do MFE)
+        - `@layer utilities { @scope ([data-mfe='<id>']) { @tailwind utilities; } }` (escopa todas as classes utilitárias compiladas pelo MFE ao seu próprio atributo `data-mfe`, impedindo que classes base do MFE sobrescrevam variantes responsivas/de estado do `web-shell` ou de outros MFEs na cascata global)
+    - **Overlays do MFE (`MnvDrawerService` / `MnvDialogService`):** como overlays são montados fora da árvore do componente raiz do MFE (em `document.body`), todo componente de drawer ou dialog do MFE deve declarar `host: { 'data-mfe': '<id>' }` para receber os utilitários escopados do módulo.
+    - O MFE **não deve** importar `@import 'tailwindcss';` completo, `preflight`, `tokens.css`, fontes ou ícones nesse stylesheet federado, evitando duplicação de payload e conflitos com os estilos globais do Host.
+
+### Exemplo de *wrapper* federado em um MFE
+
+```css
+/* src/app/mfe-shell-styles.css */
+@import 'tailwindcss/theme.css' reference;
+@import '@minerva-scholar/ui/styles/theme.css' reference;
+@source '../';
+
+@layer utilities {
+  @scope ([data-mfe='people']) {
+    @tailwind utilities;
+  }
+}
+```
+
+```ts
+// src/app/mfe-root.component.ts
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'mnv-people-mfe-root',
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
+  styleUrl: './mfe-shell-styles.css',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-mfe': 'people',
+  },
+})
+export class MfeRootComponent {}
+```
+
+Na definição de `./Routes`, `MfeRootComponent` envolve as rotas filhas do módulo (`path: '', component: MfeRootComponent, children: [...]`), garantindo que o Angular injete os utilitários do MFE automaticamente no `<head>` ao carregar o remoto em runtime — tanto dentro do `web-shell` quanto em execução standalone.
