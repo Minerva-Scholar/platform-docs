@@ -135,12 +135,13 @@ notifications.snackbar({
 
 **Estritamente declarativo:** o arquivo de manifesto **não pode** importar componentes Angular, serviços ou dependências pesadas — apenas tipos do `@minerva-scholar/web-contracts` e constantes puras de rota/escopo (que podem ser compartilhadas com o `app.routes.ts` do próprio MFE para evitar *drift*).
 
-**Filtragem e navegação no `web-shell`:**
+**Descoberta dinâmica, filtragem e navegação no `web-shell`:**
 
+  - O `web-shell` **não conhece em código quais nem quantos MFEs existem**; a lista de remotes vive exclusivamente em `/federation.manifest.json`.
   - Na inicialização da aplicação no navegador, o `web-shell` testa cada `remoteEntry.json` listado em `/federation.manifest.json` individualmente com timeout curto para que **um MFE offline nunca impeça o carregamento dos demais**. Como `remoteEntry.json` é servido sem cache (`no-cache`), atualizações no `./Manifest` de um MFE já conectado passam a valer no próximo recarregamento da aba sem reiniciar ou rebuildar o `web-shell`.
-  - O `MfeRegistryService` carrega `./Manifest` de cada remote alcançável via `Promise.allSettled`, aplica `filterAccessibleModules` conforme os escopos/tipo de conta do usuário e oculta do seletor `<select>` módulos sem nenhuma página acessível.
+  - O `MfeRegistryService` carrega `./Manifest` de cada remote alcançável via `Promise.allSettled`, **registra dinamicamente a rota raiz (`basePath` → `./Routes`) no roteador via `router.resetConfig`**, aplica `filterAccessibleModules` conforme os escopos/tipo de conta do usuário e oculta do seletor `<select>` módulos sem nenhuma página acessível.
   - Trocar o módulo no seletor navega automaticamente para a primeira rota acessível (`findFirstAccessibleRoute`), e navegar por URL sincroniza o módulo selecionado.
-  - Caso o usuário navegue para a rota de um MFE offline, `loadRemoteRoutes` exibe o fallback gracioso de módulo indisponível sem quebrar o shell.
+  - Caso o carregamento de `./Routes` falhe em runtime, `loadRemoteRoutes` exibe o fallback gracioso de módulo indisponível sem quebrar o shell.
 
 ### Exemplo de `mfe-manifest.ts` em um MFE
 
