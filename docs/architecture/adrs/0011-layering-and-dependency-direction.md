@@ -24,6 +24,10 @@ Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada 
     - O *body* desserializado nunca carrega campos que vêm do servidor (identificadores de *path*, `tenantId`, `userId`). Quando o `*Request` junta dados de várias origens, o *body* entra nele como DTO aninhado.
     - O `*Request` é obrigatório em criação, atualização, listagens com filtros e em toda operação que dependa do contexto do solicitante. Só leituras e exclusões por identificador sem dependência de contexto podem receber parâmetros explícitos.
     - O `*Response` é um por recurso, não por caso de uso. A conversão da entidade em `*Response` acontece dentro do serviço, na transação. O `*Response` de outro recurso só pode aparecer como DTO aninhado.
+    - **DTOs usados por mais de um recurso:**
+        - Com recurso dono (por exemplo, o `*Response` de um recurso aninhado no de outro): fica no `dto/` do recurso dono, e os demais o importam de lá. Aninhamento cruzado (A aninha B e B aninha A) é proibido.
+        - Sem recurso dono (por exemplo, um endereço usado por dois recursos): sobe para o pacote `shared/` na raiz do serviço, apenas quando o segundo recurso precisar dele, nunca de forma antecipada.
+        - Entre serviços, nenhum DTO de domínio é compartilhado: cada serviço é dono do próprio contrato. Apenas os envelopes da plataforma (`PageResponse`, `HealthResponse`, `ProblemDetail`) vêm do `minerva-service-starter`.
 
     ### 2. Microsserviços Java: pacotes por recurso (fatia vertical)
 
@@ -31,6 +35,7 @@ Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada 
     org.minervascholar.<service>
     ├── <resource>/      <Resource>Controller, <Resource>Service, <Resource>Repository, <Resource>Entity
     │   └── dto/         *Request, *Response e DTOs aninhados do recurso
+    ├── shared/          DTOs sem recurso dono, usados por dois ou mais recursos
     ├── exception/       exceções semânticas de domínio e <Service>ExceptionHandler
     ├── validation/      constraints customizadas
     ├── <external>/      saída HTTP para outro serviço ou IdP (client/ ou nome do sistema externo)
@@ -41,7 +46,7 @@ Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada 
     A direção de dependência vale pelo **papel** da classe:
 
     - `Controller` → `Service` → (`Repository`, `Entity`, saída HTTP).
-    - `dto` depende apenas de `Entity` (conversões `from(entity)`). `Entity` não depende de nenhum outro papel.
+    - `dto` depende apenas de `Entity` (conversões `from(entity)`), do `dto/` de outro recurso (aninhamento) e de `shared/`. `Entity` não depende de nenhum outro papel.
     - O `Controller` nunca acessa `Repository`, `Entity` ou saída HTTP. Nenhuma entidade JPA é exposta pela API.
     - `@Transactional` fica apenas no `Service`. `@RequireScope` fica apenas no `Controller`, explícito em todo endpoint não público.
     - Entre recursos do mesmo microsserviço, um `Service` pode **ler** o `Repository` de outro recurso (existência ou uso), mas **grava** apenas no próprio. Um `Service` não chama outro `Service`, salvo orquestração unidirecional e sem ciclos.
