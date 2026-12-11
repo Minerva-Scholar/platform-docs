@@ -19,10 +19,12 @@ flowchart LR
 ## 2. Centralização com Reusable Workflows
 
 !!! info "Decisão"
-    A lógica dos pipelines dos microsserviços é centralizada como **Reusable Workflows (`workflow_call`)** no repositório especial da organização **`Minerva-Scholar/.github`**.
+    A lógica dos pipelines de todos os repositórios é centralizada como **Reusable Workflows (`workflow_call`)** no repositório especial da organização **`Minerva-Scholar/.github`**.
 
-    - Cada microsserviço mantém apenas um arquivo chamador mínimo em `.github/workflows/` para disparar os gatilhos (`push`, `pull_request`), referenciando o workflow central (ex.: `uses: Minerva-Scholar/.github/.github/workflows/java-service-ci.yml@v1`).
-    
+    - Cada repositório mantém apenas arquivos chamadores mínimos em `.github/workflows/` (`ci.yml` e `release.yml`) para disparar os gatilhos (`push`, `pull_request`), referenciando o workflow central (ex.: `uses: Minerva-Scholar/.github/.github/workflows/java-service-ci.yml@main`).
+    - A referência oficial é **`@main`**: uma correção num workflow central passa a valer para todos os repositórios de uma vez. Uma mudança incompatível é publicada como **workflow novo**, nunca como alteração do existente.
+    - O título de todo Pull Request é validado por `pr-title-lint.yml` ([Gitflow e PRs](../contributing/gitflow.md)).
+
     **OBS.:** Se o repositório `.github` for privado, é necessário habilitar o acesso interno da organização em *Settings → Actions → General → Access*.
 
 ---
@@ -64,7 +66,7 @@ flowchart LR
 
 !!! info "Decisão"
     - **CI (`develop` e PRs):** executa `./mvnw verify` via `java-library-ci.yml`.
-    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>`):** define a versão `X.Y.Z` no `pom.xml`, executa `./mvnw deploy` publicando o artefato no **GitHub Packages** (`org.minervascholar:minerva-service-starter:X.Y.Z`) com `GITHUB_TOKEN` e cria a tag Git `vX.Y.Z`.
+    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>`):** via `java-library-release.yml`, define a versão `X.Y.Z` no `pom.xml` (que fica em `-SNAPSHOT` na `develop`), executa `./mvnw deploy` publicando o artefato no **GitHub Packages** (`org.minervascholar:minerva-service-starter:X.Y.Z`) com `GITHUB_TOKEN` e cria a tag Git `vX.Y.Z`.
 
 ---
 
