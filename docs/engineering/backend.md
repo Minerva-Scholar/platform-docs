@@ -192,12 +192,11 @@ Detalhes de configuração, correlação e dashboards estão em [Observabilidade
     - **Constantes nomeadas:** valores reutilizados ficam em constantes (`private static final ...`) em vez de literais espalhados.
     - **Testes de integração por controller:**
         - ficam no subpacote `integration/`, com um arquivo por controller (`<Recurso>ControllerIntegrationTest`);
-        - herdam de uma classe base abstrata (`Abstract<Servico>IntegrationTest`) com `@SpringBootTest` e `@AutoConfigureMockMvc`;
-        - usam um único container Testcontainers `postgres:17-alpine` estático e compartilhado;
-        - limpam o banco em `@BeforeEach`.
+        - herdam de uma classe base abstrata do serviço (`Abstract<Servico>IntegrationTest`), que estende o `AbstractPostgresIntegrationTest` do starter (`@SpringBootTest`, `@AutoConfigureMockMvc` e um único container `postgres:17-alpine` estático e compartilhado);
+        - limpam o banco em `@BeforeEach` na classe base do serviço.
     - **Exceções de domínio:** os testes de integração do controller cobrem `status`, `type`, `title` e `detail` de cada caso de erro.
     - **Asserções de erro RFC 9457:**
-        - validam `status`, `Content-Type` (`application/problem+json`) e `type` exato;
+        - usam `ProblemResultMatchers.problem(status, type[, detailFragment])` do starter, que valida `status`, `Content-Type` (`application/problem+json`) e `type` exato;
         - verificam que `detail` traz os dados dinâmicos esperados (ex.: ids, escopos), sem acoplar o teste à frase literal;
         - garantem que respostas `500` não vazam dados internos.
 
