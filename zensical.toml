@@ -29,6 +29,9 @@ nav = [
       { "ADR-0011: Camadas e dependências" = "architecture/adrs/0011-layering-and-dependency-direction.md" },
     ] },
   ] },
+  { "Engenharia" = [
+    { "Backend" = "engineering/backend.md" },
+  ] },
   { "DevOps" = [
     { "CI/CD" = "devops/ci-cd.md" },
     { "Observabilidade" = "devops/observability.md" },

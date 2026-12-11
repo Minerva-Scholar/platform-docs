@@ -1,0 +1,199 @@
+# Engenharia Backend
+
+Este guia reúne as regras do dia a dia para escrever código, testes e configuração nos repositórios backend do **Minerva-Scholar**. O "porquê" de cada regra fica nas [ADRs](../architecture/adrs/index.md), linkadas em cada seção.
+
+---
+
+## 1. Escopo e Como Usar Esta Página { #escopo }
+
+- **Repositórios cobertos:** microsserviços Java (`*-service`), `java-service-starter` (biblioteca `org.minervascholar:minerva-service-starter`), `java-service-template` e o agregador `platform`.
+- **Regras comuns:** valem para todos os repositórios acima e são mantidas apenas aqui.
+- **Regras específicas de um repositório:** ficam no `docs/CONTRIBUTING.md` do próprio repositório, que aponta para esta página para as regras comuns.
+
+---
+
+## 2. Stack e Versões { #stack-e-versoes }
+
+!!! info "Decisão"
+    A stack backend de referência é definida na [ADR-0005](../architecture/adrs/0005-technology-stack.md):
+
+    - **Linguagem e frameworks:** Java 21, Spring Boot 4, Spring Cloud `2025.1` e Maven Wrapper (`mvnw`).
+    - **Dados:** PostgreSQL 17 (imagem `postgres:17-alpine`) e Flyway para migrations.
+    - **Borda e identidade:** Nginx (`edge`) e Keycloak 26.
+    - **Observabilidade:** OpenTelemetry (`spring-boot-starter-opentelemetry`) e `grafana/otel-lgtm`.
+
+    As versões exatas de cada dependência ficam apenas no `pom.xml` de cada repositório.
+
+---
+
+## 3. Nomenclatura { #nomenclatura }
+
+!!! info "Decisão"
+    - **Banco de dados em `pt-BR`:** schemas, tabelas e colunas (ex.: `pessoas.tb_pessoa`, `espacos.tb_campus`), conforme a [ADR-0001](../architecture/adrs/0001-database-code-language-boundary.md).
+    - **Código e API em inglês:** identificadores, pacotes (`org.minervascholar.<service>`), DTOs, endpoints e schemas JSON.
+    - **Sufixo `-service` só no repositório e no submódulo** (`auth-service`, `gateway-service`, `people-service`, `spaces-service`). O nome técnico curto (`auth`, `gateway`, `people`, `spaces`) é usado em:
+        - `artifactId`;
+        - `spring.application.name`;
+        - nome do serviço Docker;
+        - `clientId` no Keycloak;
+        - prefixo HTTP.
+
+A tabela de schemas, nomes técnicos, repositórios e pacotes de cada domínio está na [ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md).
+
+---
+
+## 4. Rede e Portas { #rede-e-portas }
+
+!!! info "Decisão"
+    - Todo microsserviço escuta na porta interna `8080`.
+    - Os valores padrão de configuração apontam para os hostnames da rede Docker `minerva-net` (ex.: `http://keycloak:8080`, `http://auth:8080`, `postgres:5432`).
+
+A topologia da borda e da rede interna está em [Autenticação e Autorização](../architecture/auth-flow.md).
+
+---
+
+## 5. Estrutura de Pacotes por Recurso { #estrutura-de-pacotes }
+
+A estrutura de pacotes em fatia vertical por recurso, os pacotes transversais, a direção de dependência por papel (`Controller` → `Service` → `Repository`/`Entity`/saída HTTP), a posição de `@Transactional` e `@RequireScope`, as regras entre recursos do mesmo serviço e as exceções do `gateway-service` e do `auth-service` são definidas na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md), seção 2.
+
+!!! info "Decisão"
+    Além da ADR-0011, métodos de leitura no `Service` usam `@Transactional(readOnly = true)`.
+
+---
+
+## 6. Contrato Request/Response { #contrato-request-response }
+
+O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response` por recurso, ambos em `<resource>/dto`, com o `Controller` como adaptador. Quando o `*Request` é obrigatório e onde ocorre a conversão `Entity` → `*Response` estão definidos na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md), seção 1.
+
+---
+
+## 7. Validação { #validacao }
+
+!!! info "Decisão"
+    A validação ocorre em três níveis:
+
+    1. **Formato:** Bean Validation nos DTOs de `dto/`, ativada com `@Valid` no `Controller`.
+    2. **Regra de domínio:** no `Service` ou na `Entity`.
+    3. **Constraint de banco:** última barreira.
+
+---
+
+## 8. Banco e Migrations { #banco-e-migrations }
+
+!!! info "Decisão"
+    - **Migrations Flyway:** nome no padrão `VYYYYMMDDHHMM__<descricao_snake_case>.sql`, com timestamp desvinculado da versão da API ([ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md), seção 3).
+    - **JPA:** `spring.jpa.hibernate.ddl-auto: validate` e `spring.jpa.open-in-view: false`.
+
+---
+
+## 9. Estilo Java { #estilo-java }
+
+!!! info "Decisão"
+    - **Sem Lombok** ([ADR-0005](../architecture/adrs/0005-technology-stack.md)):
+        - DTOs são Java `record`;
+        - classes `@Entity` expõem métodos de domínio explícitos (ex.: `update`, `updateDetails`, `updateProfile`) em vez de setters individuais.
+    - **Injeção por construtor:** campos `private final` com construtor único, sem `@Autowired` em campos nem no construtor.
+    - **Código auto-explicativo:** clareza por nomes e funções coesas; comentários são raros e só registram um *porquê* não óbvio (ex.: contorno de limitação externa ou invariante crítica), nunca narram o código.
+
+---
+
+## 10. Contratos HTTP { #contratos-http }
+
+!!! info "Decisão"
+    - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*.
+    - `POST` de criação retorna `201 Created` com header `Location`.
+
+O versionamento e os demais contratos transversais estão na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
+
+---
+
+## 11. Erros RFC 9457 { #erros-rfc-9457 }
+
+!!! info "Decisão"
+    - Respostas de erro usam `application/problem+json` (RFC 9457), montadas com `ProblemDetails.of(...)` do `minerva-service-starter`.
+    - O `DefaultProblemExceptionHandler` do starter (`@Order(Ordered.HIGHEST_PRECEDENCE + 100)`) trata os erros transversais.
+    - Handlers específicos de domínio usam `@Order(Ordered.HIGHEST_PRECEDENCE)` para ter precedência sobre o handler padrão.
+    - Respostas `500` nunca expõem detalhes internos nem *stacktrace*.
+
+---
+
+## 12. Exceções Semânticas de Domínio { #excecoes-de-dominio }
+
+!!! info "Decisão"
+    - **Modelo compacto:** uma exceção por categoria HTTP em cada domínio (ex.: `<Domain>NotFoundException` → `404`, `<Domain>ConflictException` → `409`), em vez de exceções genéricas ou de uma classe por caso.
+    - **Forma da exceção:**
+        - estende `RuntimeException` e tem construtor privado;
+        - expõe `type()` e `title()` e usa `getMessage()` como `detail`;
+        - é criada apenas por fábricas estáticas nomeadas pelo caso (ex.: `campus(id)`, `campusInUse(id)`).
+    - **`type` e `detail`:** `type` em *slug* kebab-case (`<recurso>-not-found`, `<recurso>-already-exists`, `<recurso>-in-use`); `detail` traz o dado dinâmico relevante (id, código).
+    - **Handler por serviço:** um único `<Service>ExceptionHandler` (`@RestControllerAdvice`) mapeia cada exceção com `ProblemDetails.of(status, type, title, detail)`.
+    - **Fallback de integridade:** `DataIntegrityViolationException` vira `409` com `type` `conflict` genérico, sem vazar nomes de *constraints*.
+
+---
+
+## 13. Paginação { #paginacao }
+
+!!! info "Decisão"
+    - Índice `0`-based: `page >= 0` (padrão `0`).
+    - `size` entre `1` e `100` (padrão `20`).
+    - Resposta no envelope `PageResponse<T>` (`content`, `page`, `size`, `totalElements`, `totalPages`).
+
+A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md). A conversão para índices `1`-based de interface é feita apenas no frontend ([Contratos Frontend](../architecture/frontend-contracts.md), seção 4.2).
+
+---
+
+## 14. Health Check { #health-check }
+
+!!! info "Decisão"
+    - Todo serviço expõe `GET /<service>/health`, público no `gateway`.
+    - A resposta usa o `HealthResponse` do starter: `200` com `UP`, ou `503` com `DEGRADED` e o mapa de dependências.
+    - A resposta nunca expõe variáveis de ambiente.
+
+---
+
+## 15. Borda Única, Identidade e RBAC { #borda-identidade-rbac }
+
+!!! info "Decisão"
+    - **Borda única:** todo tráfego externo passa por `edge` (Nginx `:8080`) → `gateway`, que:
+        - remove os cabeçalhos `X-User-*`, `X-Tenant-Id` e `X-Account-Type` enviados pelo cliente;
+        - bloqueia rotas `/internal/` com `403`;
+        - valida o JWT RS256 via JWKS em cache;
+        - injeta `X-User-Scope` filtrado para o serviço destino (permissões em cache Caffeine de 60 s).
+    - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`, validadas com `@RequireScope(...)`.
+    - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os clients `bearerOnly: true`, sem inflar o JWT externo.
+
+O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-multitenancy-identity-and-rbac.md).
+
+---
+
+## 16. Observabilidade { #observabilidade }
+
+!!! info "Decisão"
+    - O `minerva-service-starter` exporta telemetria via OTLP e registra o `ObservabilityContextFilter` (`HIGHEST_PRECEDENCE + 20`), que propaga `X-Request-Id` e `X-User-Id`.
+    - Todo `RestClient` interno anexa o `ObservationRegistry` para propagar o cabeçalho W3C `traceparent`.
+    - A stack `grafana/otel-lgtm` sobe sob demanda com `--profile observability`, sem expor a porta `3000` no host; o Grafana é acessado apenas via `edge` em `/grafana/`, com SSO estrito no Keycloak, e carrega só os dashboards da pasta `Minerva-Scholar`.
+
+Detalhes de configuração, correlação e dashboards estão em [Observabilidade](../devops/observability.md).
+
+---
+
+## 17. Testes { #testes }
+
+!!! info "Decisão"
+    - **Constantes nomeadas:** valores reutilizados ficam em constantes (`private static final ...`) em vez de literais espalhados.
+    - **Testes de integração por controller:**
+        - ficam no subpacote `integration/`, com um arquivo por controller (`<Recurso>ControllerIntegrationTest`);
+        - herdam de uma classe base abstrata (`Abstract<Servico>IntegrationTest`) com `@SpringBootTest` e `@AutoConfigureMockMvc`;
+        - usam um único container Testcontainers `postgres:17-alpine` estático e compartilhado;
+        - limpam o banco em `@BeforeEach`.
+    - **Handler de exceções:** o `<Service>ExceptionHandler` tem teste unitário próprio (`<Service>ExceptionHandlerTest`) cobrindo `status`, `type`, `title` e `detail`.
+    - **Asserções de erro RFC 9457:**
+        - validam `status`, `Content-Type` (`application/problem+json`) e `type` exato;
+        - verificam que `detail` traz os dados dinâmicos esperados (ex.: ids, escopos), sem acoplar o teste à frase literal;
+        - garantem que respostas `500` não vazam dados internos.
+
+---
+
+## 18. Verificação e CI { #verificacao-e-ci }
+
+Os pipelines de CI e de release dos repositórios backend estão descritos em [CI/CD](../devops/ci-cd.md).
