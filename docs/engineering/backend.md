@@ -120,7 +120,7 @@ O versionamento e os demais contratos transversais estão na [ADR-0006](../archi
 !!! info "Decisão"
     - Respostas de erro usam `application/problem+json` (RFC 9457), montadas com `ProblemDetails.of(...)` do `minerva-service-starter`.
     - O `DefaultProblemExceptionHandler` do starter (`@Order(Ordered.HIGHEST_PRECEDENCE + 100)`) trata os erros transversais.
-    - Handlers específicos de domínio usam `@Order(Ordered.HIGHEST_PRECEDENCE)` para ter precedência sobre o handler padrão.
+    - Exceções de domínio estendem o `DomainException` do starter e são convertidas pelo próprio `DefaultProblemExceptionHandler`; um handler próprio do serviço só existe para exceções que não são de domínio e usa `@Order(Ordered.HIGHEST_PRECEDENCE)` para ter precedência.
     - Respostas `500` nunca expõem detalhes internos nem *stacktrace*.
 
 ---
@@ -130,12 +130,12 @@ O versionamento e os demais contratos transversais estão na [ADR-0006](../archi
 !!! info "Decisão"
     - **Modelo compacto:** uma exceção por categoria HTTP em cada domínio (ex.: `<Domain>NotFoundException` → `404`, `<Domain>ConflictException` → `409`), em vez de exceções genéricas ou de uma classe por caso.
     - **Forma da exceção:**
-        - estende `RuntimeException` e tem construtor privado;
-        - expõe `type()` e `title()` e usa `getMessage()` como `detail`;
+        - estende o `DomainException` do `minerva-service-starter`, passando `status`, `type`, `title` e `detail` ao construtor;
+        - tem construtor privado;
         - é criada apenas por fábricas estáticas nomeadas pelo caso (ex.: `campus(id)`, `campusInUse(id)`).
     - **`type` e `detail`:** `type` em *slug* kebab-case (`<recurso>-not-found`, `<recurso>-already-exists`, `<recurso>-in-use`); `detail` traz o dado dinâmico relevante (id, código).
-    - **Handler por serviço:** um único `<Service>ExceptionHandler` (`@RestControllerAdvice`) mapeia cada exceção com `ProblemDetails.of(status, type, title, detail)`.
-    - **Fallback de integridade:** `DataIntegrityViolationException` vira `409` com `type` `conflict` genérico, sem vazar nomes de *constraints*.
+    - **Sem handler por serviço:** o `DefaultProblemExceptionHandler` do starter converte toda `DomainException` com `ProblemDetails.of(status, type, title, detail)`.
+    - **Fallback de integridade:** o `DataIntegrityProblemExceptionHandler` do starter, registrado quando o serviço tem `spring-tx`, converte `DataIntegrityViolationException` em `409` com `type` `conflict` genérico, sem vazar nomes de *constraints*.
 
 ---
 
@@ -194,7 +194,7 @@ Detalhes de configuração, correlação e dashboards estão em [Observabilidade
         - herdam de uma classe base abstrata (`Abstract<Servico>IntegrationTest`) com `@SpringBootTest` e `@AutoConfigureMockMvc`;
         - usam um único container Testcontainers `postgres:17-alpine` estático e compartilhado;
         - limpam o banco em `@BeforeEach`.
-    - **Handler de exceções:** o `<Service>ExceptionHandler` tem teste unitário próprio (`<Service>ExceptionHandlerTest`) cobrindo `status`, `type`, `title` e `detail`.
+    - **Exceções de domínio:** os testes de integração do controller cobrem `status`, `type`, `title` e `detail` de cada caso de erro.
     - **Asserções de erro RFC 9457:**
         - validam `status`, `Content-Type` (`application/problem+json`) e `type` exato;
         - verificam que `detail` traz os dados dinâmicos esperados (ex.: ids, escopos), sem acoplar o teste à frase literal;
