@@ -7,7 +7,7 @@ Este guia define as regras, convenções e o fluxo de trabalho para escrever e m
 ## 1. Princípios de Escrita
 
 !!! info "Decisão"
-    Toda página da documentação segue seis regras permanentes:
+    Toda página da documentação segue as seguintes regras permanentes:
 
     1. **Simples, direta e concisa, mas completa:** vá direto ao ponto sem omitir pré-requisitos, comandos ou restrições importantes. Evite adjetivos vagos e texto de preenchimento.
     2. **Orientada a fatos:** documente o que existe, o que foi medido e o que foi decidido. Nunca invente métricas, benchmarks ou resultados — toda medição precisa ser reprodutível.
@@ -15,6 +15,7 @@ Este guia define as regras, convenções e o fluxo de trabalho para escrever e m
     4. **Idioma:** texto em **português do Brasil (`pt-BR`, com acentuação correta)**; nomes de arquivos, diretórios, identificadores, comandos e trechos de código sempre em **inglês**.
     5. **Apenas artefatos versionados:** nunca referencie arquivos locais que não estejam versionados no repositório.
     6. **Estrutura com baixo custo de manutenção:** ao documentar organização, indique apenas onde fica cada coisa (responsabilidade por diretório ou ponto de entrada), sem listar posição e conteúdo de cada arquivo individual.
+    7. **Tudo registrado em Markdown:** todo padrão, convenção ou decisão acordada é registrado em um arquivo `.md` versionado, no local definido em [Onde Documentar Cada Coisa](#4-onde-documentar-cada-coisa).
 
 ---
 
@@ -55,7 +56,29 @@ Exemplo de uso em Markdown:
 
 ---
 
-## 4. Recursos de Markdown Disponíveis
+## 4. Onde Documentar Cada Coisa
+
+!!! info "Decisão"
+    Cada regra tem um único lugar. Quando outro documento precisa dela, ele aponta para esse lugar em vez de copiar o texto.
+
+    | Conteúdo | Onde fica |
+    | --- | --- |
+    | Decisões arquiteturais e seu porquê | ADRs em `docs/architecture/adrs/` deste site |
+    | Contratos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
+    | Regras de código válidas para vários repositórios | Páginas de Engenharia ([Backend](../engineering/backend.md) e [Frontend](../engineering/frontend.md)) |
+    | Fluxo de Git, CI/CD e documentação | Páginas de `docs/contributing/` e `docs/devops/` deste site |
+    | Regras de código e testes específicas de um repositório | `docs/CONTRIBUTING.md` do próprio repositório, que aponta para as páginas de Engenharia nas regras comuns |
+    | O que o repositório é, como executá-lo e onde fica cada coisa | `README.md` do próprio repositório |
+
+### Documentação nos repositórios
+
+!!! info "Decisão"
+    - O `README.md` descreve o repositório e não cita ADRs diretamente: as decisões ficam neste site.
+    - O `docs/CONTRIBUTING.md` contém apenas o que é específico daquele repositório. Um repositório sem regras específicas não precisa ter o arquivo.
+
+---
+
+## 5. Recursos de Markdown Disponíveis
 
 As extensões abaixo estão habilitadas em `zensical.toml` e podem ser usadas diretamente:
 
@@ -68,7 +91,7 @@ As extensões abaixo estão habilitadas em `zensical.toml` e podem ser usadas di
 
 ---
 
-## 5. Ambiente Local e Validação
+## 6. Ambiente Local e Validação
 
 !!! warning "Estado atual (mutável)"
     O projeto usa `zensical==0.1.3` sobre Python `>= 3.12`. O `pyproject.toml` está compatível tanto com `python -m zensical` quanto com `uv run zensical`.
@@ -100,7 +123,7 @@ Execute os comandos na raiz de `platform-docs/`:
 
 ---
 
-## 6. Fluxo de Contribuição e Git
+## 7. Fluxo de Contribuição e Git
 
 !!! info "Decisão"
     Toda contribuição segue os padrões de controle de versão do projeto ([Gitflow e PRs](gitflow.md)):
