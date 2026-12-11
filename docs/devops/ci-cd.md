@@ -70,7 +70,24 @@ flowchart LR
 
 ---
 
-## 7. CI/CD — Documentação (`platform-docs`)
+## 7. CI/CD — Frontend
+
+### Bibliotecas npm (`web-ui`, `web-contracts`)
+
+!!! info "Decisão"
+    - **CI (`develop` e PRs):** via `web-library-ci.yml`, executa `pnpm install --frozen-lockfile`, `pnpm test` e `pnpm build` (e, opcionalmente, o build do Storybook).
+    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] ...`):** via `web-library-release.yml`, define a versão `X.Y.Z` no `package.json`, executa o build, publica o pacote no **GitHub Packages** sob o escopo `@minerva-scholar` a partir do diretório de saída do build e cria a tag Git `vX.Y.Z`.
+
+### Aplicações (`web-shell`, `<modulo>-web`)
+
+!!! info "Decisão"
+    - **CI (`develop` e PRs):** via `web-app-ci.yml`, executa `pnpm install --frozen-lockfile`, `pnpm test` e `pnpm build` e valida o `Dockerfile` com `docker build` (sem push de imagem).
+    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] ...`):** via `web-app-release.yml`, cria a tag Git `vX.Y.Z` e constrói e publica a imagem no **GHCR** (`ghcr.io/minerva-scholar/<repositorio>:vX.Y.Z`).
+    - O acesso ao registry `@minerva-scholar` durante o `docker build` usa um segredo BuildKit (`npmrc`), sem gravar o token na imagem.
+
+---
+
+## 8. CI/CD — Documentação (`platform-docs`)
 
 !!! info "Decisão"
     - **Em `pull_request` para `main`:** executa `uv sync --frozen` e `uv run zensical build --clean` para validar o build.
