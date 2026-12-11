@@ -76,6 +76,14 @@ O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response`
     2. **Regra de domínio:** no `Service` ou na `Entity`.
     3. **Constraint de banco:** última barreira.
 
+!!! info "Decisão"
+    A normalização de texto de entrada também é formato e acontece no construtor compacto dos `*Request` e dos DTOs de entrada, com o `TextNormalizer` do `minerva-service-starter`:
+
+    - **Campo obrigatório:** `TextNormalizer.trim(...)` remove os espaços nas pontas; um valor em branco vira vazio e é rejeitado pelo `@NotBlank`.
+    - **Campo opcional:** `TextNormalizer.trimToNull(...)` remove os espaços nas pontas e transforma valor vazio ou em branco em `null`.
+
+    Assim, o `Service` e a `Entity` já recebem o valor normalizado, inclusive nas verificações de unicidade, e não repetem `.trim()`.
+
 ---
 
 ## 8. Banco e Migrations { #banco-e-migrations }
