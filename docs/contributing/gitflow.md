@@ -1,6 +1,6 @@
 # Gitflow e Padrões de Pull Request
 
-Este guia define o modelo de branches, o padrão de commits e as convenções de Pull Request dos repositórios do **Minerva-Scholar**.
+Este guia define o modelo de branches, o padrão de commits, as convenções de Pull Request e o versionamento dos repositórios do **Minerva-Scholar**.
 
 ---
 
@@ -68,3 +68,20 @@ gitGraph
 ### PR de release (`develop` → `main`)
 
 Ao fazer merge desse PR na `main`, a automação de CD cria a tag Git `vX.Y.Z` e publica o artefato correspondente (detalhes em [CI/CD](../devops/ci-cd.md)).
+
+---
+
+## 4. Versionamento
+
+!!! info "Decisão"
+    Os repositórios seguem **SemVer pragmático**:
+
+    - **Patch** (`v0.X.Y+1`): ajustes pequenos ou aditivos e atualizações de dependências sem mudança estrutural.
+    - **Minor** (`v0.X+1.0`): novas funcionalidades estruturais ou novos serviços. A primeira release de um repositório é `v0.1.0`.
+
+---
+
+## 5. Ordem de Release
+
+!!! info "Decisão"
+    Bibliotecas base (`java-service-starter`, `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`) são publicadas e confirmadas no GitHub Packages **antes** de atualizar a dependência e abrir Pull Requests nos repositórios consumidores.
