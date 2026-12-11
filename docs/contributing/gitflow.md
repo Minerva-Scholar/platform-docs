@@ -7,11 +7,12 @@ Este guia define o modelo de branches, o padrão de commits e as convenções de
 ## 1. Modelo de Branches
 
 !!! info "Decisão"
-    - **Repositórios de código (`platform` e microsserviços):**
-      - `develop` é a **branch padrão** e recebe o desenvolvimento contínuo via Pull Requests.
-      - `main` é a **branch de release**, atualizada apenas via Pull Request de release vindo de `develop`.
-    - **Repositório de documentação (`platform-docs`):**
-      - `main` permanece como branch única/padrão, com publicação contínua no GitHub Pages.
+    - **Repositórios de código** (`java-service-starter`, `java-service-template`, `platform`, `*-service`, `web-ui`, `web-contracts`, `web-platform` e `*-web`):
+        - `develop` é a **branch padrão de trabalho**; nunca se commita diretamente na `main`.
+        - Branches derivadas de `develop` (`feature/*`, `fix/*`) são **opcionais**, indicadas para mudanças longas, e voltam para `develop` via Pull Request.
+        - `main` é a **branch de release**, atualizada apenas via Pull Request de release vindo de `develop`.
+    - **Repositórios de branch única (`platform-docs` e `.github`):**
+        - `main` é a única branch. No `platform-docs`, cada push publica o site no GitHub Pages; no `.github`, os workflows reutilizáveis são consumidos diretamente da `main` ([CI/CD](../devops/ci-cd.md)).
 
 ```mermaid
 %%{init: { 'theme': 'base', 'themeVariables': { 'git0': '#2563eb', 'git1': '#059669', 'gitBranchLabel0': '#ffffff', 'gitBranchLabel1': '#ffffff', 'commitLabelColor': '#f8fafc', 'commitLabelBackground': '#1e293b', 'tagLabelColor': '#0f172a', 'tagLabelBackground': '#e2e8f0', 'tagLabelBorder': '#94a3b8' } }}%%
