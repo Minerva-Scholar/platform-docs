@@ -39,26 +39,32 @@ gitGraph
 
 ## 3. Padrões de Pull Request
 
+### Título
+
 !!! info "Decisão"
-    Todo Pull Request deve ter o título no padrão **Conventional Commits** em `pt-BR`.
+    O título de todo Pull Request segue **Conventional Commits** em `pt-BR` e é validado automaticamente pelo workflow `pr-title-lint.yml`. O escopo é opcional e `!` marca uma mudança incompatível:
 
-### PR de desenvolvimento (`feature/*` / `fix/*` → `develop`)
+    | Destino | Formato |
+    | --- | --- |
+    | `main` (release) | `[vX.Y.Z] <tipo>(<escopo>): <descrição curta>` |
+    | Demais branches | `<tipo>(<escopo>): <descrição curta>` |
 
-- Formato: `<tipo>: <descrição curta>` (ex.: `feat: adiciona endpoint de pessoas`, `fix: corrige validação de vínculo`).
+    Exemplos:
+
+    - `feat: adiciona endpoint de pessoas`
+    - `fix(auth): corrige expiração de token`
+    - `[v0.1.0] feat: primeira versão funcional do people-service`
+
+### Descrição
+
+!!! info "Decisão"
+    - Use o template oficial da organização (`.github/PULL_REQUEST_TEMPLATE.md` no repositório `.github`), **removendo seções vazias ou não aplicáveis** em vez de deixar placeholders.
+    - Descreva apenas o **diff entre a versão lançada na `main` e a `develop`**, sem narrar bugs ou estados intermediários da branch.
+
+### PR de desenvolvimento (branch derivada → `develop`)
+
 - Deve passar obrigatoriamente pelo workflow de CI antes do merge.
 
 ### PR de release (`develop` → `main`)
 
-!!! info "Decisão"
-    Todo PR de release de `develop` para `main` deve usar o prefixo SemVer seguido de Conventional Commits:
-
-    ```text
-    [vX.Y.Z] <tipo>(<escopo opcional>): <descrição curta>
-    ```
-
-    Exemplos:
-
-    - `[v0.1.0] feat: primeira versão funcional do people-service`
-    - `[v0.1.1] fix(auth): corrige expiração de token`
-
-Ao fazer merge desse PR na `main`, a automação de CD cria a tag Git `vX.Y.Z` e publica a imagem correspondente (detalhes em [CI/CD](../devops/ci-cd.md)).
+Ao fazer merge desse PR na `main`, a automação de CD cria a tag Git `vX.Y.Z` e publica o artefato correspondente (detalhes em [CI/CD](../devops/ci-cd.md)).
