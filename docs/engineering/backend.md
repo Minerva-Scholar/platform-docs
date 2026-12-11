@@ -144,6 +144,7 @@ O versionamento e os demais contratos transversais estão na [ADR-0006](../archi
 !!! info "Decisão"
     - Índice `0`-based: `page >= 0` (padrão `0`).
     - `size` entre `1` e `100` (padrão `20`).
+    - Entrada com o `PageQuery` do starter: o controller recebe `@Valid PageQuery`, que aplica os padrões e os limites acima, e o `Service` o converte com `toPageable(Sort)`.
     - Resposta no envelope `PageResponse<T>` (`content`, `page`, `size`, `totalElements`, `totalPages`).
 
 A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md). A conversão para índices `1`-based de interface é feita apenas no frontend ([Contratos Frontend](../architecture/frontend-contracts.md), seção 4.2).
