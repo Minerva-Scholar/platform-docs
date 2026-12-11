@@ -31,6 +31,7 @@ nav = [
   ] },
   { "Engenharia" = [
     { "Backend" = "engineering/backend.md" },
+    { "Frontend" = "engineering/frontend.md" },
   ] },
   { "DevOps" = [
     { "CI/CD" = "devops/ci-cd.md" },
