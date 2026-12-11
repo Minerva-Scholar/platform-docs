@@ -31,9 +31,9 @@ gitGraph
 ## 2. Padrão de Commits
 
 !!! info "Decisão"
-    - Commits atômicos e compiláveis individualmente.
-    - **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `ci:`, `test:`) com **título e corpo em português do Brasil (`pt-BR`, com acentos)** descrevendo **o que** foi feito e **por quê**.
-    - Nunca referenciar arquivos locais não versionados em mensagens de commit.
+    - **Commits atômicos e compiláveis:** cada commit representa uma única responsabilidade coesa e deixa o projeto compilável por si só. Regra prática: se o título precisa de "e" para descrever duas responsabilidades distintas, o commit não está atômico.
+    - **Conventional Commits** com **título e corpo em português do Brasil (`pt-BR`, com acentos)**, descrevendo **o que** foi feito e **por quê**. Tipos aceitos: `feat`, `fix`, `refactor`, `perf`, `docs`, `style`, `test`, `build`, `ci`, `chore` e `revert`.
+    - **Arquivos locais não versionados:** nunca são commitados nem referenciados em mensagens de commit.
 
 ---
 
