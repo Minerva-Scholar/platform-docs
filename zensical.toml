@@ -26,6 +26,7 @@ nav = [
       { "ADR-0008: Nomenclatura e layout" = "architecture/adrs/0008-naming-and-repository-layout.md" },
       { "ADR-0009: Multi-tenancy e RBAC" = "architecture/adrs/0009-multitenancy-identity-and-rbac.md" },
       { "ADR-0010: Frontend (MFE) e Design System" = "architecture/adrs/0010-frontend-architecture-and-design-system.md" },
+      { "ADR-0011: Camadas e dependências" = "architecture/adrs/0011-layering-and-dependency-direction.md" },
     ] },
   ] },
   { "DevOps" = [
