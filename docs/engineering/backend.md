@@ -110,8 +110,9 @@ O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response`
 !!! info "Decisão"
     - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*.
     - `POST` de criação retorna `201 Created` com header `Location` relativo, gerado com `Locations.of(<Recurso>Controller.class, c -> c.findById(id))` do starter a partir da rota do `GET` do recurso criado, sem montar o caminho em texto.
+    - **Documentação OpenAPI:** gerada pelo starter, sem configuração no serviço. Com o profile `dev`, a especificação de cada versão da API fica em `/<service>/docs/openapi/v<N>` e o Swagger UI em `/<service>/docs/swagger-ui`, com os escopos do `@RequireScope` em cada operação. Sem o profile `dev`, esses caminhos não existem. Um serviço com mais de uma versão da API declara as versões em `minerva.openapi.api-versions` (padrão `v1`).
 
-O versionamento e os demais contratos transversais estão na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
+O versionamento e os demais contratos transversais estão na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md); a documentação OpenAPI, na [ADR-0012](../architecture/adrs/0012-openapi-documentation.md).
 
 ---
 
