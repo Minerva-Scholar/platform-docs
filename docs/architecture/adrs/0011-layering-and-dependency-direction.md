@@ -32,7 +32,7 @@ Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada 
     ### 2. Microsserviços Java: pacotes por recurso (fatia vertical)
 
     ```text
-    org.minervascholar.<service>
+    org.minervascholar.<service>   <Service>Application e <Service>Scopes (constantes de escopo)
     ├── <resource>/      <Resource>Controller, <Resource>Service, <Resource>Repository, <Resource>Entity
     │   └── dto/         *Request, *Response e DTOs aninhados do recurso
     ├── shared/          DTOs sem recurso dono, usados por dois ou mais recursos

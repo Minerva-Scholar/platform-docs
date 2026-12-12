@@ -170,6 +170,9 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
         - valida o JWT RS256 via JWKS em cache;
         - injeta `X-User-Scope` filtrado para o serviço destino (permissões em cache Caffeine de 60 s).
     - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`, validadas com `@RequireScope(...)`.
+    - **Constantes de escopo:** cada serviço declara os seus escopos em uma única classe `<Servico>Scopes` (`final`, com construtor privado, no pacote raiz ao lado do `<Servico>Application`). O `@RequireScope` e os testes usam essas constantes, nunca o escopo escrito como texto. A estrutura espelha a string do escopo:
+        - escopo do serviço inteiro é uma constante direta (ex.: `SpacesScopes.READ = "spaces:read"`, usado como `@RequireScope(SpacesScopes.READ)`);
+        - escopo de um recurso fica em uma classe aninhada com o nome do recurso (ex.: `PeopleScopes.Affiliations.READ = "people:affiliations:read"`).
     - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os clients `bearerOnly: true`, sem inflar o JWT externo.
 
 O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-multitenancy-identity-and-rbac.md).
