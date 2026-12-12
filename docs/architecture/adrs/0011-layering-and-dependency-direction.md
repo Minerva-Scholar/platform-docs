@@ -36,7 +36,7 @@ Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada 
     ├── <resource>/      <Resource>Controller, <Resource>Service, <Resource>Repository, <Resource>Entity
     │   └── dto/         *Request, *Response e DTOs aninhados do recurso
     ├── shared/          DTOs sem recurso dono, usados por dois ou mais recursos
-    ├── exception/       exceções semânticas de domínio e <Service>ExceptionHandler
+    ├── exception/       exceções semânticas de domínio (estendem o DomainException do starter)
     ├── validation/      constraints customizadas
     ├── <external>/      saída HTTP para outro serviço ou IdP (client/ ou nome do sistema externo)
     ├── config/
