@@ -37,6 +37,21 @@ flowchart LR
     1. Compilação e execução de testes com `./mvnw verify`.
     2. Validação do `Dockerfile` com `docker build` (sem push de imagem).
 
+!!! info "Decisão"
+    **Credenciais do GitHub Packages no `docker build`:** o `Dockerfile` dos serviços Java baixa o `minerva-service-starter` do GitHub Packages usando dois *secrets* de build. Nenhum deles fica gravado na imagem.
+
+    - `maven_settings`: o `settings.xml`, montado em `/root/.m2/settings.xml`.
+    - `github_packages_token`: o token, exposto ao Maven como a variável `GITHUB_PACKAGES_TOKEN`.
+
+    ```dockerfile
+    RUN --mount=type=secret,id=maven_settings,target=/root/.m2/settings.xml \
+        --mount=type=secret,id=github_packages_token,env=GITHUB_PACKAGES_TOKEN \
+        ./mvnw package -DskipTests -B
+    ```
+
+    - **CI e release:** o workflow central gera um `settings.xml` com o `GITHUB_TOKEN` e passa apenas `maven_settings`.
+    - **Compose local:** o `settings.xml` do desenvolvedor lê a senha de `${env.GITHUB_PACKAGES_TOKEN}`, e o compose passa o *secret* `github_packages_token` a partir da variável de ambiente de mesmo nome. O token nunca fica escrito em arquivo.
+
 ---
 
 ## 4. CI — Repositório Agregador (`platform`)
