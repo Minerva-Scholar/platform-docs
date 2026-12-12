@@ -147,6 +147,10 @@ O versionamento e os demais contratos transversais estão na [ADR-0006](../archi
     - `size` entre `1` e `100` (padrão `20`).
     - Entrada com o `PageQuery` do starter: o controller recebe `@Valid PageQuery`, que aplica os padrões e os limites acima, e o `Service` o converte com `toPageable(Sort)`.
     - Resposta no envelope `PageResponse<T>` (`content`, `page`, `size`, `totalElements`, `totalPages`).
+    - **Filtros de listagem com vários valores:**
+        - **Formato:** o parâmetro de query se repete com o nome no singular (ex.: `?labelId=1&labelId=2`), que é o formato padrão de lista em query do OpenAPI (`style: form`, `explode: true`). Um único valor continua válido. O controller recebe `@RequestParam(name = "labelId", required = false) Set<Long> labelIds`.
+        - **Semântica:** os valores do mesmo filtro combinam com "E", como já acontece entre filtros diferentes. Por exemplo, com dois rótulos, a listagem devolve apenas os itens que têm os dois.
+        - **Consulta:** cada valor vira uma condição `EXISTS` própria, sem `join` na consulta principal. Assim não há linhas duplicadas e a contagem da paginação continua correta.
 
 A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md). A conversão para índices `1`-based de interface é feita apenas no frontend ([Contratos Frontend](../architecture/frontend-contracts.md), seção 4.2).
 
