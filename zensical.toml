@@ -27,6 +27,7 @@ nav = [
       { "ADR-0009: Multi-tenancy e RBAC" = "architecture/adrs/0009-multitenancy-identity-and-rbac.md" },
       { "ADR-0010: Frontend (MFE) e Design System" = "architecture/adrs/0010-frontend-architecture-and-design-system.md" },
       { "ADR-0011: Camadas e dependências" = "architecture/adrs/0011-layering-and-dependency-direction.md" },
+      { "ADR-0012: Documentação OpenAPI" = "architecture/adrs/0012-openapi-documentation.md" },
     ] },
   ] },
   { "Engenharia" = [
