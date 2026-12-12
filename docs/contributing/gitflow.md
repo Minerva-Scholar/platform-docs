@@ -34,6 +34,7 @@ gitGraph
     - **Commits atômicos e compiláveis:** cada commit representa uma única responsabilidade coesa e deixa o projeto compilável por si só. Regra prática: se o título precisa de "e" para descrever duas responsabilidades distintas, o commit não está atômico.
     - **Conventional Commits** com **título e corpo em português do Brasil (`pt-BR`, com acentos)**, descrevendo **o que** foi feito e **por quê**. Tipos aceitos: `feat`, `fix`, `refactor`, `perf`, `docs`, `style`, `test`, `build`, `ci`, `chore` e `revert`.
     - **Arquivos locais não versionados:** nunca são commitados nem referenciados em mensagens de commit.
+    - **Fim de linha do `mvnw`:** todo repositório Java versiona um `.gitattributes` com `mvnw text eol=lf`. Assim o `mvnw` mantém LF mesmo no Windows com `core.autocrlf=true`, e o `docker build` não falha ao executá-lo na imagem Linux.
 
 ---
 
