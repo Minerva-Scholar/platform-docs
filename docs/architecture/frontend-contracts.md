@@ -39,6 +39,7 @@ flowchart TB
 | **Tema e Brand (`Light`/`Dark`/`System`)** | Inicializa `provideMnvTheme`, carrega fontes, ícones, `preflight` e tokens globais, e expõe seletor em `/settings` | Nunca altera tema global nem duplica fontes/ícones/`preflight`; usa apenas tokens semânticos CSS | — | `MnvThemeService`, `tokens.css` e `theme.css` |
 | **Utilitários Tailwind CSS v4** | Compila utilitários usados pelo próprio shell | Empacota seus próprios utilitários no bundle federado `./Routes` via componente wrapper com `ViewEncapsulation.None` | — | `styles/theme.css` (mapeamento `@theme`) |
 | **Navegação e Moldura** | Renderiza `mnv-sidebar`, seletor de módulos, `Início`, `/settings` e fallback de MFE offline | Expõe `./Manifest` (`MfeModuleDescriptor`) e `./Routes` | Define `MfeModuleDescriptor` e filtros de acesso | `mnv-sidebar` e subcomponentes |
+| **Formatação e validação (CPF, telefone, data ISO, UUID)** | Consome `@minerva-scholar/web-contracts/formatters` para exibição | Consome `/formatters` e `/validators`, formatando no `(blur)` e validando antes do envio | Funções puras, pipes standalone e `ValidatorFn` em *secondary entry points* | Máscaras interativas de digitação |
 
 ---
 
@@ -120,7 +121,8 @@ notifications.snackbar({
 ## 5. Dependências Compartilhadas
 
 !!! info "Decisão"
-    Dependências centrais (`@angular/*`, `rxjs`, `@minerva-scholar/ui`, `@minerva-scholar/web-contracts`) são compartilhadas como *singletons* no Native Federation para garantir uma única instância de injeção de dependência e de Signals no navegador.
+    - Dependências centrais (`@angular/*`, `rxjs`, `@minerva-scholar/ui`, `@minerva-scholar/web-contracts`) são compartilhadas como *singletons* no Native Federation para garantir uma única instância de injeção de dependência e de Signals no navegador.
+    - Os *secondary entry points* (`@minerva-scholar/web-contracts/formatters` e `/validators`) não exigem configuração adicional: o `shareAll` do Native Federation inclui *secondary entry points* por padrão (`includeSecondaries`), e `ignoreUnusedDeps` restringe o compartilhamento aos entry points efetivamente importados.
 
 ---
 
@@ -237,3 +239,37 @@ export class MfeRootComponent {}
 ```
 
 Na definição de `./Routes`, `MfeRootComponent` envolve as rotas filhas do módulo (`path: '', component: MfeRootComponent, children: [...]`), garantindo que o Angular injete os utilitários do MFE automaticamente no `<head>` ao carregar o remoto em runtime — tanto dentro do `web-shell` quanto em execução standalone.
+
+---
+
+## 8. Formatadores e Validadores Compartilhados
+
+Para evitar duplicação de regras de exibição e validação de dados brasileiros entre o `web-shell` e os MFEs, o `@minerva-scholar/web-contracts` expõe dois *secondary entry points*, importados separadamente do entry point principal.
+
+!!! info "Decisão"
+    - **Critério de entrada:** só são promovidos ao pacote utilitários transversais a 2+ aplicações, puros e determinísticos, sem dependência visual e independentes de DTOs de um único microsserviço. Máscaras interativas de digitação pertencem ao `@minerva-scholar/ui`.
+    - **`@minerva-scholar/web-contracts/formatters`:** funções puras (`stripDigits`, `formatCpf`, `formatPhone`, `formatIsoDate`) e pipes standalone puros (`mnvCpf`, `mnvPhone`, `mnvIsoDate`).
+        - Valores vazios retornam `''` por padrão; o placeholder de exibição é aplicado pelo consumidor com `||` ou pelo argumento opcional de fallback.
+        - Valores fora do formato esperado são devolvidos sem alteração.
+    - **`@minerva-scholar/web-contracts/validators`:** funções puras (`isValidCpf`, `isValidPhone`, `isValidUuid`) e `ValidatorFn` reativos (`cpfValidator` → `{ invalidCpf: true }`, `phoneValidator` → `{ invalidPhone: true }`, `uuidValidator` → `{ invalidUuid: true }`).
+        - Validadores reativos ignoram valores vazios e devem ser combinados com `Validators.required` quando o campo for obrigatório.
+        - `@angular/forms` é `peerDependency` opcional do pacote, necessária apenas para quem importa `/validators`.
+    - **Telefones:** números nacionais com 10 (fixo) ou 11 (celular) dígitos e números com DDI `+55`; números com `+` e outro código de país não são formatados e são inválidos. A validação exige DDD sem dígito zero, celular iniciado em `9` e fixo iniciado entre `2` e `5`.
+
+### Exemplo de uso em um MFE
+
+```ts
+import { FormControl, Validators } from '@angular/forms';
+import { formatCpf, MnvCpfPipe } from '@minerva-scholar/web-contracts/formatters';
+import { cpfValidator, phoneValidator } from '@minerva-scholar/web-contracts/validators';
+
+const cpf = new FormControl('', [Validators.required, cpfValidator]);
+const phone = new FormControl('', phoneValidator);
+
+const displayCpf = formatCpf(person.cpf) || '—';
+```
+
+```html
+<td>{{ (person.cpf | mnvCpf) || '—' }}</td>
+<td>{{ person.birthDate | mnvIsoDate: '—' }}</td>
+```
