@@ -87,3 +87,5 @@ Ao fazer merge desse PR na `main`, a automação de CD cria a tag Git `vX.Y.Z` e
 
 !!! info "Decisão"
     Bibliotecas base (`java-service-starter`, `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`) são publicadas e confirmadas no GitHub Packages **antes** de atualizar a dependência e abrir Pull Requests nos repositórios consumidores.
+
+    **Ponteiros de submódulo no `platform`:** o `platform` só atualiza o ponteiro de um serviço quando sai uma release dele. O ponteiro aponta para o commit da `main` do serviço que tem a tag `vX.Y.Z`, nunca para um commit da `develop`. O ponteiro não afeta o CI do `platform`, que valida o compose sem baixar os submódulos, nem o compose local, que monta as imagens a partir da pasta de cada serviço. Por isso, atualizá-lo a cada push da `develop` só gerava commits de ponteiro.
