@@ -128,7 +128,7 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
 
 ---
 
-## 9. Convenções de UX/UI nos MFEs { #convencoes-de-ux }
+## 9. Convenções de UX/UI { #convencoes-de-ux }
 
 !!! info "Decisão"
     - **Cores:** apenas tokens semânticos de `@minerva-scholar/ui/styles/theme.css`, nunca cores literais do Tailwind.
