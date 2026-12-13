@@ -137,6 +137,24 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
     - **Formulários de cadastro e edição do domínio:** abertos em *Drawers*, com os switches de status por último.
     - **Campos formatados:** dígitos verificadores (por exemplo, de CPF) são validados antes do envio, e campos como CPF e telefone são formatados no evento `(blur)`, no próprio MFE.
     - **Filtros ativos:** filtros discretos aparecem como `<mnv-chip>` removível inline na barra de filtros.
+    - **Erros da API:** um erro da API nunca é ignorado nem mascarado, por exemplo convertido em lista vazia, em valor padrão ou em um estado que pareça sucesso. Toda falha:
+        - fica visível ao usuário, em um único aviso;
+        - devolve ao usuário o controle da tela, sem nenhuma ação travada em carregamento;
+        - deixa um caminho direto para tentar de novo.
+
+        Cada situação atende a essas regras assim:
+
+        - **Carga da informação exibida na página** (listas, detalhes):
+            - O estado vazio só aparece quando a API devolve sucesso com dados vazios.
+            - Se a carga falhar, a página mostra o erro no lugar da informação, com a ação `Tentar novamente`.
+            - Essas leituras usam `SKIP_GLOBAL_HTTP_ERROR_HANDLING`, para que o erro não apareça também em um toast.
+        - **Busca disparada por uma ação do usuário:**
+            - Enquanto a busca acontece, a ação que a disparou fica em carregamento e desabilitada.
+            - Se a busca falhar, o erro aparece pelo tratamento global (toast) e a ação volta a ficar disponível.
+            - Para tentar de novo, o usuário clica na mesma ação, que já está sob o cursor.
+        - **Gravações (mutações):**
+            - Usam tratamento local, porque o erro precisa aparecer no próprio formulário, por campo quando a API devolve erros de validação ([seção 7](#contratos-e-sessao)).
+            - O botão de envio sai do estado de carregamento, e o usuário corrige e envia de novo.
     - **Limitações da `web-ui`:** quando uma limitação pertence à `@minerva-scholar/ui`, o MFE não cria contorno definitivo; a correção é coordenada e lançada na própria biblioteca.
 
 Tokens semânticos: [ADR-0010](../architecture/adrs/0010-frontend-architecture-and-design-system.md) (seção 3). Formatadores e validadores compartilhados: [Contratos Frontend](../architecture/frontend-contracts.md) (seção 8).
