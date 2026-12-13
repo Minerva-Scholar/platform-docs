@@ -3,6 +3,12 @@
 - **Status:** Aceito
 - **Data:** 2026-12-12
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-12-13 | Registrada a exceção do compose local, em que o PostgreSQL publica a própria porta para acesso direto ao banco durante o desenvolvimento. |
+
 ## Contexto
 
 A [ADR-0009](0009-multitenancy-identity-and-rbac.md) define a hierarquia de identidade e permissões. Esta ADR define a relação de autenticação e autorização entre o `gateway` e os serviços.
@@ -60,7 +66,7 @@ Verificar permissão é responsabilidade da borda. O serviço deve aplicar só a
 
     - O serviço confia nos cabeçalhos de identidade ([ADR-0009](0009-multitenancy-identity-and-rbac.md), seção 4) informados pelo `gateway`, sem verificá-los de novo.
     - O `gateway` é o único caminho de entrada para os serviços. Ele sempre remove os cabeçalhos de identidade enviados pelo cliente antes de preenchê-los.
-    - Só o `edge` publica porta. Nenhum serviço publica porta.
+    - Só o `edge` publica porta para os serviços. Nenhum serviço publica porta. A única exceção é o compose local, em que o PostgreSQL publica a própria porta para acesso direto ao banco durante o desenvolvimento.
 
     ### 5. Migração em uma única entrega
 

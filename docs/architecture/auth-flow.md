@@ -6,7 +6,7 @@ Este documento descreve o fluxo ponta a ponta de autenticação, propagação de
 
 ## 1. Visão Geral da Borda
 
-Todos os clientes acessam a plataforma exclusivamente pelo **`edge` (Nginx)**, o único componente que publica porta. Os demais (`gateway`, `auth`, `keycloak` e microsserviços de domínio) trafegam apenas na rede privada `minerva-net`.
+Todos os clientes acessam a plataforma exclusivamente pelo **`edge` (Nginx)**. Nenhum serviço publica porta; no compose local, só o PostgreSQL publica a própria porta, para acesso direto ao banco durante o desenvolvimento. Os demais (`gateway`, `auth`, `keycloak` e microsserviços de domínio) trafegam apenas na rede privada `minerva-net`.
 
 ```mermaid
 flowchart LR

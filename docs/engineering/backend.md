@@ -168,7 +168,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 ## 15. Borda Única, Identidade e RBAC { #borda-identidade-rbac }
 
 !!! info "Decisão"
-    - **Borda única:** todo tráfego externo passa pelo `edge` (Nginx `:8080`), o único componente que publica porta. Nenhum serviço publica porta. O `edge` encaminha `/keycloak/` ao Keycloak e as rotas de API ao `gateway`, que:
+    - **Borda única:** todo tráfego externo passa pelo `edge` (Nginx `:8080`). Nenhum serviço publica porta; no compose local, só o PostgreSQL publica a própria porta, para acesso direto ao banco. O `edge` encaminha `/keycloak/` ao Keycloak e as rotas de API ao `gateway`, que:
         - encaminha `/<service>/**` aos serviços da lista recebida por variáveis de ambiente, sem nenhum serviço escrito no código;
         - remove os cabeçalhos `X-User-*`, `X-Tenant-Id` e `X-Account-Type` enviados pelo cliente;
         - bloqueia rotas `/internal/` com `403`;
