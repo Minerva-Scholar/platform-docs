@@ -140,6 +140,9 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
     - **Botões `Cancelar`:** sempre `variant="destructive"`.
     - **Ações em linhas de tabela e cards** (`Abrir`, `Editar` etc.): `variant="secondary"`, e não `ghost`, para preservar o contraste.
     - **Formulários de cadastro e edição do domínio:** abertos em *Drawers*, com os switches de status por último.
+    - **Salvar em formulários de edição:** o botão só é liberado quando os valores atuais diferem dos carregados.
+        - A comparação é por valor, e não pelo estado *dirty*, para que desfazer uma alteração volte a contar como "sem alterações".
+        - A referência é capturada de novo sempre que o formulário é recarregado, por exemplo com os dados devolvidos pela API depois de salvar.
     - **Campos formatados:** dígitos verificadores (por exemplo, de CPF) são validados antes do envio, e campos como CPF e telefone são formatados no evento `(blur)`, no próprio MFE.
     - **Filtros ativos:** filtros discretos aparecem como `<mnv-chip>` removível inline na barra de filtros.
     - ***Overlays* não buscam dados:** um *overlay* (*Drawer* ou *Dialog*) nunca chama a API.
