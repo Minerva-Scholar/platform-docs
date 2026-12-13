@@ -137,6 +137,11 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
     - **Formulários de cadastro e edição do domínio:** abertos em *Drawers*, com os switches de status por último.
     - **Campos formatados:** dígitos verificadores (por exemplo, de CPF) são validados antes do envio, e campos como CPF e telefone são formatados no evento `(blur)`, no próprio MFE.
     - **Filtros ativos:** filtros discretos aparecem como `<mnv-chip>` removível inline na barra de filtros.
+    - ***Overlays* não buscam dados:** um *overlay* (*Drawer* ou *Dialog*) nunca chama a API.
+        - A página busca os dados antes de abri-lo e os entrega prontos na abertura.
+        - O *overlay* nunca abre com dados em carregamento ou com erro.
+        - Enquanto a busca acontece, a ação que abre o *overlay* (por exemplo, `Abrir` na linha da tabela) fica em carregamento e desabilitada.
+        - Se a busca falhar, o *overlay* não abre, e o erro é tratado como em qualquer busca disparada por uma ação (veja **Erros da API**).
     - **Erros da API:** um erro da API nunca é ignorado nem mascarado, por exemplo convertido em lista vazia, em valor padrão ou em um estado que pareça sucesso. Toda falha:
         - fica visível ao usuário, em um único aviso;
         - devolve ao usuário o controle da tela, sem nenhuma ação travada em carregamento;
