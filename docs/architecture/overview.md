@@ -11,9 +11,12 @@ O **Minerva-Scholar** é um ERP Acadêmico modular baseado em microsserviços, t
 
 ### Camada de borda e plataforma
 
-- **`edge` (Nginx):** ponto único de entrada HTTP, roteamento externo e proteção inicial de borda.
-- **`gateway` (Spring Cloud Gateway):** roteamento interno para os serviços, validação de autenticação e políticas transversais.
-- **`auth`:** autenticação e credenciais de usuário, separado do cadastro cadastral de `pessoas`.
+- **`edge` (Nginx):** ponto único de entrada HTTP.
+- **`gateway` (Spring Cloud Gateway):** roteia para os serviços, valida a autenticação e aplica a política de acesso que cada serviço publica ([ADR-0013](adrs/0013-edge-authentication-and-authorization.md)).
+- **`auth`:** camada anticorrupção sobre o Keycloak, com login, tokens, permissões e perfis, separada do cadastro de `pessoas`.
+- **Keycloak:** provedor de identidade, com o modelo de multi-tenancy e RBAC da [ADR-0009](adrs/0009-multitenancy-identity-and-rbac.md).
+
+O fluxo completo está em [Autenticação e Autorização](auth-flow.md).
 
 ### Domínios de negócio (7 schemas)
 
