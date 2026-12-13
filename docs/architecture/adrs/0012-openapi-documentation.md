@@ -3,6 +3,12 @@
 - **Status:** Aceito
 - **Data:** 2026-12-11
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-12-12 | Os caminhos de documentação deixam de ser liberados por uma regra própria do `gateway`. O starter os publica como públicos na política de acesso do serviço, só com o profile `dev` ([ADR-0013](0013-edge-authentication-and-authorization.md)). |
+
 ## Contexto
 
 Os endpoints dos serviços Java estão documentados apenas nas tabelas "Endpoints e escopos" do README de cada serviço. Não há especificação OpenAPI, e a [ADR-0005](0005-technology-stack.md) só registra que o `springdoc-openapi 3.x` é compatível com o Spring Boot 4, sem decidir pela adoção.
@@ -27,7 +33,7 @@ A documentação ajuda o desenvolvimento, mas não deve ficar exposta em produç
     ### 3. Apenas em desenvolvimento, pelo profile `dev`
 
     - Sem o profile `dev` do Spring, o starter desliga a especificação e o Swagger UI, e os caminhos de documentação não existem.
-    - O `gateway` libera `GET /<service>/docs/**` sem JWT apenas com o profile `dev`. Em qualquer outro ambiente, esses caminhos seguem a regra normal de autenticação.
+    - Com o profile `dev`, o starter publica `GET /<service>/docs/**` como rota pública na política de acesso do serviço, e o `gateway` a encaminha sem JWT ([ADR-0013](0013-edge-authentication-and-authorization.md)). Sem o profile `dev`, os caminhos não existem nem entram na política.
     - O compose local ativa o profile `dev`. Em produção, nem o `gateway` nem os serviços expõem a documentação.
 
     ### 4. Autenticação e escopos a partir do código
