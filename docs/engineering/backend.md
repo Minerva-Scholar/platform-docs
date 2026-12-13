@@ -168,18 +168,23 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 ## 15. Borda Única, Identidade e RBAC { #borda-identidade-rbac }
 
 !!! info "Decisão"
-    - **Borda única:** todo tráfego externo passa por `edge` (Nginx `:8080`) → `gateway`, que:
+    - **Borda única:** todo tráfego externo passa pelo `edge` (Nginx `:8080`), o único componente que publica porta. Nenhum serviço publica porta. O `edge` encaminha `/keycloak/` ao Keycloak e as rotas de API ao `gateway`, que:
+        - encaminha `/<service>/**` aos serviços da lista recebida por variáveis de ambiente, sem nenhum serviço escrito no código;
         - remove os cabeçalhos `X-User-*`, `X-Tenant-Id` e `X-Account-Type` enviados pelo cliente;
         - bloqueia rotas `/internal/` com `403`;
         - valida o JWT RS256 via JWKS em cache;
-        - injeta `X-User-Scope` filtrado para o serviço destino (permissões em cache Caffeine de 60 s).
-    - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`, validadas com `@RequireScope(...)`.
+        - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache Caffeine de 60 s);
+        - injeta `X-User-Profiles` com os perfis do usuário.
+    - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`.
+        - O acesso é declarado no `Controller`: `@RequireScope(...)` nas rotas protegidas e `@PublicEndpoint` nas públicas. Um endpoint sem anotação exige só o login. O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.
+        - Depois de um deploy, um endpoint novo ou com regra nova só passa a valer quando o `gateway` renova a política, o que pode ser forçado por `POST /gateway/v1/access-policies/refresh`, com o escopo `gateway:access-policies:refresh`.
+        - O serviço não verifica permissão. Os perfis (`RequestUserContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio.
     - **Constantes de escopo:** cada serviço declara os seus escopos em uma única classe `<Servico>Scopes` (`final`, com construtor privado, no pacote raiz ao lado do `<Servico>Application`). O `@RequireScope` e os testes usam essas constantes, nunca o escopo escrito como texto. A estrutura espelha a string do escopo:
         - escopo do serviço inteiro é uma constante direta (ex.: `SpacesScopes.READ = "spaces:read"`, usado como `@RequireScope(SpacesScopes.READ)`);
         - escopo de um recurso fica em uma classe aninhada com o nome do recurso (ex.: `PeopleScopes.Affiliations.READ = "people:affiliations:read"`).
     - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os clients `bearerOnly: true`, sem inflar o JWT externo.
 
-O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-multitenancy-identity-and-rbac.md).
+O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-multitenancy-identity-and-rbac.md); a relação entre o `gateway` e os serviços, na [ADR-0013](../architecture/adrs/0013-edge-authentication-and-authorization.md).
 
 ---
 
