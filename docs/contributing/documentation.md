@@ -52,9 +52,6 @@ Exemplo de uso em Markdown:
 - **Inclusão na navegação:** ao criar uma página nova, registre-a no bloco `nav` de `zensical.toml` para que apareça no menu lateral.
 - **Diretórios gerados:** nunca versione `site/` nem `.cache/` (ambos já constam no `.gitignore`).
 
-!!! warning "Estado atual (mutável)"
-    O site está em fase inicial de estruturação, com apenas `index.md` e `contributing/documentation.md` publicados. Novos domínios (arquitetura, serviços, operação, ADRs) serão adicionados conforme decididos.
-
 ---
 
 ## 4. Onde Documentar Cada Coisa
