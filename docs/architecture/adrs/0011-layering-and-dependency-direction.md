@@ -3,6 +3,12 @@
 - **Status:** Aceito
 - **Data:** 2026-12-10
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-12-12 | O `@PublicEndpoint`, que marca as rotas públicas, também fica apenas no `Controller`, e um endpoint sem anotação passa a exigir só o login ([ADR-0013](0013-edge-authentication-and-authorization.md)). |
+
 ## Contexto
 
 As ADRs anteriores definem as fronteiras **entre** serviços e aplicações ([ADR-0003](0003-domain-boundaries-and-auth-split.md), [ADR-0004](0004-schema-per-service.md), [ADR-0010](0010-frontend-architecture-and-design-system.md)), mas nenhuma define as camadas **dentro** de um microsserviço ou de uma aplicação web, nem a direção em que essas camadas podem depender umas das outras.
@@ -48,7 +54,7 @@ Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada 
     - `Controller` → `Service` → (`Repository`, `Entity`, saída HTTP).
     - `dto` depende apenas de `Entity` (conversões `from(entity)`), do `dto/` de outro recurso (aninhamento) e de `shared/`. `Entity` não depende de nenhum outro papel.
     - O `Controller` nunca acessa `Repository`, `Entity` ou saída HTTP. Nenhuma entidade JPA é exposta pela API.
-    - `@Transactional` fica apenas no `Service`. `@RequireScope` fica apenas no `Controller`, explícito em todo endpoint não público.
+    - `@Transactional` fica apenas no `Service`. `@RequireScope` e `@PublicEndpoint` ficam apenas no `Controller`. Um endpoint sem nenhum dos dois exige só o login.
     - Entre recursos do mesmo microsserviço, um `Service` pode **ler** o `Repository` de outro recurso (existência ou uso), mas **grava** apenas no próprio. Um `Service` não chama outro `Service`, salvo orquestração unidirecional e sem ciclos.
     - Recursos aninhados e de *self-service* ficam no pacote do recurso dono.
     - O `gateway-service`, que é um filtro de borda sem camadas de domínio, segue apenas a regra de pacotes transversais. O `auth-service`, que não persiste dados, agrupa por capacidade (por exemplo, `token/`, `user/`, `permission/`) com as mesmas regras de papel.
