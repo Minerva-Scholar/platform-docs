@@ -176,7 +176,8 @@ public MeResponse me(RequestContext context) {
 ```
 
 - Os perfis servem para personalizar a informação de acordo com a regra de negócio, nunca para autorizar o acesso a um endpoint. Nas rotas autenticadas, o `gateway` sempre envia `X-User-Profiles`, vazio quando o usuário não tem perfil.
-- Se o serviço acessar um dado do usuário que não está disponível (por exemplo, rodando sem o `gateway` para injetar os cabeçalhos), o acesso falha com `401 Unauthorized`, em vez de assumir um valor padrão.
+- O identificador, o e-mail e os perfis são obrigatórios: toda conta tem identificador e e-mail, e os perfis chegam como lista, vazia quando o usuário não tem nenhum. Se o serviço acessar um desses dados e ele não estiver disponível (por exemplo, rodando sem o `gateway` para injetar os cabeçalhos), o acesso falha com `401 Unauthorized`, em vez de assumir um valor padrão.
+- A instituição e o tipo de conta são opcionais, porque nem toda conta os tem (por exemplo, uma conta técnica). Eles chegam vazios (`Optional`) quando o token não os traz, e o serviço decide o que fazer nesse caso.
 
 ---
 
