@@ -166,12 +166,12 @@ public TokenResponse login(@Valid @RequestBody LoginRequest request) {
 
 ### 5.2. Contexto do usuário, Multi-tenancy e perfis
 
-Para regras de isolamento por instituição (`tenant_id`), tipo de conta (`STUDENT` / `STAFF`), posse de recurso ou personalização por perfil, o controller recebe o `RequestUserContext` resolvido automaticamente pelo starter:
+Para regras de isolamento por instituição (`tenant_id`), tipo de conta (`STUDENT` / `STAFF`), posse de recurso ou personalização por perfil, o controller recebe o `RequestContext` resolvido automaticamente pelo starter:
 
 ```java
 @GetMapping("/me")
-public MeResponse me(RequestUserContext user) {
-    // user.userId(), user.email(), user.tenantId(), user.accountType(), user.profiles()
+public MeResponse me(RequestContext context) {
+    // context.userId(), context.userEmail(), context.tenantId(), context.accountType(), context.profiles()
 }
 ```
 

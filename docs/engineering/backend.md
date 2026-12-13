@@ -178,7 +178,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
     - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`.
         - O acesso é declarado no `Controller`: `@RequireScope(...)` nas rotas protegidas e `@PublicEndpoint` nas públicas. Um endpoint sem anotação exige só o login. O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.
         - Depois de um deploy, um endpoint novo ou com regra nova só passa a valer quando o `gateway` renova a política, o que pode ser forçado por `POST /gateway/v1/access-policies/refresh`, com o escopo `gateway:access-policies:refresh`.
-        - O serviço não verifica permissão. Os perfis (`RequestUserContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio.
+        - O serviço não verifica permissão. Os perfis (`RequestContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio.
     - **Constantes de escopo:** cada serviço declara os seus escopos em uma única classe `<Servico>Scopes` (`final`, com construtor privado, no pacote raiz ao lado do `<Servico>Application`). O `@RequireScope` e os testes usam essas constantes, nunca o escopo escrito como texto. A estrutura espelha a string do escopo:
         - escopo do serviço inteiro é uma constante direta (ex.: `SpacesScopes.READ = "spaces:read"`, usado como `@RequireScope(SpacesScopes.READ)`);
         - escopo de um recurso fica em uma classe aninhada com o nome do recurso (ex.: `PeopleScopes.Affiliations.READ = "people:affiliations:read"`).
