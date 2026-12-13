@@ -21,3 +21,4 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
 | [ADR-0010](0010-frontend-architecture-and-design-system.md) | Arquitetura frontend (Micro Frontends) e Design System | Aceito |
 | [ADR-0011](0011-layering-and-dependency-direction.md) | Hierarquia de camadas e direção de dependências | Aceito |
 | [ADR-0012](0012-openapi-documentation.md) | Documentação de API com OpenAPI | Aceito |
+| [ADR-0013](0013-edge-authentication-and-authorization.md) | Autenticação e autorização na borda | Aceito |

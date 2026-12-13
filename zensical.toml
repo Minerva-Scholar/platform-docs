@@ -28,6 +28,7 @@ nav = [
       { "ADR-0010: Frontend (MFE) e Design System" = "architecture/adrs/0010-frontend-architecture-and-design-system.md" },
       { "ADR-0011: Camadas e dependências" = "architecture/adrs/0011-layering-and-dependency-direction.md" },
       { "ADR-0012: Documentação OpenAPI" = "architecture/adrs/0012-openapi-documentation.md" },
+      { "ADR-0013: Autorização na Borda" = "architecture/adrs/0013-edge-authentication-and-authorization.md" },
     ] },
   ] },
   { "Engenharia" = [
