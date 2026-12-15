@@ -139,7 +139,7 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
     - **Cores:** apenas tokens semânticos de `@minerva-scholar/ui/styles/theme.css`, nunca cores literais do Tailwind.
     - **Botões `Cancelar`:** sempre `variant="destructive"`.
     - **Ações em linhas de tabela e cards** (`Abrir`, `Editar` etc.): `variant="secondary"`, e não `ghost`, para preservar o contraste.
-    - **Formulários de cadastro e edição do domínio:** abertos em *Drawers*, com os switches de status por último.
+    - **Formulários de cadastro e edição do domínio:** a página que não é um formulário (por exemplo, uma listagem) abre o formulário em um *Drawer*, com os switches de status por último. A página que já é o próprio formulário (por exemplo, o perfil do usuário) edita os dados nela mesma, sem *Drawer*.
     - **Salvar em formulários de edição:** o botão só é liberado quando os valores atuais diferem dos carregados.
         - A comparação é por valor, e não pelo estado *dirty*, para que desfazer uma alteração volte a contar como "sem alterações".
         - A referência é capturada de novo sempre que o formulário é recarregado, por exemplo com os dados devolvidos pela API depois de salvar.
