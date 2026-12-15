@@ -206,11 +206,13 @@ Detalhes de configuração, correlação e dashboards estão em [Observabilidade
     - **Testes de integração por controller:**
         - ficam no subpacote `integration/`, com um arquivo por controller (`<Recurso>ControllerIntegrationTest`);
         - herdam de uma classe base abstrata do serviço (`Abstract<Servico>IntegrationTest`), que estende o `AbstractPostgresIntegrationTest` do starter (`@SpringBootTest`, `@AutoConfigureMockMvc` e um único container `postgres:17-alpine` estático e compartilhado);
-        - limpam o banco em `@BeforeEach` na classe base do serviço.
+        - limpam o banco em `@BeforeEach` na classe base do serviço;
+        - nas rotas autenticadas, enviam os cabeçalhos do auxiliar `authenticatedHeaders` do starter, que reproduz o que o `gateway` envia.
+    - **Autorização:** o serviço não testa a própria política de acesso nem respostas `403` por escopo. As anotações são a única fonte da verdade das regras, e quem as aplica é o `gateway` ([ADR-0013](../architecture/adrs/0013-edge-authentication-and-authorization.md)).
     - **Exceções de domínio:** os testes de integração do controller cobrem `status`, `type`, `title` e `detail` de cada caso de erro.
     - **Asserções de erro RFC 9457:**
         - usam `ProblemResultMatchers.problem(status, type[, detailFragment])` do starter, que valida `status`, `Content-Type` (`application/problem+json`) e `type` exato;
-        - verificam que `detail` traz os dados dinâmicos esperados (ex.: ids, escopos), sem acoplar o teste à frase literal;
+        - verificam que `detail` traz os dados dinâmicos esperados (ex.: ids), sem acoplar o teste à frase literal;
         - garantem que respostas `500` não vazam dados internos.
 
 ---
