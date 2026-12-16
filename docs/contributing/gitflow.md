@@ -7,12 +7,12 @@ Este guia define o modelo de branches, o padrão de commits, as convenções de 
 ## 1. Modelo de Branches
 
 !!! info "Decisão"
-    - **Repositórios de código** (`java-service-starter`, `java-service-template`, `platform`, `*-service`, `web-ui`, `web-contracts`, `web-platform` e `*-web`):
+    - **Repositórios de código** (`java-service-starter`, `java-service-template`, `*-service`, `web-ui`, `web-contracts` e `*-web`):
         - `develop` é a **branch padrão de trabalho**; nunca se commita diretamente na `main`.
         - Branches derivadas de `develop` (`feature/*`, `fix/*`) são **opcionais**, indicadas para mudanças longas, e voltam para `develop` via Pull Request.
         - `main` é a **branch de release**, atualizada apenas via Pull Request de release vindo de `develop`.
-    - **Repositórios de branch única (`platform-docs` e `.github`):**
-        - `main` é a única branch. No `platform-docs`, cada push publica o site no GitHub Pages; no `.github`, os workflows reutilizáveis são consumidos diretamente da `main` ([CI/CD](../devops/ci-cd.md)).
+    - **Repositórios de branch única (`platform`, `web-platform`, `platform-docs` e `.github`):**
+        - `main` é a única branch, e esses repositórios não têm releases. No `platform-docs`, cada push publica o site no GitHub Pages; no `.github`, os workflows reutilizáveis são consumidos diretamente da `main` ([CI/CD](../devops/ci-cd.md)).
 
 ```mermaid
 %%{init: { 'theme': 'base', 'themeVariables': { 'git0': '#2563eb', 'git1': '#059669', 'gitBranchLabel0': '#ffffff', 'gitBranchLabel1': '#ffffff', 'commitLabelColor': '#f8fafc', 'commitLabelBackground': '#1e293b', 'tagLabelColor': '#0f172a', 'tagLabelBackground': '#e2e8f0', 'tagLabelBorder': '#94a3b8' } }}%%
@@ -88,4 +88,4 @@ Ao fazer merge desse PR na `main`, a automação de CD cria a tag Git `vX.Y.Z` e
 !!! info "Decisão"
     Bibliotecas base (`java-service-starter`, `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`) são publicadas e confirmadas no GitHub Packages **antes** de atualizar a dependência e abrir Pull Requests nos repositórios consumidores.
 
-    **Ponteiros de submódulo no `platform`:** o `platform` só atualiza o ponteiro de um serviço quando sai uma release dele. O ponteiro aponta para o commit da `main` do serviço que tem a tag `vX.Y.Z`, nunca para um commit da `develop`. O ponteiro não afeta o CI do `platform`, que valida o compose sem baixar os submódulos, nem o compose local, que monta as imagens a partir da pasta de cada serviço. Por isso, atualizá-lo a cada push da `develop` só gerava commits de ponteiro.
+    **Ponteiros de submódulo no `platform` e no `web-platform`:** o ponteiro de um repositório só muda quando sai uma release dele. Ele aponta para o commit de merge da release na `main`, que recebe a tag `vX.Y.Z`, nunca para um commit da `develop`. Antes da primeira release, aponta para o commit inicial da `main`. No `platform`, o ponteiro não afeta o CI, que valida o compose sem baixar os submódulos, nem o compose local, que monta as imagens a partir da pasta de cada serviço. Por isso, atualizá-lo a cada push da `develop` só gerava commits de ponteiro.
