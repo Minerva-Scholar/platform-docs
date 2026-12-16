@@ -137,14 +137,14 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
 
 !!! info "Decisão"
     - **Cores:** apenas tokens semânticos de `@minerva-scholar/ui/styles/theme.css`, nunca cores literais do Tailwind.
-    - **Botões `Cancelar`:** sempre `variant="destructive"`.
-    - **Ações em linhas de tabela e cards** (`Abrir`, `Editar` etc.): `variant="secondary"`, e não `ghost`, para preservar o contraste.
+    - **Ação `Cancelar`:** sempre com aparência destrutiva.
+    - **Ações em linhas de tabela e cards** (`Abrir`, `Editar` etc.): aparência secundária, nunca sem fundo, para preservar o contraste.
     - **Formulários de cadastro e edição do domínio:** a página que não é um formulário (por exemplo, uma listagem) abre o formulário em um *Drawer*, com os switches de status por último. A página que já é o próprio formulário (por exemplo, o perfil do usuário) edita os dados nela mesma, sem *Drawer*.
     - **Salvar em formulários de edição:** o botão só é liberado quando os valores atuais diferem dos carregados.
         - A comparação é por valor, e não pelo estado *dirty*, para que desfazer uma alteração volte a contar como "sem alterações".
         - A referência é capturada de novo sempre que o formulário é recarregado, por exemplo com os dados devolvidos pela API depois de salvar.
     - **Campos formatados:** dígitos verificadores (por exemplo, de CPF) são validados antes do envio, e campos como CPF e telefone são formatados no evento `(blur)`, no próprio MFE.
-    - **Filtros ativos:** filtros discretos aparecem como `<mnv-chip>` removível inline na barra de filtros.
+    - **Filtros ativos:** filtros discretos aparecem como *chips* removíveis na própria barra de filtros.
     - ***Overlays* não buscam dados:** um *overlay* (*Drawer* ou *Dialog*) nunca chama a API.
         - A página busca os dados antes de abri-lo e os entrega prontos na abertura.
         - O *overlay* nunca abre com dados em carregamento ou com erro.
