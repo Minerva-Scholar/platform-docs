@@ -29,6 +29,7 @@ nav = [
       { "ADR-0011: Camadas e dependências" = "architecture/adrs/0011-layering-and-dependency-direction.md" },
       { "ADR-0012: Documentação OpenAPI" = "architecture/adrs/0012-openapi-documentation.md" },
       { "ADR-0013: Autorização na Borda" = "architecture/adrs/0013-edge-authentication-and-authorization.md" },
+      { "ADR-0014: Envio de e-mails" = "architecture/adrs/0014-email-delivery.md" },
     ] },
   ] },
   { "Engenharia" = [
