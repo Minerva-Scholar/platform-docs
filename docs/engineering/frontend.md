@@ -97,6 +97,7 @@ Grafo, comunicação e promoção de código: [ADR-0011](../architecture/adrs/00
 
     - **Informação exibida pela página** (listas, detalhes): carregada com `rxResource`, com `params` derivados do estado da página (filtros, paginação). Depois de uma gravação, a página recarrega o recurso com `reload()`.
     - **Dados entregues a um *overlay*:** ficam em Signals da página, preenchidos antes de abri-lo (ver [*Overlays* não buscam dados](#convencoes-de-ux)). Depois de uma gravação, a página os ajusta com `update()`, sem buscar tudo de novo.
+    - **Composição no frontend:** a API não é um BFF ([Engenharia Backend](backend.md#contrato-request-response)). Quando a tela exibe dados de recursos referenciados por identificador, como o campus e o edifício de uma sala, a página busca esses recursos e compõe a informação.
 
 O motivo da fatia vertical e da direção de dependência está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md) (seção 4).
 

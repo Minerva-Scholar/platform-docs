@@ -65,6 +65,8 @@ A estrutura de pacotes em fatia vertical por recurso, os pacotes transversais, a
 
 O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response` por recurso, ambos em `<resource>/dto`, com o `Controller` como adaptador. Quando o `*Request` é obrigatório e onde ocorre a conversão `Entity` → `*Response` estão definidos na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md), seção 1.
 
+- **A API não é um BFF:** o `*Response` descreve o recurso, com as referências a outros recursos por identificador, e não é moldado para uma tela. Compor a informação exibida, como os nomes dos recursos referenciados, é trabalho do frontend.
+
 ---
 
 ## 7. Validação { #validacao }
