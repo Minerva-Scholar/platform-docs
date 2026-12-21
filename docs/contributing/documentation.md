@@ -132,7 +132,6 @@ Execute os comandos na raiz de `platform-docs/`:
 
     - **Commits atômicos e compiláveis:** cada commit representa uma única mudança coesa e deixa o site compilável por si só.
     - **Conventional Commits com contexto (em `pt-BR`):** use os tipos definidos em [Gitflow e PRs](gitflow.md) (na documentação, normalmente `docs:`) com **título e corpo em português do Brasil (`pt-BR`, com acentos)**, descrevendo **o que** mudou e **por quê**.
-    - **Sem alterações permanentes/remotas sem autorização:** `git push`, tags, releases e exclusões destrutivas exigem aprovação explícita.
 
 ### Checklist antes do commit
 
