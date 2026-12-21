@@ -28,8 +28,6 @@ uv run zensical serve
 uv run zensical build --clean
 ```
 
-> **Estado atual (mutável):** o ambiente local utiliza `python -m zensical` diretamente; `pyproject.toml` já está preparado para `uv` (`package = false`).
-
 ---
 
 ## Onde fica cada coisa
