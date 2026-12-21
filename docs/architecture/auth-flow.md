@@ -22,7 +22,7 @@ flowchart LR
 
 - **`edge` (Nginx):** ponto único de entrada HTTP. Gera ou preserva `X-Request-Id` e encaminha cada rota ao seu destino: `/keycloak/` ao Keycloak, `/grafana/` ao Grafana e as rotas de API ao `gateway`. Responde sozinho apenas `/edge/health`.
 - **`gateway` (`gateway-service`):** fronteira de segurança e roteamento sem *path rewrite*. Roteia para os serviços da lista recebida por variáveis de ambiente, sem tê-los escritos no código, sanitiza cabeçalhos confiáveis, bloqueia rotas `/internal/`, valida tokens JWT RS256 localmente via JWKS em cache, aplica a política de acesso publicada por cada serviço e injeta o contexto do usuário nos cabeçalhos propagados.
-- **`auth` (`auth-service`):** camada anticorrupção *stateless* sobre o Keycloak. Centraliza login, refresh, logout, criação de usuários, exposição interna do JWKS e resolução interna de permissões e perfis.
+- **`auth` (`auth-service`):** camada anticorrupção *stateless* sobre o Keycloak. Centraliza login, refresh, logout, recuperação de senha, criação de usuários, exposição interna do JWKS e resolução interna de permissões e perfis.
 - **`keycloak`:** provedor de identidade (IdP) com realm único (`minerva`), isolamento multi-tenant via **Keycloak Organizations** (`tenant_id`), validação de `account_type` (`STUDENT` / `STAFF`) via User Profile e RBAC com *Client Roles* agrupadas em perfis (*Realm Roles* `profile:`).
 - **Serviços de domínio:** declaram o acesso de cada endpoint (`@RequireScope` ou `@PublicEndpoint`), confiam nos cabeçalhos injetados pelo `gateway` (via `minerva-service-starter`) e aplicam isolamento por `tenant_id` e regras de negócio. Não verificam permissão.
 
@@ -58,7 +58,35 @@ sequenceDiagram
 
 ---
 
-## 3. Fluxo de Requisição Autenticada
+## 3. Fluxo de Recuperação de Senha
+
+A recuperação de senha é do Minerva, e não a recuperação nativa do Keycloak. O Keycloak só guarda a senha, e a troca é feita pelo `auth-service`, para que o Minerva não fique acoplado às telas e aos e-mails do provedor de identidade. As duas rotas do fluxo são públicas, como as da seção 2, e passam pelo `edge` e pelo `gateway` do mesmo jeito.
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as auth
+    participant K as keycloak
+    participant N as notification
+
+    C->>A: Pede a recuperação (e-mail)
+    A->>K: Busca o usuário e a data de criação da senha
+    A->>A: Gera o token de recuperação
+    A-)N: Pedido de envio do link (Kafka)
+    N-->>C: E-mail com o link
+    C->>A: Redefine a senha (token, nova senha)
+    A->>K: Confere a data de criação da senha
+    A->>K: Troca a senha (Admin API)
+    A-->>C: Senha trocada
+```
+
+- **Token de recuperação:** token assinado pelo `auth-service`, de validade curta, que carrega a data de criação da senha atual do usuário no Keycloak.
+- **Uso único:** na redefinição, o `auth-service` compara essa data com a da senha atual. Se a senha já mudou, o token não vale mais. Assim cada token serve uma única vez, e o `auth-service` continua sem estado.
+- **Envio do link:** o `auth-service` pede o envio ao `notification-service` pelo Kafka ([ADR-0014](adrs/0014-email-delivery.md)). Ele publica direto no Kafka, sem *Transactional Outbox*, porque o pedido de recuperação não grava nada em banco.
+
+---
+
+## 4. Fluxo de Requisição Autenticada
 
 Em qualquer rota protegida (ex.: `/auth/v1/users` ou `/people/v1/...`), o `gateway` valida o token localmente, verifica os escopos exigidos pela política do serviço destino e só então encaminha a requisição.
 
@@ -111,7 +139,7 @@ As permissões (escopos) não são enviadas aos serviços.
 
 ---
 
-## 4. Classificação de Rotas no Gateway
+## 5. Classificação de Rotas no Gateway
 
 O `gateway` classifica cada rota pela política de acesso publicada pelo serviço destino em `GET /<service>/internal/access-policy`, gerada pelo `minerva-service-starter`. A política lista todos os endpoints do serviço. O `gateway` a renova quando o serviço entra na lista, periodicamente e sob demanda pela rota `POST /gateway/v1/access-policies/refresh`, que exige o escopo `gateway:access-policies:refresh`, como define a [ADR-0013](adrs/0013-edge-authentication-and-authorization.md), seção 3.
 
@@ -133,11 +161,11 @@ O `gateway` classifica cada rota pela política de acesso publicada pelo serviç
 
 ---
 
-## 5. Declaração de Acesso nos Microsserviços
+## 6. Declaração de Acesso nos Microsserviços
 
 Os microsserviços Java herdam a declaração de acesso e o contexto do usuário diretamente do `minerva-service-starter` (`org.minervascholar:minerva-service-starter`), sem precisar conhecer JWT, JWKS ou Keycloak.
 
-### 5.1. Rotas protegidas e públicas
+### 6.1. Rotas protegidas e públicas
 
 O acesso é declarado no `Controller`. Um endpoint sem anotação exige só o login. Uma rota protegida informa as permissões no formato `<servico>:<recurso>:<acao>` ou `<servico>:<acao>`:
 
@@ -164,7 +192,7 @@ public TokenResponse login(@Valid @RequestBody LoginRequest request) {
 - Se `@RequireScope` estiver presente na classe e também no método, os escopos exigidos são combinados.
 - O starter publica essas declarações na política de acesso do serviço. Quem verifica os escopos é o `gateway`, que responde `403 Forbidden` em RFC 9457 antes de a requisição chegar ao serviço.
 
-### 5.2. Contexto do usuário, Multi-tenancy e perfis
+### 6.2. Contexto do usuário, Multi-tenancy e perfis
 
 Para regras de isolamento por instituição (`tenant_id`), tipo de conta (`STUDENT` / `STAFF`), posse de recurso ou personalização por perfil, o controller recebe o `RequestContext` resolvido automaticamente pelo starter:
 
@@ -181,7 +209,7 @@ public MeResponse me(RequestContext context) {
 
 ---
 
-## 6. Respostas de Erro (RFC 9457)
+## 7. Respostas de Erro (RFC 9457)
 
 Todas as falhas de autenticação, autorização e integração seguem `application/problem+json` com `type` em *kebab-case*:
 
