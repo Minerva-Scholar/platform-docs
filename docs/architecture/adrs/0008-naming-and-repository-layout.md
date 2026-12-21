@@ -26,7 +26,7 @@ Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md
     - **Plataforma e borda (backend):** `platform`, `platform-docs`, `gateway-service`, `auth-service`
     - **Suporte a serviços Java:** `java-service-template` (template de criação de novos serviços) e `java-service-starter` (biblioteca Spring Boot compartilhada `org.minervascholar:minerva-service-starter`)
     - **Plataforma e suporte frontend:** `web-platform` (agregador frontend com fluxo de desenvolvimento separado do `platform`), `web-shell` (moldura/host MFE), `web-ui` (Design System publicado como `@minerva-scholar/ui`) e `web-contracts` (contratos compartilhados Shell ↔ MFE publicados como `@minerva-scholar/web-contracts`)
-    - **Módulos frontend (MFEs):** utilizam o sufixo `-web` (`<modulo>-web`), mas **não existe obrigatoriedade de mapeamento 1:1 com os serviços backend** — a divisão segue fronteiras coesas de jornada/UI (por exemplo, `academic-schedule-service` não tem um `academic-schedule-web` separado por ser fortemente acoplado ao fluxo de `academic-web`, conforme [ADR-0010](0010-frontend-architecture-and-design-system.md)).
+    - **Módulos frontend (MFEs):** utilizam o sufixo `-web` (`<modulo>-web`), mas **não existe obrigatoriedade de mapeamento 1:1 com os serviços backend**: a divisão segue fronteiras coesas de jornada/UI (por exemplo, `academic-schedule-service` não tem um `academic-schedule-web` separado por ser fortemente acoplado ao fluxo de `academic-web`, conforme [ADR-0010](0010-frontend-architecture-and-design-system.md)).
     - **Domínios de negócio (backend):**
 
     | Schema (banco em `pt-BR`) | Nome técnico (`en`) | Repositório backend | Pacote Java (`groupId` / base) |

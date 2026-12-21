@@ -136,7 +136,7 @@ notifications.snackbar({
 
 ### Regras obrigatórias para `./Manifest`
 
-**Estritamente declarativo:** o arquivo de manifesto **não pode** importar componentes Angular, serviços ou dependências pesadas — apenas tipos do `@minerva-scholar/web-contracts` e constantes puras de rota/escopo (que podem ser compartilhadas com o `app.routes.ts` do próprio MFE para evitar *drift*).
+**Estritamente declarativo:** o arquivo de manifesto **não pode** importar componentes Angular, serviços ou dependências pesadas, apenas tipos do `@minerva-scholar/web-contracts` e constantes puras de rota/escopo (que podem ser compartilhadas com o `app.routes.ts` do próprio MFE para evitar *drift*).
 
 **Descoberta dinâmica, filtragem e navegação no `web-shell`:**
 
@@ -238,7 +238,7 @@ import { RouterOutlet } from '@angular/router';
 export class MfeRootComponent {}
 ```
 
-Na definição de `./Routes`, `MfeRootComponent` envolve as rotas filhas do módulo (`path: '', component: MfeRootComponent, children: [...]`), garantindo que o Angular injete os utilitários do MFE automaticamente no `<head>` ao carregar o remoto em runtime — tanto dentro do `web-shell` quanto em execução standalone.
+Na definição de `./Routes`, `MfeRootComponent` envolve as rotas filhas do módulo (`path: '', component: MfeRootComponent, children: [...]`), garantindo que o Angular injete os utilitários do MFE automaticamente no `<head>` ao carregar o remoto em runtime, tanto dentro do `web-shell` quanto em execução standalone.
 
 ---
 

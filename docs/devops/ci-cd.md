@@ -29,7 +29,7 @@ flowchart LR
 
 ---
 
-## 3. CI — Microsserviços e Gateway
+## 3. CI dos Microsserviços e do Gateway
 
 !!! info "Decisão"
     Disparado em `pull_request` e `push` na branch `develop`:
@@ -54,7 +54,7 @@ flowchart LR
 
 ---
 
-## 4. CI — Repositório Agregador (`platform`)
+## 4. CI do Repositório Agregador (`platform`)
 
 !!! info "Decisão"
     Disparado em `pull_request` e `push` na branch `develop`:
@@ -64,7 +64,7 @@ flowchart LR
 
 ---
 
-## 5. CD — Release e Publicação de Imagens
+## 5. CD: Release e Publicação de Imagens
 
 !!! info "Decisão"
     Disparado no **merge** de um Pull Request de `develop` para `main` cujo título siga o padrão `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>` ([Gitflow e PRs](../contributing/gitflow.md)):
@@ -77,7 +77,7 @@ flowchart LR
 
 ---
 
-## 6. CI/CD — Bibliotecas Java (`java-service-starter`)
+## 6. CI/CD das Bibliotecas Java (`java-service-starter`)
 
 !!! info "Decisão"
     - **CI (`develop` e PRs):** executa `./mvnw verify` via `java-library-ci.yml`.
@@ -85,7 +85,7 @@ flowchart LR
 
 ---
 
-## 7. CI/CD — Frontend
+## 7. CI/CD do Frontend
 
 ### Bibliotecas npm (`web-ui`, `web-contracts`)
 
@@ -102,7 +102,7 @@ flowchart LR
 
 ---
 
-## 8. CI/CD — Documentação (`platform-docs`)
+## 8. CI/CD da Documentação (`platform-docs`)
 
 !!! info "Decisão"
     - **Em `pull_request` para `main`:** executa `uv sync --frozen` e `uv run zensical build --clean` para validar o build.

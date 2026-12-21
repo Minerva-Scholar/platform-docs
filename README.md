@@ -1,4 +1,4 @@
-# Minerva — Documentação da Plataforma (`platform-docs`)
+# Minerva: Documentação da Plataforma (`platform-docs`)
 
 Repositório da documentação técnica do sistema **Minerva**, publicada como site estático com [Zensical](https://zensical.org).
 
@@ -32,10 +32,10 @@ uv run zensical build --clean
 
 ## Onde fica cada coisa
 
-- `docs/` — conteúdo publicado pelo Zensical.
-- `zensical.toml` — configuração do site, tema, extensões e navegação.
-- `pyproject.toml`, `uv.lock` e `.python-version` — dependências e versão do Python (`uv`).
-- `.github/workflows/` — build e publicação automática no GitHub Pages.
+- `docs/`: conteúdo publicado pelo Zensical.
+- `zensical.toml`: configuração do site, tema, extensões e navegação.
+- `pyproject.toml`, `uv.lock` e `.python-version`: dependências e versão do Python (`uv`).
+- `.github/workflows/`: build e publicação automática no GitHub Pages.
 
 ---
 

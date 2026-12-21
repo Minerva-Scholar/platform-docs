@@ -33,4 +33,4 @@ Ordem planejada de construção incremental dos serviços e capacidades do **Min
 - `faculty-service`
 - `enrollment-service`
 - `academic-schedule-service` *(por último, fechando também o vínculo de reserva acadêmica em `booking-service`)*
-- MFEs correspondentes às jornadas acadêmicas *(sem mapeamento 1:1 obrigatório com os serviços backend — ex.: `academic-schedule` integrado ao fluxo de `academic-web`)*
+- MFEs correspondentes às jornadas acadêmicas *(sem mapeamento 1:1 obrigatório com os serviços backend; por exemplo, `academic-schedule` integrado ao fluxo de `academic-web`)*

@@ -32,7 +32,7 @@ O fluxo completo está em [Autenticação e Autorização](auth-flow.md).
 
 ### Dependências lógicas entre os domínios
 
-O grafo abaixo representa dependências lógicas entre os domínios (sem ciclos). **Não** há FKs nem *joins* entre schemas no banco — toda integração ocorre via API ou eventos ([ADR-0004](adrs/0004-schema-per-service.md), [ADR-0006](adrs/0006-hybrid-communication.md)).
+O grafo abaixo representa dependências lógicas entre os domínios (sem ciclos). **Não** há FKs nem *joins* entre schemas no banco: toda integração ocorre via API ou eventos ([ADR-0004](adrs/0004-schema-per-service.md), [ADR-0006](adrs/0006-hybrid-communication.md)).
 
 ```mermaid
 flowchart LR

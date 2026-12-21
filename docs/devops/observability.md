@@ -72,11 +72,11 @@ O acesso anônimo ao Grafana é desabilitado (`GF_AUTH_ANONYMOUS_ENABLED=false`)
 
 ---
 
-## 4. Dashboard Pré-provisionado (`Minerva-Scholar — Visão Geral da API`)
+## 4. Dashboard Pré-provisionado (`Minerva-Scholar: Visão Geral da API`)
 
 O diretório `platform/infra/observability/provisioning/dashboards/` é montado integralmente sobre `/otel-lgtm/grafana/conf/provisioning/dashboards` (contendo apenas `minerva.yaml`), removendo todos os dashboards padrão/sample da imagem `grafana/otel-lgtm:latest`.
 
-Ao subir o *profile* `observability`, o Grafana carrega exclusivamente na pasta **`Minerva-Scholar`** o dashboard **`Minerva-Scholar — Visão Geral da API`** (`uid: minerva-overview`).
+Ao subir o *profile* `observability`, o Grafana carrega exclusivamente na pasta **`Minerva-Scholar`** o dashboard **`Minerva-Scholar: Visão Geral da API`** (`uid: minerva-overview`).
 
 ### Filtros no topo
 
