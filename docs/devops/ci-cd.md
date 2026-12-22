@@ -57,7 +57,7 @@ flowchart LR
 ## 4. CI do Repositório Agregador (`platform`)
 
 !!! info "Decisão"
-    Disparado em `pull_request` e `push` na branch `develop`:
+    Disparado em `pull_request` e `push` na branch `main`, sem verificação do título, porque o `platform` não tem releases:
 
     1. Validação da composição de serviços (`docker compose config`).
     2. Validação de sintaxe da configuração do `edge` (`nginx.conf`).
