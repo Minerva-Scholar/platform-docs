@@ -9,7 +9,6 @@ repo_name = "Minerva-Scholar/platform-docs"
 
 nav = [
   { "Início" = "index.md" },
-  { "Roadmap" = "roadmap.md" },
   { "Arquitetura" = [
     { "Visão Geral" = "architecture/overview.md" },
     { "Autenticação e Autorização" = "architecture/auth-flow.md" },
