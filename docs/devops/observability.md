@@ -37,7 +37,7 @@ O filtro `ObservabilityContextFilter` (auto-registrado pelo `minerva-service-sta
 
 A infraestrutura de observabilidade é isolada em `platform/infra/observability/` (que define o sub-compose de `otel-lgtm`, o *provisioning* automático exclusivo da pasta `Minerva-Scholar` e os arquivos JSON dos dashboards) e integrada ao `platform/docker-compose.yml` por meio da diretiva `include:`.
 
-O container `otel-lgtm` não expõe a porta `3000` diretamente no host: o acesso ao Grafana é centralizado exclusivamente pelo `edge` em `http://localhost:8080/grafana/` (configurável via `EDGE_PORT` no `.env`), com suporte a WebSocket e subpath (`/grafana/`).
+O container `otel-lgtm` não expõe a porta `3000` diretamente no host: o acesso ao Grafana é centralizado exclusivamente pelo `edge` em `http://localhost:8080/grafana/` (configurável no `.env`: a `EDGE_PORT` define a porta, e a `PUBLIC_URL`, o endereço), com suporte a WebSocket e subpath (`/grafana/`).
 
 O container `otel-lgtm` utiliza o *profile* opcional `observability` para não consumir memória quando não estiver em uso:
 
