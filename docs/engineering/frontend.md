@@ -257,7 +257,7 @@ A divisão de responsabilidades entre o shell, os MFEs e as bibliotecas está em
         - `@import '@minerva-scholar/ui/styles/theme.css' reference;` (tokens semânticos do Design System apenas por referência, sem reemitir `tokens.css` nem `@layer base`)
         - `@source '../';` (apontando para a raiz de código-fonte do MFE)
         - `@layer utilities { @scope ([data-mfe='<id>']) { @tailwind utilities; } }` (escopa todas as classes utilitárias compiladas pelo MFE ao seu próprio atributo `data-mfe`, impedindo que classes base do MFE sobrescrevam variantes responsivas/de estado do `web-shell` ou de outros MFEs na cascata global)
-    - **Overlays:** todo componente aberto por `MnvDrawerService` ou `MnvDialogService` também declara `host: { 'data-mfe': '<id>' }`, porque é montado diretamente no `document.body`.
+    - **Overlays:** todo componente aberto por `MnvDrawerService` ou `MnvDialogService` também declara `host: { 'data-mfe': '<id>' }`, porque é montado diretamente no `document.body`. O mesmo vale para um `<ng-template>` aberto por esses serviços: cada elemento na raiz do template, seja um componente ou um elemento nativo, declara `data-mfe`.
     - O MFE **não deve** importar `@import 'tailwindcss';` completo, `preflight`, `tokens.css`, fontes ou ícones nesse stylesheet federado, evitando duplicação de payload e conflitos com os estilos globais do Host.
 
 ### Exemplo de *wrapper* { #exemplo-de-wrapper }
