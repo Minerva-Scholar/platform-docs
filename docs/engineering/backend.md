@@ -15,7 +15,7 @@ Este guia reúne as regras do dia a dia para escrever código, testes e configur
 ## 2. Stack e Versões { #stack-e-versoes }
 
 !!! info "Decisão"
-    A stack backend de referência é definida na [ADR-0005](../architecture/adrs/0005-technology-stack.md):
+    A stack backend é definida na [ADR-0005](../architecture/adrs/0005-technology-stack.md):
 
     - **Linguagem e frameworks:** Java 21, Spring Boot 4, Spring Cloud `2025.1` e Maven Wrapper (`mvnw`).
     - **Dados:** PostgreSQL 17 (imagem `postgres:17-alpine`) e Flyway para migrations.
@@ -243,7 +243,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
         - remove os cabeçalhos `X-User-*` e `X-Account-Type` enviados pelo cliente;
         - bloqueia rotas `/internal/` com `403`;
         - valida o JWT RS256 via JWKS em cache;
-        - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache Caffeine de 60 s);
+        - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache na memória por 60 s);
         - injeta `X-User-Profiles` com os perfis do usuário.
     - **Serviço de domínio:** é cadastrado no provedor de identidade com as próprias permissões, no formato `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`. Como o cadastro é modelado está na [ADR-0015](../architecture/adrs/0015-identity-provider.md), e como uma permissão nova chega às instalações, em [Ambientes](../devops/environments.md#atualizar-identidade).
         - O acesso é [declarado no `Controller`](#declarar-o-acesso). O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.

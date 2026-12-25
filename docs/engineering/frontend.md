@@ -31,7 +31,7 @@ As versões exatas ficam no `package.json` de cada repositório. A escolha da st
 
 !!! info "Decisão"
     - **Portas:** `4200` é reservada ao `web-shell`; os MFEs usam portas sequenciais a partir de `4201` (por exemplo, `people-web` em `4201`). O `proxy.conf.json` é opcional nos MFEs.
-    - **Roteamento de APIs versionadas:** o proxy local (`proxy.conf.json`) e o Nginx `edge` do frontend (`web-platform/infra/edge/nginx.conf`) reconhecem as chamadas de API por regex pelo prefixo versionado `/<service>/v<N>` (seguido de `/`, query string ou fim do caminho). Assim, a API não colide com rotas da SPA de mesmo prefixo (por exemplo, a rota `/people` do MFE e a API `/people/v1/...`).
+    - **Roteamento de APIs versionadas:** o proxy local (`proxy.conf.json`) e o `edge` do frontend (`web-platform/infra/edge/nginx.conf`) reconhecem as chamadas de API por regex pelo prefixo versionado `/<service>/v<N>` (seguido de `/`, query string ou fim do caminho). Assim, a API não colide com rotas da SPA de mesmo prefixo (por exemplo, a rota `/people` do MFE e a API `/people/v1/...`).
     - **Ambientes:** `local`, `development` e `production`.
         - `src/environments/environment.ts` representa `production`, usado pelo build padrão (`pnpm build`, que é o que o `Dockerfile` executa).
         - `environment.development.ts` e `environment.local.ts` entram por `fileReplacements` nas configurações `development` e `local` do `angular.json`.

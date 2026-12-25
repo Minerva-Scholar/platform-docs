@@ -8,7 +8,7 @@ O **Minerva-Scholar** adota instrumentação nativa com **OpenTelemetry** (`spri
 
 ```mermaid
 flowchart LR
-    Edge["edge (Nginx)"] --> Gateway["gateway"]
+    Edge["edge"] --> Gateway["gateway"]
     Edge -->|"/grafana/"| LGTM["otel-lgtm (Grafana :3000)"]
     Gateway --> Auth["auth"]
     Gateway --> Domain["Serviços de Domínio (people, ...)"]
@@ -28,7 +28,7 @@ O filtro `ObservabilityContextFilter` (auto-registrado pelo `minerva-service-sta
 
 | Cabeçalho HTTP | Chave no MDC (Logs) | Atributo no Span OpenTelemetry | Quando é preenchido |
 | --- | --- | --- | --- |
-| `X-Request-Id` | `requestId` | `http.request.id` | Todas as requisições (gerado ou preservado pelo `edge` Nginx e ecoado na resposta) |
+| `X-Request-Id` | `requestId` | `http.request.id` | Todas as requisições (gerado ou preservado pelo `edge` e ecoado na resposta) |
 | `X-User-Id` | `userId` | `enduser.id` | Rotas autenticadas (injetado pelo `gateway` após validação do JWT) |
 
 ---
@@ -37,7 +37,7 @@ O filtro `ObservabilityContextFilter` (auto-registrado pelo `minerva-service-sta
 
 A infraestrutura de observabilidade é isolada em `platform/infra/observability/` (que define o sub-compose de `otel-lgtm`, o *provisioning* automático exclusivo da pasta `Minerva-Scholar` e os arquivos JSON dos dashboards) e integrada ao `platform/docker-compose.yml` por meio da diretiva `include:`.
 
-O container `otel-lgtm` não expõe a porta `3000` diretamente no host: o acesso ao Grafana é centralizado exclusivamente pelo `edge` Nginx em `http://localhost:8080/grafana/` (configurável via `EDGE_PORT` no `.env`), com suporte a WebSocket e subpath (`/grafana/`).
+O container `otel-lgtm` não expõe a porta `3000` diretamente no host: o acesso ao Grafana é centralizado exclusivamente pelo `edge` em `http://localhost:8080/grafana/` (configurável via `EDGE_PORT` no `.env`), com suporte a WebSocket e subpath (`/grafana/`).
 
 O container `otel-lgtm` utiliza o *profile* opcional `observability` para não consumir memória quando não estiver em uso:
 

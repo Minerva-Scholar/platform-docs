@@ -16,7 +16,7 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
 | [ADR-0002](0002-multi-repo-submodules.md) | Topologia multi-repo com Git submodules | Aceito |
 | [ADR-0003](0003-domain-boundaries-and-auth-split.md) | Separação de `auth`/`pessoas` e 7 domínios de negócio | Aceito |
 | [ADR-0004](0004-schema-per-service.md) | Isolamento estrito de dados (um schema por serviço) | Aceito |
-| [ADR-0005](0005-technology-stack.md) | Stack tecnológica de referência | Aceito |
+| [ADR-0005](0005-technology-stack.md) | Stack tecnológica | Aceito |
 | [ADR-0006](0006-hybrid-communication.md) | Comunicação híbrida (síncrona e assíncrona) | Aceito |
 | [ADR-0007](0007-incremental-evolution.md) | Evolução incremental (*Measure first*) | Aceito |
 | [ADR-0008](0008-naming-and-repository-layout.md) | Nomenclatura de repositórios, serviços e pacotes | Aceito |

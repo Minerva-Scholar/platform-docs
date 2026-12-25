@@ -26,7 +26,7 @@ Todos os clientes acessam a plataforma exclusivamente pelo **`edge`**. Só ele p
 
 ```mermaid
 flowchart LR
-    Client["Cliente (Web / Mobile)"] --> Edge["edge (Nginx :8080)"]
+    Client["Cliente (Web / Mobile)"] --> Edge["edge (:8080)"]
     Edge --> Gateway["gateway (:8080)"]
     Edge -- "Acesso Direto" --> IdP["Provedor de identidade"]
     Gateway --> Auth["auth (:8080)"]
@@ -51,7 +51,7 @@ As rotas de ciclo de vida de sessão são declaradas públicas no `auth-service`
 ```mermaid
 sequenceDiagram
     participant C as Cliente
-    participant E as edge (Nginx)
+    participant E as edge
     participant G as gateway
     participant A as auth
     participant I as provedor de identidade
@@ -276,7 +276,7 @@ Em qualquer rota protegida (ex.: `/auth/v1/users` ou `/people/v1/...`), o `gatew
 ```mermaid
 sequenceDiagram
     participant C as Cliente
-    participant E as edge (Nginx)
+    participant E as edge
     participant G as gateway (+ Cache)
     participant A as auth
     participant I as provedor de identidade

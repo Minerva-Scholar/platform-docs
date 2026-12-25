@@ -13,7 +13,7 @@ O Minerva-Scholar possui vários domínios de negócio além da camada de borda 
     A arquitetura evolui de forma **incremental**, guiada pelo princípio *Measure first*:
 
     - Serviços de domínio entram gradualmente em fatias verticais.
-    - Componentes adicionais de infraestrutura (como cache Redis e mensageria Kafka) são introduzidos sob demanda, quando um requisito funcional ou uma medição justificar.
+    - Componentes adicionais de infraestrutura (como um cache compartilhado e a mensageria) são introduzidos sob demanda, quando um requisito funcional ou uma medição justificar.
 
 ## Consequências
 

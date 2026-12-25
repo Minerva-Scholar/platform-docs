@@ -10,7 +10,7 @@ Os domínios do Minerva-Scholar possuem [relacionamentos lógicos entre si](../.
 ## Decisão
 
 !!! info "Decisão"
-    Cada serviço é dono exclusivo do seu próprio schema no PostgreSQL:
+    Cada serviço é dono exclusivo do seu próprio schema no banco de dados:
 
     - **Sem FKs nem *cross-schema joins*:** um serviço lê e escreve apenas nas tabelas do seu schema.
     - **Referências externas por ID lógico:** relacionamentos com outros domínios são armazenados como identificadores lógicos e resolvidos via API ou eventos.
@@ -19,5 +19,5 @@ Os domínios do Minerva-Scholar possuem [relacionamentos lógicos entre si](../.
 
 ## Consequências
 
-- **Positivas:** permite evoluir, testar, versionar e eventualmente mover o schema de qualquer serviço para uma instância física dedicada de PostgreSQL sem reescrever consultas SQL.
+- **Positivas:** permite evoluir, testar, versionar e eventualmente mover o schema de qualquer serviço para uma instância física dedicada sem reescrever consultas SQL.
 - **Negativas:** a consistência entre domínios deixa de ser garantida por FKs do SGBD e passa a ser responsabilidade da camada de aplicação e da integração entre serviços.

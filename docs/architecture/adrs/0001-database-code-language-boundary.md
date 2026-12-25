@@ -18,5 +18,5 @@ O modelo de dados do Minerva-Scholar utiliza terminologia acadêmica brasileira 
 
 ## Consequências
 
-- **Positivas:** preserva a semântica exata do domínio acadêmico brasileiro no banco sem poluir o código Java/Python com nomes bilíngues.
+- **Positivas:** preserva a semântica exata do domínio acadêmico brasileiro no banco sem poluir o código Java com nomes bilíngues.
 - **Negativas:** exige disciplina no mapeamento explícito da camada de persistência e consistência nos nomes traduzidos em inglês entre serviços.
