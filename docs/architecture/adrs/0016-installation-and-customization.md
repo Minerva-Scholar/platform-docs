@@ -37,7 +37,7 @@ Os dados de um ERP acadêmico são sensíveis, e cada instituição de ensino pr
     - Toda regra de negócio é documentada, com prós e contras, e fica isolada atrás de uma interface própria. As que costumam variar entre instituições são configuráveis. Assim o fork é raro, consciente e fácil de atualizar.
     - **Alternativa descartada:** ter o fork como caminho normal. Cada instituição logo teria um sistema diferente, sem receber correções, inclusive as de segurança.
 
-O que compõe uma instalação está em [Instalação e Hospedagem](../installation.md), e como adaptá-la, em Customização.
+O que compõe uma instalação está em [Instalação e Hospedagem](../installation.md), e como adaptá-la, em [Customização](../../engineering/customization.md).
 
 ## Consequências
 

@@ -73,6 +73,8 @@ Exemplo de uso em Markdown:
     | Domínios de negócio e as dependências entre eles | [Início](../index.md) deste site |
     | Divisão do sistema e fluxos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
     | Fluxo de Git, CI/CD e documentação | Páginas de `docs/contributing/` e `docs/devops/` deste site |
+    | Regras de negócio de um serviço | [Página de regras](../engineering/backend.md#regras-de-negocio) do repositório do próprio serviço |
+    | Como adaptar o Minerva a uma instituição | [Customização](../engineering/customization.md) |
     | Regras de código e testes específicas de um repositório | `docs/CONTRIBUTING.md` do próprio repositório, que aponta para as páginas de Engenharia nas regras comuns |
     | O que o repositório é, como executá-lo e onde fica cada coisa | `README.md` do próprio repositório |
 

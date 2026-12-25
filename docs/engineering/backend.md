@@ -113,7 +113,7 @@ O porquê está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-
     A validação ocorre em três níveis:
 
     1. **Formato:** Bean Validation nos DTOs de `dto/`, ativada com `@Valid` no `Controller`.
-    2. **Regra de domínio:** no `Service` ou na `Entity`.
+    2. **Regra de domínio:** no `Service` ou na `Entity`, que aplicam as [regras de negócio](#regras-de-negocio) pela interface de cada uma.
     3. **Constraint de banco:** última barreira.
 
 !!! info "Decisão"
@@ -126,7 +126,30 @@ O porquê está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-
 
 ---
 
-## 8. Banco e Migrations { #banco-e-migrations }
+## 8. Regras de Negócio { #regras-de-negocio }
+
+!!! info "Decisão"
+    Uma instituição pode precisar de uma regra diferente da que o Minerva adota. Por isso, toda regra de negócio de um serviço é documentada e isolada:
+
+    - **Página de regras:** cada serviço tem uma, em `docs/business-rules.md`, no próprio repositório. A regra, o texto e o código mudam no mesmo PR.
+    - **Configurável ou fixa:** segue o [critério de customização](customization.md#o-que-e-configuravel) e é definida junto com o requisito, e não durante a implementação. Se o requisito não disser, pergunte antes de implementar.
+    - **Isolada atrás de uma interface:** a regra fica em um arquivo próprio, no pacote do recurso a que pertence, e implementa uma interface com nome de domínio. O resto do código só conhece a interface. Assim, trocar a regra é acrescentar outra implementação.
+
+    Cada regra da página informa:
+
+    1. o que ela faz e por que é assim;
+    2. os prós e os contras;
+    3. se é configurável, com as opções e o valor padrão;
+    4. se é fixa, o que é afetado ao alterá-la;
+    5. a interface que a isola.
+
+Validações simples, como o tamanho máximo de um campo, não são regras de negócio: ficam na [Validação](#validacao), sem página nem interface. Uma regra que é só estrutura de dados, como uma coluna obrigatória, vai para a página, mas não tem o que isolar.
+
+O porquê está na [ADR-0016](../architecture/adrs/0016-installation-and-customization.md), e há um exemplo em [Customização](customization.md#exemplo-de-fork).
+
+---
+
+## 9. Banco e Migrations { #banco-e-migrations }
 
 !!! info "Decisão"
     - **Migrations Flyway:** nome no padrão `VYYYYMMDDHHMM__<descricao_snake_case>.sql`, com timestamp desvinculado da versão da API ([ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md)).
@@ -134,7 +157,7 @@ O porquê está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-
 
 ---
 
-## 9. Estilo Java { #estilo-java }
+## 10. Estilo Java { #estilo-java }
 
 !!! info "Decisão"
     - **Sem Lombok** ([ADR-0005](../architecture/adrs/0005-technology-stack.md)):
@@ -145,7 +168,7 @@ O porquê está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-
 
 ---
 
-## 10. Contratos HTTP { #contratos-http }
+## 11. Contratos HTTP { #contratos-http }
 
 !!! info "Decisão"
     - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*. Uma versão nova só é criada em uma mudança incompatível.
@@ -160,7 +183,7 @@ O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-
 
 ---
 
-## 11. Erros RFC 9457 { #erros-rfc-9457 }
+## 12. Erros RFC 9457 { #erros-rfc-9457 }
 
 !!! info "Decisão"
     - Respostas de erro usam `application/problem+json` (RFC 9457), montadas com `ProblemDetails.of(...)` do `minerva-service-starter`.
@@ -170,7 +193,7 @@ O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-
 
 ---
 
-## 12. Exceções Semânticas de Domínio { #excecoes-de-dominio }
+## 13. Exceções Semânticas de Domínio { #excecoes-de-dominio }
 
 !!! info "Decisão"
     - **Modelo compacto:** uma exceção por categoria HTTP em cada domínio (ex.: `<Domain>NotFoundException` → `404`, `<Domain>ConflictException` → `409`), em vez de exceções genéricas ou de uma classe por caso.
@@ -184,7 +207,7 @@ O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-
 
 ---
 
-## 13. Paginação { #paginacao }
+## 14. Paginação { #paginacao }
 
 !!! info "Decisão"
     - Índice `0`-based: `page >= 0` (padrão `0`).
@@ -200,7 +223,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 
 ---
 
-## 14. Health Check { #health-check }
+## 15. Health Check { #health-check }
 
 !!! info "Decisão"
     - Todo serviço expõe `GET /<service>/health`, público no `gateway`.
@@ -209,7 +232,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 
 ---
 
-## 15. Borda Única, Identidade e RBAC { #borda-identidade-rbac }
+## 16. Borda Única, Identidade e RBAC { #borda-identidade-rbac }
 
 !!! info "Decisão"
     - **Borda única:** todo tráfego externo passa pelo `edge` (`:8080`). Nenhum serviço publica porta; no compose local, só o banco de dados publica a própria porta, para acesso direto. O `edge` encaminha as rotas do provedor de identidade a ele e as rotas de API ao `gateway`, que:
@@ -277,7 +300,7 @@ O fluxo completo está em [Autenticação e Autorização](../architecture/auth-
 
 ---
 
-## 16. Observabilidade { #observabilidade }
+## 17. Observabilidade { #observabilidade }
 
 !!! info "Decisão"
     - O `minerva-service-starter` exporta telemetria via OTLP e registra o `ObservabilityContextFilter` (`HIGHEST_PRECEDENCE + 20`), que propaga `X-Request-Id` e `X-User-Id`.
@@ -288,7 +311,7 @@ Detalhes de configuração, correlação e dashboards estão em [Observabilidade
 
 ---
 
-## 17. Testes { #testes }
+## 18. Testes { #testes }
 
 !!! info "Decisão"
     - **Constantes nomeadas:** valores reutilizados ficam em constantes (`private static final ...`) em vez de literais espalhados.
@@ -306,6 +329,6 @@ Detalhes de configuração, correlação e dashboards estão em [Observabilidade
 
 ---
 
-## 18. Verificação e CI { #verificacao-e-ci }
+## 19. Verificação e CI { #verificacao-e-ci }
 
 Os pipelines de CI e de release dos repositórios backend estão descritos em [CI/CD](../devops/ci-cd.md).
