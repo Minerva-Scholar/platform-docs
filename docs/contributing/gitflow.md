@@ -7,7 +7,7 @@ Este guia define o modelo de branches, o padrão de commits, as convenções de 
 ## 1. Modelo de Branches
 
 !!! info "Decisão"
-    - **Repositórios de código** (`java-service-starter`, `java-service-template`, `*-service`, `web-ui`, `web-contracts` e `*-web`):
+    - **Repositórios de código** (`java-service-*`, `*-service`, `web-ui`, `web-contracts`, `web-shell` e `*-web`):
         - `develop` é a **branch padrão de trabalho**; nunca se commita diretamente na `main`.
         - Branches derivadas de `develop` (`feature/*`, `fix/*`) são **opcionais**, indicadas para mudanças longas, e voltam para `develop` via Pull Request.
         - `main` é a **branch de release**, atualizada apenas via Pull Request de release vindo de `develop`.
