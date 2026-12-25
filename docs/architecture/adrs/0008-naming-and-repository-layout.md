@@ -14,7 +14,7 @@
 
 ## Contexto
 
-Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md)), dos 7 domínios de negócio separados de `auth` ([ADR-0003](0003-domain-boundaries-and-auth-split.md)) e da fronteira de idioma banco (`pt-BR`) / código (`en`) ([ADR-0001](0001-database-code-language-boundary.md)), é necessário padronizar nomes de repositórios, submodules, diretórios de infraestrutura e pacotes Java antes da criação dos serviços.
+Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md)), dos domínios de negócio separados de `auth` ([ADR-0003](0003-domain-boundaries-and-auth-split.md)) e da fronteira de idioma banco (`pt-BR`) / código (`en`) ([ADR-0001](0001-database-code-language-boundary.md)), é necessário padronizar nomes de repositórios, submodules, diretórios de infraestrutura e pacotes Java.
 
 ## Decisão
 

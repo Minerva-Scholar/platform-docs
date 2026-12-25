@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Os 7 domínios do Minerva-Scholar possuem relacionamentos lógicos entre si (por exemplo, `matriculas` referencia `pessoas` e `academico`; `reservas` referencia `espacos` e `agenda_academica`). Em uma arquitetura de microsserviços, compartilhar tabelas ou criar chaves estrangeiras entre schemas acopla o ciclo de vida dos serviços ao banco.
+Os domínios do Minerva-Scholar possuem [relacionamentos lógicos entre si](../../index.md#dominios-de-negocio). Em uma arquitetura de microsserviços, compartilhar tabelas ou criar chaves estrangeiras entre schemas acopla o ciclo de vida dos serviços ao banco.
 
 ## Decisão
 

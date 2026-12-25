@@ -38,7 +38,7 @@ Este guia reúne as regras do dia a dia para escrever código, testes e configur
         - `clientId` no Keycloak;
         - prefixo HTTP.
 
-A tabela de schemas, nomes técnicos, repositórios e pacotes de cada domínio está na [ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md).
+Os padrões de nome e as exceções estão na [ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md). O schema e o nome técnico de cada domínio estão no [Início](../index.md#dominios-de-negocio).
 
 ---
 

@@ -5,7 +5,7 @@
 
 ## Contexto
 
-O Minerva-Scholar possui 7 domínios de negócio além da camada de borda (`edge`, `gateway`, `auth`). Introduzir todos os serviços e toda a infraestrutura distribuída de uma única vez aumenta o risco, o retrabalho e o custo de manutenção inicial.
+O Minerva-Scholar possui vários domínios de negócio além da camada de borda (`edge`, `gateway`, `auth`). Introduzir todos os serviços e toda a infraestrutura distribuída de uma única vez aumenta o risco, o retrabalho e o custo de manutenção inicial.
 
 ## Decisão
 
