@@ -16,7 +16,7 @@ Cada instituição de ensino tem a própria instalação do **Minerva-Scholar**.
     | Frontend | Não | Sim, por outro que use as mesmas APIs |
     | Serviços de domínio | Não | Sim, por outro com a mesma API e as mesmas mensagens |
 
-Toda instalação tem também o `edge` e o banco de dados da [stack base](overview.md).
+Toda instalação tem também o `edge` e o banco de dados da [stack base](overview.md). Os servidores de banco de dados e de mensageria são fornecidos pela instituição ou por quem hospeda ([Ambientes](../devops/environments.md#preparar)).
 
 Os três primeiros serviços sustentam os demais: o `gateway` protege o acesso, o `auth` cuida das contas e o `people` diz quem são as pessoas. Nenhum serviço funciona sem o `gateway` na frente, porque é ele que verifica as permissões.
 

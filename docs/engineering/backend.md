@@ -245,7 +245,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
         - valida o JWT RS256 via JWKS em cache;
         - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache Caffeine de 60 s);
         - injeta `X-User-Profiles` com os perfis do usuário.
-    - **Serviço de domínio:** é cadastrado no provedor de identidade com as próprias permissões, no formato `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`. Como o cadastro é modelado está na [ADR-0015](../architecture/adrs/0015-identity-provider.md), e como uma permissão nova chega às instalações, em Ambientes.
+    - **Serviço de domínio:** é cadastrado no provedor de identidade com as próprias permissões, no formato `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`. Como o cadastro é modelado está na [ADR-0015](../architecture/adrs/0015-identity-provider.md), e como uma permissão nova chega às instalações, em [Ambientes](../devops/environments.md#atualizar-identidade).
         - O acesso é [declarado no `Controller`](#declarar-o-acesso). O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.
         - Depois de um deploy, um endpoint novo ou com regra nova só passa a valer quando o `gateway` renova a política, o que pode ser forçado por `POST /gateway/v1/access-policies/refresh`, com o escopo `gateway:access-policies:refresh`.
         - O serviço não verifica permissão. Os perfis (`RequestContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio. Casos como "ver os próprios dados" e "ver os dados de qualquer pessoa" são endpoints com permissões diferentes.

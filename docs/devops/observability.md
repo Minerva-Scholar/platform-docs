@@ -43,7 +43,7 @@ O container `otel-lgtm` utiliza o *profile* opcional `observability` para não c
 
 ```bash
 # Com imagens latest do GHCR + observabilidade
-docker compose --profile observability -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+docker compose --profile observability -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.ghcr.yml up -d
 
 # Ou com build local + observabilidade
 docker compose --profile observability up -d --build

@@ -75,7 +75,7 @@ Um e-mail parado por mais de 24 horas se perde e precisa ser pedido de novo.
 !!! info "Decisão"
     - O serviço fala com o provedor por SMTP, e trocar de provedor é só configuração.
     - Em desenvolvimento, o Mailpit recebe os e-mails, sem envio real. A tela dele é acessada pelo `edge`, em `/mailpit/`, sem publicar porta.
-    - O Mailpit e a rota só existem em desenvolvimento (Ambientes), porque a tela mostra links de recuperação e senhas temporárias.
+    - O Mailpit e a rota só existem em desenvolvimento ([Ambientes](../../devops/environments.md)), porque a tela mostra links de recuperação e senhas temporárias.
     - Em produção, cada instalação configura o próprio provedor. O remetente usa o domínio da instituição, e só ela pode autorizar o provedor a enviar por ele (SPF e DKIM).
 
 ---

@@ -21,6 +21,7 @@ Os dados de um ERP acadêmico são sensíveis, e cada instituição de ensino pr
     - `gateway`, `auth` e `people` existem em toda instalação. Os outros serviços são opcionais ou podem ser trocados.
     - As partes se ligam por contrato, que é uma API ou uma mensagem. O que não é obrigatório pode ser trocado por outra peça que cumpra o mesmo contrato.
     - As ferramentas de mensageria e de identidade são recomendadas, e não obrigatórias. Cada uma fica atrás de um único ponto do código, para poder ser trocada ([ADR-0006](0006-hybrid-communication.md) e [ADR-0015](0015-identity-provider.md)).
+    - **Banco de dados e mensageria são de quem instala:** guardam dados e, em produção, precisam de réplicas. As instituições costumam ter os próprios servidores, então o Minerva só recebe o endereço deles.
     - **O sistema de pessoas da instituição alimenta o `people`:** ele continua sendo a fonte, e um adaptador copia os dados. Substituir o `people` foi descartado, porque cada instituição teria de reproduzir tudo o que os outros serviços esperam dele.
 
     ### 3. Hospedagem de várias instalações

@@ -36,7 +36,13 @@ O Minerva-Scholar precisa de uma ferramenta que guarde os usuários e as senhas 
     | Permissão | *Client Role* do serviço |
     | Perfil | *Realm Role* composta, com o prefixo `profile:`, que a separa das *Realm Roles* padrão |
 
+    ### 4. Configuração versionada
+
+    - A estrutura do realm (clients, permissões e perfis) é versionada junto da infraestrutura, sem usuários de pessoas. A conta de serviço que o `auth-service` usa faz parte dela.
+    - Ao iniciar, o Keycloak só importa um realm que ainda não existe. Por isso, as mudanças de uma versão nova são aplicadas por uma etapa da implantação, que acrescenta o que falta e não altera nem apaga o que a instituição criou.
+    - **Alternativas descartadas:** o `auth-service` aplicar as mudanças ao iniciar, porque ele precisaria de poder permanente para alterar permissões e perfis, e um passo manual descrito em cada versão, que é fácil de esquecer.
+
 ## Consequências
 
 - **Positivas:** trocar a ferramenta exige rever esta ADR, adaptar o `auth-service` e refazer a configuração da infraestrutura, sem mudar os outros serviços.
-- **Negativas:** o `auth-service` precisa traduzir os conceitos do Keycloak para os do Minerva, e uma ferramenta nova precisa atender a todos os itens da tabela acima.
+- **Negativas:** o `auth-service` precisa traduzir os conceitos do Keycloak para os do Minerva, e uma ferramenta nova precisa atender a todos os itens da tabela acima. A implantação ganha uma etapa para construir e manter.
