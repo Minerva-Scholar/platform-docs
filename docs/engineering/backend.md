@@ -214,7 +214,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 !!! info "Decisão"
     - **Borda única:** todo tráfego externo passa pelo `edge` (`:8080`). Nenhum serviço publica porta; no compose local, só o banco de dados publica a própria porta, para acesso direto. O `edge` encaminha as rotas do provedor de identidade a ele e as rotas de API ao `gateway`, que:
         - encaminha `/<service>/**` aos serviços da lista recebida por variáveis de ambiente, sem nenhum serviço escrito no código;
-        - remove os cabeçalhos `X-User-*`, `X-Tenant-Id` e `X-Account-Type` enviados pelo cliente;
+        - remove os cabeçalhos `X-User-*` e `X-Account-Type` enviados pelo cliente;
         - bloqueia rotas `/internal/` com `403`;
         - valida o JWT RS256 via JWKS em cache;
         - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache Caffeine de 60 s);
@@ -273,7 +273,7 @@ public MeResponse me(RequestContext context) {
 - O identificador, o e-mail e os perfis são obrigatórios: toda conta tem identificador e e-mail, e os perfis chegam como lista, vazia quando o usuário não tem nenhum. Se o serviço acessar um desses dados e ele não estiver disponível (por exemplo, rodando sem o `gateway` para injetar os cabeçalhos), o acesso falha com `401 Unauthorized`, em vez de assumir um valor padrão.
 - O tipo de conta é opcional, porque nem toda conta o tem (por exemplo, uma conta técnica). Ele chega vazio (`Optional`) quando o token não o traz, e o serviço decide o que fazer nesse caso.
 
-O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-multitenancy-identity-and-rbac.md); a relação entre o `gateway` e os serviços, na [ADR-0013](../architecture/adrs/0013-edge-authentication-and-authorization.md).
+O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-identity-and-rbac.md); a relação entre o `gateway` e os serviços, na [ADR-0013](../architecture/adrs/0013-edge-authentication-and-authorization.md).
 
 ---
 

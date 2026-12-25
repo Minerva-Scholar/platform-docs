@@ -9,7 +9,7 @@
 | --- | --- |
 | 2026-12-12 | O `gateway` passa a enviar `X-User-Profiles` no lugar de `X-User-Scope` e a aplicar a autorização na borda ([ADR-0013](0013-edge-authentication-and-authorization.md)). |
 | 2026-12-05 | Formalizada a convenção de paginação REST **`0`-based** (`page >= 0`, envelope `PageResponse<T>`), mantendo a eventual conversão para índices `1`-based de UI centralizada no frontend (`@minerva-scholar/web-contracts`). |
-| 2026-11-29 | Incluídos os headers `X-Tenant-Id` e `X-Account-Type` e o encapsulamento de JWKS + permissões filtradas por serviço no `gateway` ([ADR-0009](0009-multitenancy-identity-and-rbac.md)). |
+| 2026-11-29 | Incluídos os headers `X-Tenant-Id` e `X-Account-Type` e o encapsulamento de JWKS + permissões filtradas por serviço no `gateway` ([ADR-0009](0009-identity-and-rbac.md)). |
 | 2026-11-28 | Fechada a adoção do **Keycloak** como IdP (emissor de JWT RS256 e JWKS), mantendo `auth-service` como camada anticorrupção stateless. |
 | 2026-11-28 | Detalhados os contratos transversais: erros RFC 9457, versionamento `/<service>/v1/...` sem rewrite no gateway, JWT RS256/JWKS com headers `X-User-*`, `X-Request-Id`, timeouts, `Idempotency-Key`, health check e padrões Kafka (Outbox, idempotência, DLT, envelope e tópicos). Registrado estudo futuro de Keycloak como IdP. |
 

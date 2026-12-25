@@ -1,6 +1,6 @@
 # Autenticação e Autorização
 
-Este documento descreve o fluxo ponta a ponta de autenticação, propagação de identidade e autorização no **Minerva-Scholar**, implementando as decisões arquiteturais registradas nas [ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md), [ADR-0006](adrs/0006-hybrid-communication.md), [ADR-0009](adrs/0009-multitenancy-identity-and-rbac.md) e [ADR-0013](adrs/0013-edge-authentication-and-authorization.md).
+Este documento descreve o fluxo ponta a ponta de autenticação, propagação de identidade e autorização no **Minerva-Scholar**, implementando as decisões arquiteturais registradas nas [ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md), [ADR-0006](adrs/0006-hybrid-communication.md), [ADR-0009](adrs/0009-identity-and-rbac.md) e [ADR-0013](adrs/0013-edge-authentication-and-authorization.md).
 
 ---
 
@@ -42,7 +42,7 @@ sequenceDiagram
 
     C->>E: POST /auth/v1/login (username, password)
     E->>G: Encaminha + X-Request-Id
-    G->>G: Sanitiza X-User-* / X-Tenant-Id / X-Account-Type
+    G->>G: Sanitiza X-User-* / X-Account-Type
     G->>A: POST /auth/v1/login (rota pública na política do auth)
     A->>I: OIDC Password Grant
     I-->>A: access_token (JWT RS256, 15 min) + refresh_token
@@ -101,7 +101,7 @@ sequenceDiagram
 
     C->>E: GET /people/v1/people + Authorization: Bearer JWT
     E->>G: Encaminha + X-Request-Id
-    G->>G: Remove cabeçalhos X-User-*, X-Tenant-Id, X-Account-Type
+    G->>G: Remove cabeçalhos X-User-*, X-Account-Type
     G->>G: Bloqueia se caminho contiver /internal/
     G->>G: Identifica o serviço destino pelo 1º segmento (/people/ -> people) entre os da lista
     G->>G: Busca a rota na política de acesso do serviço (em cache)
@@ -119,8 +119,8 @@ sequenceDiagram
         G->>G: Armazena no cache (60s)
     end
     G->>G: Verifica os escopos exigidos pela rota (403 se faltar algum)
-    G->>S: Encaminha + X-User-Id, X-User-Email, X-Tenant-Id, X-Account-Type, X-User-Profiles
-    S->>S: Regras de negócio e de tenant
+    G->>S: Encaminha + X-User-Id, X-User-Email, X-Account-Type, X-User-Profiles
+    S->>S: Regras de negócio
     S-->>G: Resposta HTTP
     G-->>E: Resposta HTTP
     E-->>C: Resposta HTTP
@@ -134,7 +134,6 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 | --- | --- | --- |
 | `X-User-Id` | Claim `sub` do JWT | `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` |
 | `X-User-Email` | Claim `email` do JWT | `admin@minerva.com` |
-| `X-Tenant-Id` | Claim `tenant_id` (Keycloak Organization) | `minerva-campus-1` |
 | `X-Account-Type` | Claim `account_type` (`STUDENT` ou `STAFF`) | `STAFF` |
 | `X-User-Profiles` | Perfis do usuário, separados por espaço | `profile:<area>:<funcao> profile:<funcao>` |
 

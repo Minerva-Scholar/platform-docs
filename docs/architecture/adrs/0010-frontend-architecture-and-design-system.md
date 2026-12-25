@@ -3,15 +3,21 @@
 - **Status:** Aceito
 - **Data:** 2026-12-03
 
+## Revisões
+
+| Data | Resumo |
+| --- | --- |
+| 2026-12-23 | O tema por instituição deixa de depender do `tenant_id`, que não existe mais ([ADR-0016](0016-installation-and-customization.md)). |
+
 ## Contexto
 
-O **Minerva-Scholar** adota uma topologia multi-repo modular no backend ([ADR-0002](0002-multi-repo-submodules.md), [ADR-0003](0003-domain-boundaries-and-auth-split.md)), com evolução incremental ([ADR-0007](0007-incremental-evolution.md)) e suporte a multi-tenancy e RBAC ([ADR-0009](0009-multitenancy-identity-and-rbac.md)).
+O **Minerva-Scholar** adota uma topologia multi-repo modular no backend ([ADR-0002](0002-multi-repo-submodules.md), [ADR-0003](0003-domain-boundaries-and-auth-split.md)), com evolução incremental ([ADR-0007](0007-incremental-evolution.md)) e controle de acesso por perfis e permissões ([ADR-0009](0009-identity-and-rbac.md)).
 
 Para a camada web em **Angular**, precisamos definir:
 
 1. Como estruturar a independência entre a moldura da aplicação, o Design System e os módulos de domínio.
 2. Qual estratégia de UI adotar para garantir controle visual completo sem reimplementar acessibilidade (WAI-ARIA), navegação por teclado e comportamentos comuns.
-3. Como organizar theming (Light/Dark Mode e futuro suporte multi-tenant) e fluxo de desenvolvimento sem acoplar o ciclo do frontend ao repositório `platform` da API.
+3. Como organizar theming (Light/Dark Mode e futuro tema por instituição) e fluxo de desenvolvimento sem acoplar o ciclo do frontend ao repositório `platform` da API.
 
 ## Decisão
 
@@ -35,8 +41,8 @@ Para a camada web em **Angular**, precisamos definir:
 
     ### 3. Theming e Design Tokens Semânticos
 
-    - Toda a estilização dos componentes utiliza **Design Tokens semânticos via CSS Custom Properties** (ex.: `--color-primary`, `--color-surface`, `--color-foreground`, `--color-border`), evitando cores literais fixas nos componentes.
-    - A base nasce com suporte a **Light e Dark Mode** e preparada para sobrescrita de tema por **`tenant_id`** (`data-theme` / CSS Variables carregadas pelo `web-shell`), em alinhamento com a [ADR-0009](0009-multitenancy-identity-and-rbac.md).
+    - Os componentes usam só **Design Tokens semânticos**, em CSS Custom Properties, e nunca cores literais.
+    - Há suporte a **Light e Dark Mode** desde a base, que fica preparada para um tema por instituição ([ADR-0016](0016-installation-and-customization.md)).
 
     ### 4. Fronteiras e Contratos Shell ↔ MFE
 
@@ -52,7 +58,7 @@ A divisão de responsabilidades está em [Contratos Frontend](../frontend-contra
     - Liberdade visual total no Design System (`web-ui`) sem o custo de implementar acessibilidade, gestão de foco e overlays do zero.
     - Independência real de código, build e deploy entre moldura (`web-shell`), bibliotecas (`web-ui`, `web-contracts`) e módulos de interface (`<modulo>-web`), espelhando a topologia modular do backend sem forçar acoplamento 1:1.
     - Separação clara entre o fluxo de desenvolvimento da API (`platform`) e do frontend (`web-platform`).
-    - Theming pronto desde a base para Light/Dark Mode e futura personalização por instituição (*multi-tenant*).
+    - Theming pronto desde a base para Light/Dark Mode e preparado para um tema por instituição.
 - **Negativas:**
     - Maior sobrecarga operacional de múltiplos repositórios, pipelines de CI/CD e versionamento sincronizado de versões *major* do Angular entre `web-shell` e MFEs.
     - Exige disciplina no compartilhamento de estilos/tokens do Tailwind v4 entre Shell e MFEs e no versionamento compatível de `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`.

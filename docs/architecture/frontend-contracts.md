@@ -1,6 +1,6 @@
 # Contratos e Responsabilidades Frontend (`web-shell` ↔ MFEs)
 
-Este documento descreve a divisão de responsabilidades e os contratos técnicos compartilhados entre o **`web-shell`** (Host), os **Micro Frontends (`<modulo>-web`)**, o **`@minerva-scholar/web-contracts`** e o **`@minerva-scholar/ui`**, concretizando as decisões da [ADR-0008](adrs/0008-naming-and-repository-layout.md), [ADR-0009](adrs/0009-multitenancy-identity-and-rbac.md) e [ADR-0010](adrs/0010-frontend-architecture-and-design-system.md).
+Este documento descreve a divisão de responsabilidades e os contratos técnicos compartilhados entre o **`web-shell`** (Host), os **Micro Frontends (`<modulo>-web`)**, o **`@minerva-scholar/web-contracts`** e o **`@minerva-scholar/ui`**, concretizando as decisões da [ADR-0008](adrs/0008-naming-and-repository-layout.md), [ADR-0009](adrs/0009-identity-and-rbac.md) e [ADR-0010](adrs/0010-frontend-architecture-and-design-system.md).
 
 ---
 

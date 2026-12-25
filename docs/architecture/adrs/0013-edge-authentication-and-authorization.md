@@ -11,7 +11,7 @@
 
 ## Contexto
 
-A [ADR-0009](0009-multitenancy-identity-and-rbac.md) define a hierarquia de identidade e permissões. Esta ADR define a relação de autenticação e autorização entre o `gateway` e os serviços.
+A [ADR-0009](0009-identity-and-rbac.md) define a hierarquia de identidade e permissões. Esta ADR define a relação de autenticação e autorização entre o `gateway` e os serviços.
 
 No desenho anterior, o `gateway` conhecia cada serviço por nome: tinha uma rota escrita para cada um e uma lista fixa de rotas públicas. Adicionar um serviço exigia mudar o `gateway`.
 

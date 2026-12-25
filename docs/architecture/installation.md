@@ -1,0 +1,72 @@
+# Instalação e Hospedagem
+
+Cada instituição de ensino tem a própria instalação do **Minerva-Scholar**. Esta página explica o que compõe uma instalação, o que pode ser trocado nela e como várias podem ser hospedadas juntas. O porquê desse modelo está na [ADR-0016](adrs/0016-installation-and-customization.md).
+
+---
+
+## 1. O que Compõe uma Instalação { #composicao }
+
+!!! info "Decisão"
+    | Parte | Obrigatória | Pode ser trocada |
+    | --- | --- | --- |
+    | `gateway`, `auth` e `people` | Sim | Não |
+    | Provedor de identidade | Sim | Sim, com uma adaptação no `auth` ([ADR-0015](adrs/0015-identity-provider.md)) |
+    | Mensageria | Sim | Sim, com uma implementação nova na biblioteca comum dos serviços ([ADR-0006](adrs/0006-hybrid-communication.md)) |
+    | Envio de e-mails | Se houver contas com senha no Minerva ou um serviço que envie e-mails | Sim. O Minerva oferece o `notification`, e outro serviço pode atender os pedidos no lugar dele |
+    | Frontend | Não | Sim, por outro que use as mesmas APIs |
+    | Serviços de domínio | Não | Sim, por outro com a mesma API e as mesmas mensagens |
+
+Toda instalação tem também o `edge` e o banco de dados da [stack base](overview.md).
+
+Os três primeiros serviços sustentam os demais: o `gateway` protege o acesso, o `auth` cuida das contas e o `people` diz quem são as pessoas. Nenhum serviço funciona sem o `gateway` na frente, porque é ele que verifica as permissões.
+
+Um serviço pode depender de outro, e quem instala o primeiro precisa também do segundo ou de um substituto. As dependências estão no [Início](../index.md#dominios-de-negocio).
+
+---
+
+## 2. Instituição com Sistema Próprio de Pessoas { #sistema-de-pessoas }
+
+Muitas instituições já têm onde cadastrar pessoas e vínculos. Nesse caso, um adaptador da instituição copia os dados para o `people`:
+
+```mermaid
+flowchart LR
+    S["Sistema da instituição"] --> D["Adaptador"]
+    D -->|API| P["people"]
+    P --> O["auth e demais serviços"]
+```
+
+!!! info "Decisão"
+    - **A fonte continua sendo o sistema da instituição.** O adaptador usa a API do `people`, sem acessar o banco.
+    - **O cadastro mantido por fora não é editado no Minerva.** O `people` sabe quais são e recusa a edição, para que os dois lados não fiquem diferentes. Isso vale também para o e-mail pessoal, que nesse caso a pessoa altera no sistema da instituição.
+    - **Os outros serviços não percebem a diferença:** eles só conhecem o `people`.
+
+---
+
+## 3. Várias Instalações Hospedadas Juntas { #hospedagem }
+
+Quem hospeda o Minerva para mais de uma instituição coloca uma entrada comum na frente do `edge` de cada instalação:
+
+```mermaid
+flowchart LR
+    A["insta.example.com"] --> E["Entrada comum"]
+    B["instb.example.com"] --> E
+    E --> IA["Instalação A"]
+    E --> IB["Instalação B"]
+```
+
+!!! info "Decisão"
+    - **Reconhecer a instituição:** é pelo endereço, porque antes do login ainda não existe token. Um endereço desconhecido é recusado, e nunca vai para uma instalação padrão.
+    - **Cabeçalho interno:** a entrada escreve um cabeçalho com a instalação de destino, apagando qualquer um que venha de fora. Ele serve para logs e roteamento, e nenhum serviço decide nada com base nele.
+
+### O que pode ser compartilhado { #o-que-pode-ser-compartilhado }
+
+!!! info "Decisão"
+    | Parte | Entre instalações |
+    | --- | --- |
+    | Entrada comum | Compartilhada |
+    | Frontend | Compartilhado entre as instituições que usam o do Minerva sem código próprio. O logo e as cores de cada uma são configuração. Várias versões ficam publicadas, e cada instalação usa a compatível com as APIs dela |
+    | Serviços | Próprios de cada instalação |
+    | Provedor de identidade | O servidor pode ser compartilhado. Os usuários, as chaves e o emissor (quem o token diz que o gerou) são próprios de cada instalação |
+    | Banco e mensageria | O servidor pode ser compartilhado. O banco, os tópicos e as credenciais são próprios de cada instalação |
+
+Compartilhar um servidor economiza recursos, mas uma queda ou uma atualização dele afeta todas as instalações que o usam.

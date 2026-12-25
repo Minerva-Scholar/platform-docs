@@ -11,6 +11,7 @@ nav = [
   { "Início" = "index.md" },
   { "Arquitetura" = [
     { "Visão Geral" = "architecture/overview.md" },
+    { "Instalação e Hospedagem" = "architecture/installation.md" },
     { "Autenticação e Autorização" = "architecture/auth-flow.md" },
     { "Contratos Frontend (Shell ↔ MFEs)" = "architecture/frontend-contracts.md" },
     { "ADRs" = [
@@ -23,13 +24,14 @@ nav = [
       { "ADR-0006: Comunicação híbrida" = "architecture/adrs/0006-hybrid-communication.md" },
       { "ADR-0007: Evolução incremental" = "architecture/adrs/0007-incremental-evolution.md" },
       { "ADR-0008: Nomenclatura e layout" = "architecture/adrs/0008-naming-and-repository-layout.md" },
-      { "ADR-0009: Multi-tenancy e RBAC" = "architecture/adrs/0009-multitenancy-identity-and-rbac.md" },
+      { "ADR-0009: Identidade e RBAC" = "architecture/adrs/0009-identity-and-rbac.md" },
       { "ADR-0010: Frontend (MFE) e Design System" = "architecture/adrs/0010-frontend-architecture-and-design-system.md" },
       { "ADR-0011: Camadas e dependências" = "architecture/adrs/0011-layering-and-dependency-direction.md" },
       { "ADR-0012: Documentação OpenAPI" = "architecture/adrs/0012-openapi-documentation.md" },
       { "ADR-0013: Autorização na Borda" = "architecture/adrs/0013-edge-authentication-and-authorization.md" },
       { "ADR-0014: Envio de e-mails" = "architecture/adrs/0014-email-delivery.md" },
       { "ADR-0015: Provedor de identidade" = "architecture/adrs/0015-identity-provider.md" },
+      { "ADR-0016: Instalação e customização" = "architecture/adrs/0016-installation-and-customization.md" },
     ] },
   ] },
   { "Engenharia" = [

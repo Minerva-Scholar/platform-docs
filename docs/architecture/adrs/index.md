@@ -20,10 +20,11 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
 | [ADR-0006](0006-hybrid-communication.md) | Comunicação híbrida (síncrona e assíncrona) | Aceito |
 | [ADR-0007](0007-incremental-evolution.md) | Evolução incremental (*Measure first*) | Aceito |
 | [ADR-0008](0008-naming-and-repository-layout.md) | Nomenclatura de repositórios, serviços e pacotes | Aceito |
-| [ADR-0009](0009-multitenancy-identity-and-rbac.md) | Modelo de multi-tenancy, identidade e RBAC | Aceito |
+| [ADR-0009](0009-identity-and-rbac.md) | Modelo de identidade e RBAC | Aceito |
 | [ADR-0010](0010-frontend-architecture-and-design-system.md) | Arquitetura frontend (Micro Frontends) e Design System | Aceito |
 | [ADR-0011](0011-layering-and-dependency-direction.md) | Hierarquia de camadas e direção de dependências | Aceito |
 | [ADR-0012](0012-openapi-documentation.md) | Documentação de API com OpenAPI | Aceito |
 | [ADR-0013](0013-edge-authentication-and-authorization.md) | Autenticação e autorização na borda | Aceito |
 | [ADR-0014](0014-email-delivery.md) | Envio de e-mails | Aceito |
 | [ADR-0015](0015-identity-provider.md) | Provedor de identidade | Aceito |
+| [ADR-0016](0016-installation-and-customization.md) | Modelo de instalação e customização | Aceito |

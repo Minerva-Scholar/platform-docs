@@ -13,7 +13,7 @@ O Minerva-Scholar precisa de uma ferramenta que guarde os usuários e as senhas 
     ### 1. Keycloak como provedor de identidade
 
     - O Keycloak é a ferramenta recomendada, e a que o `auth-service` implementa.
-    - **Um realm por instalação:** cada realm tem os próprios usuários, emissor e chaves, como exige a ADR-0016, mesmo quando várias instalações dividem o servidor.
+    - **Um realm por instalação:** cada realm tem os próprios usuários, emissor e chaves, como exige a [ADR-0016](0016-installation-and-customization.md), mesmo quando várias instalações dividem o servidor.
     - **Alternativa descartada:** um único realm com uma *Organization* por instituição. Os usuários, o emissor e as chaves seriam os mesmos, e o token de uma instituição valeria em outra.
 
     ### 2. Responsabilidade mínima
