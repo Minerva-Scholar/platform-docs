@@ -12,7 +12,7 @@ Cada instituição de ensino tem a própria instalação do **Minerva-Scholar**.
     | `gateway`, `auth` e `people` | Sim | Não |
     | Provedor de identidade | Sim | Sim, com uma adaptação no `auth` ([ADR-0015](adrs/0015-identity-provider.md)) |
     | Mensageria | Sim | Sim, com uma implementação nova na biblioteca comum dos serviços ([ADR-0006](adrs/0006-hybrid-communication.md)) |
-    | Envio de e-mails | Se houver contas com senha no Minerva ou um serviço que envie e-mails | Sim. O Minerva oferece o `notification`, e [outro serviço](../engineering/services/notification.md#substituir) pode atender os pedidos no lugar dele |
+    | Envio de e-mails | Se houver [contas com senha no Minerva](#contas-da-instituicao) ou um serviço que envie e-mails | Sim. O Minerva oferece o `notification`, e [outro serviço](../engineering/services/notification.md#substituir) pode atender os pedidos no lugar dele |
     | Frontend | Não | Sim, por outro que use as mesmas APIs |
     | Serviços de domínio | Não | Sim, por outro com a mesma API e as mesmas mensagens |
 
@@ -42,7 +42,25 @@ flowchart LR
 
 ---
 
-## 3. Várias Instalações Hospedadas Juntas { #hospedagem }
+## 3. Instituição que Já Tem Contas { #contas-da-instituicao }
+
+Uma instituição que já dá contas às pessoas pode mantê-las como login do Minerva. O Minerva deixa de guardar a senha dos tipos de conta escolhidos, mas as contas, as permissões e os perfis continuam registrados nele. O [login](auth-flow.md#login-da-instituicao) e a [criação das contas](auth-flow.md#contas-da-instituicao) estão em Autenticação e Autorização.
+
+Nesse caso, um adaptador da instituição envia as contas ao `auth`. Isso não depende de onde as pessoas são mantidas:
+
+!!! info "Decisão"
+    | Pessoas e vínculos | Contas | Quem cria a conta | O que o adaptador faz |
+    | --- | --- | --- | --- |
+    | No Minerva | No Minerva | O `auth`, a partir do evento de vínculo | Não é necessário |
+    | Na instituição | No Minerva | O `auth`, a partir do evento de vínculo | Envia as pessoas e os vínculos ao `people` |
+    | Na instituição | Na instituição | O `auth`, a pedido do adaptador | Envia as pessoas e os vínculos ao `people` e as contas ao `auth` |
+    | No Minerva | Na instituição | O `auth`, a pedido do adaptador | Recebe o evento de vínculo do `people` e envia a conta ao `auth` |
+
+    **Responsabilidade da instituição:** nas duas últimas linhas, a conta só muda quando o adaptador avisa. Se um vínculo acaba e ele não informa o `auth`, o acesso continua aberto.
+
+---
+
+## 4. Várias Instalações Hospedadas Juntas { #hospedagem }
 
 Quem hospeda o Minerva para mais de uma instituição coloca uma entrada comum na frente do `edge` de cada instalação:
 

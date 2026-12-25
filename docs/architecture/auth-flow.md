@@ -12,6 +12,7 @@ Este documento descreve o fluxo ponta a ponta de autenticação, propagação de
 | **Vínculo** | A relação da pessoa com a instituição. É ele que dá direito ao acesso. |
 | **Conta** | O acesso da pessoa à plataforma, registrado na tabela de contas. O tipo dela (`account_type`) é `STUDENT` ou `STAFF`. |
 | **Usuário** | O que o provedor de identidade guarda da conta, como o nome de usuário e, se ela fica no Minerva, a senha. |
+| **Conta da instituição** | A conta cujo login é feito pelo sistema da instituição, que guarda a senha. As demais têm a senha no Minerva. |
 | **Permissão** (ou escopo) | O que libera uma operação de um serviço, como `people:read`. |
 | **Perfil** | Agrupa permissões e indica a função do usuário. Os serviços o usam só para personalizar a informação. |
 | **Token (JWT)** | A identidade do usuário, assinada pelo provedor de identidade e enviada em cada requisição. |
@@ -35,7 +36,7 @@ flowchart LR
 
 ### Papel de cada componente
 
-- **`edge`:** ponto único de entrada HTTP. Gera ou preserva `X-Request-Id` e encaminha cada rota ao seu destino: as rotas de API ao `gateway`, `/grafana/` aos painéis de observabilidade e as do provedor de identidade a ele, para o SSO desses painéis e a administração do próprio provedor. Responde sozinho apenas `/edge/health`.
+- **`edge`:** ponto único de entrada HTTP. Gera ou preserva `X-Request-Id` e encaminha cada rota ao seu destino: as rotas de API ao `gateway`, `/grafana/` aos painéis de observabilidade e as do provedor de identidade a ele, para o [login com a conta da instituição](#login-da-instituicao), o SSO desses painéis e a administração do próprio provedor. Responde sozinho apenas `/edge/health`.
 - **`gateway` (`gateway-service`):** fronteira de segurança e roteamento sem *path rewrite*. Roteia para os serviços da lista recebida por variáveis de ambiente, sem tê-los escritos no código, remove os cabeçalhos de identidade enviados pelo cliente, bloqueia rotas `/internal/`, valida tokens JWT RS256 localmente via JWKS em cache, aplica a política de acesso publicada por cada serviço e injeta o contexto do usuário nos cabeçalhos propagados.
 - **`auth` (`auth-service`):** camada anticorrupção sobre o provedor de identidade: os outros serviços não dependem dele. Não guarda estado. Centraliza login, refresh, logout, recuperação e confirmação de senha, criação e atualização de contas, exposição interna do JWKS e resolução interna de permissões e perfis.
 - **Provedor de identidade (IdP):** guarda os usuários, as senhas, as permissões e os perfis, e emite os tokens. A ferramenta adotada e como esses conceitos são modelados nela estão na [ADR-0015](adrs/0015-identity-provider.md).
@@ -70,6 +71,39 @@ sequenceDiagram
 - **Emissor:** o `iss` do token é o endereço público do provedor de identidade, mesmo quando o `auth-service` fala com ele pela rede interna.
 - **Renovação:** `POST /auth/v1/refresh` troca o `refresh_token` por um novo par de tokens.
 - **Logout e revogação:** `POST /auth/v1/logout` revoga a sessão imediatamente no provedor de identidade (`204 No Content`), impedindo novos *refreshes*. Os *access tokens* já emitidos permanecem *stateless* até expirarem (TTL curto de **15 minutos**).
+
+### Login com a conta da instituição { #login-da-instituicao }
+
+Uma instituição que já tem contas em outro sistema pode usá-las no Minerva. O provedor de identidade delega o login a esse sistema, configurado na instalação, e a instituição define quem consegue entrar nele. A senha é digitada na página dela:
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as auth
+    participant I as provedor de identidade
+    participant S as sistema de login da instituição
+
+    C->>A: Entrar com a conta da instituição
+    A-->>C: Redireciona
+    C->>S: Digita a senha
+    S-->>I: Confirma quem entrou
+    I->>I: Encontra a conta no Minerva
+    alt A conta existe e está liberada
+        I-->>A: Tokens
+        A-->>C: Tokens, como no login com senha
+    else Não há conta, ou ela está bloqueada
+        A-->>C: Acesso recusado
+    end
+```
+
+- **Depois do login, nada muda:** os tokens, as permissões, os perfis e a renovação são os mesmos de qualquer conta.
+- **O login não cria contas:** quem entra com sucesso no sistema da instituição, mas não tem conta no Minerva, é recusado. A conta é criada antes, [a pedido do adaptador](#contas-da-instituicao).
+- **Encontrar a conta:** no primeiro login, é pelo e-mail da conta, e só entre as contas da instituição. Uma conta com senha no Minerva, como a de administração, nunca é ligada a esse login. Depois, é pelo identificador da pessoa no sistema da instituição.
+- **Bloqueio só na instituição:** impede um login novo, mas não encerra a sessão aberta no Minerva, que segue até expirar ou até o adaptador informar a mudança.
+- **Sistema da instituição fora do ar:** ninguém entra com as contas dela. As sessões abertas continuam, e as contas com senha no Minerva entram normalmente.
+- **Logout:** encerra só a sessão do Minerva. A do sistema da instituição continua aberta no navegador.
+
+Quais contas usam esse login está em [Auth](../engineering/services/auth.md#origem-do-login).
 
 ---
 
@@ -109,12 +143,13 @@ sequenceDiagram
 - **Uso único:** na redefinição, o `auth-service` compara essa data com a da senha atual. Se a senha já mudou, o token não vale mais. Assim cada token serve uma única vez, e o `auth-service` continua sem estado.
 - **Envio do link:** o `auth-service` pede o envio ao `notification-service` por mensagem ([Notification](../engineering/services/notification.md)). Ele publica a mensagem direto, sem *Transactional Outbox*, porque o pedido de recuperação não grava nada em banco.
 - **Mensageria ou `people-service` fora do ar:** o `auth-service` responde que o serviço está indisponível e pede para tentar mais tarde ([`503`](#respostas-de-erro)). Ele verifica a mensageria e consulta o `people-service` para qualquer e-mail informado, antes de procurar o usuário no provedor de identidade, para que a resposta não revele se a conta existe.
+- **Contas que não usam este fluxo:** as de serviço, as de administração e as [da instituição](#login-da-instituicao), cuja senha não fica no Minerva. A resposta para o e-mail de uma delas é a mesma de um e-mail desconhecido.
 
 ---
 
 ## 4. Fluxo de Criação e Atualização de Contas
 
-As contas com senha no Minerva acompanham os vínculos da pessoa. O `people-service` informa o que ocorreu com os vínculos, e o `auth-service` aplica as [regras das contas](../engineering/services/auth.md#contas). O porquê desse desenho está nas [ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md) e [ADR-0009](adrs/0009-identity-and-rbac.md).
+As contas com senha no Minerva acompanham os vínculos da pessoa. As da instituição têm [outro fluxo](#contas-da-instituicao). O `people-service` informa o que ocorreu com os vínculos, e o `auth-service` aplica as [regras das contas](../engineering/services/auth.md#contas). O porquê desse desenho está nas [ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md) e [ADR-0009](adrs/0009-identity-and-rbac.md).
 
 ```mermaid
 sequenceDiagram
@@ -165,11 +200,50 @@ sequenceDiagram
 - **Sem acesso antes da troca:** enquanto a senha for temporária, o login não devolve tokens, então a pessoa não consegue usar nenhuma parte da plataforma.
 - **Depois da troca:** a senha temporária deixa de funcionar, e a pessoa entra com a nova.
 
+### Contas da instituição { #contas-da-instituicao }
+
+Quando as contas são da instituição, é ela quem decide quando uma conta existe. Um adaptador dela conduz o processo, e o `auth-service` só registra o usuário e concede os perfis. O diagrama mostra uma instituição que também mantém as pessoas:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as sistema da instituição
+    participant D as adaptador
+    participant P as people
+    participant A as auth
+    participant I as provedor de identidade
+
+    S->>D: Pessoa, vínculos e conta
+
+    Note over D,P: Cadastro
+    D->>P: Envia a pessoa e os vínculos
+    P-->>D: Ids da pessoa e dos vínculos
+
+    Note over D,I: Conta
+    D->>A: Envia a conta (pessoa, tipo e e-mail) e os vínculos ativos do tipo
+    A->>I: Busca o usuário pelo id da pessoa e pelo tipo
+    alt Há vínculo ativo
+        A->>I: Cria ou atualiza o usuário, sem senha
+        A->>I: Ajusta os perfis aos tipos de vínculo
+        A->>P: Registra a conta e a liga aos vínculos
+    else Não há vínculo ativo, e o usuário existe
+        A->>I: Bloqueia o usuário
+    end
+    A-->>D: Resultado
+```
+
+- **Tudo o que o `auth-service` precisa vem na chamada:** ele não consulta os vínculos no `people-service` e ignora os eventos de vínculo dos tipos de conta da instituição.
+- **Uma chamada para tudo:** o adaptador envia sempre a situação atual completa da conta, seja para criar a conta, trocar o e-mail, mudar os vínculos ou encerrar o acesso. O `auth-service` ajusta só o que estiver diferente, então repetir a chamada não cria um segundo usuário.
+- **Erro na resposta:** se algo falhar, como um e-mail já usado por outra conta, o adaptador recebe o erro na hora e tenta de novo depois de corrigi-lo.
+- **Pessoas mantidas no Minerva:** a parte do cadastro não existe. O adaptador recebe o evento de vínculo publicado pelo `people-service`, consulta nele os vínculos ativos da pessoa e envia a conta.
+
+As combinações possíveis estão em [Instalação e Hospedagem](installation.md#contas-da-instituicao).
+
 ---
 
 ## 5. Confirmação de Senha em Operações Sensíveis { #confirmacao-de-senha }
 
-Uma operação [sensível](../engineering/services/auth.md#exigir-a-senha) de outro serviço exige a senha atual da pessoa, para que uma sessão aberta não baste para executá-la. Só o `auth-service` recebe a senha: ele a confere e emite um comprovante, que o outro serviço aceita no lugar dela. Um exemplo é a troca do e-mail pessoal pela própria pessoa:
+Uma operação [sensível](../engineering/services/auth.md#exigir-a-senha) de outro serviço exige a senha atual da pessoa, para que uma sessão aberta não baste para executá-la. Só o `auth-service` recebe a senha: ele a confere e emite um comprovante, que o outro serviço aceita no lugar dela. Quem entra pela página da instituição não tem senha a confirmar no Minerva, então não executa essas operações por essa conta. Um exemplo é a troca do e-mail pessoal pela própria pessoa:
 
 ```mermaid
 sequenceDiagram

@@ -30,6 +30,7 @@ O Minerva-Scholar precisa de uma ferramenta que guarde os usuários e as senhas 
     | Tipo de conta (`account_type`) | Atributo validado pelo *User Profile* |
     | Identificador do usuário (`sub`) | UUID gerado pelo Keycloak |
     | Id da pessoa no usuário | Atributo do usuário |
+    | Login delegado ao sistema da instituição | *Identity Provider* do realm |
     | Data da senha, que garante o uso único do link de recuperação | Data de criação da credencial de senha |
     | Serviço | Client `bearerOnly: true`, com o nome técnico do serviço como `clientId` |
     | Permissão | *Client Role* do serviço |

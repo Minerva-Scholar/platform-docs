@@ -40,6 +40,7 @@ O schema do Minerva atende às funções do Minerva. Um dado novo quase sempre v
     | --- | --- | --- |
     | Domínio do e-mail da conta | Um valor por tipo de conta | Configurável |
     | Logo e cores | Um valor | Configurável |
+    | [Onde fica a senha](services/auth.md#origem-do-login) de cada tipo de conta | Uma escolha entre formas prontas | Configurável |
     | Tipos de vínculo | Uma lista | Configurável, pela [equipe técnica](services/auth.md#tipo-de-vinculo-novo) |
     | No máximo uma conta de cada tipo por pessoa | O fluxo de criação de contas | Fixa |
     | CPF obrigatório e único | A estrutura dos dados | Fixa |
