@@ -99,8 +99,8 @@ As extensões abaixo estão habilitadas em `zensical.toml` e podem ser usadas di
 - **Tabelas, listas de tarefas e notas de rodapé:** `tables`, `pymdownx.tasklist`, `footnotes`.
 - **Fórmulas matemáticas:** sintaxe LaTeX via `pymdownx.arithmatex`.
 
-!!! warning "Listas aninhadas em admonitions"
-    Dentro de um admonition (`!!! info`), o conteúdo já está indentado com 4 espaços; os itens de uma lista aninhada precisam de **8 espaços** para serem renderizados como sublista.
+!!! warning "Listas aninhadas: 4 espaços por nível"
+    O gerador do site só reconhece uma sublista com **4 espaços** a mais que o item acima dela. Com 2 ou 3, os itens aparecem no mesmo nível, embora a prévia do editor mostre a sublista. Dentro de um admonition (`!!! info`), o conteúdo já começa com 4 espaços, então a sublista precisa de **8**.
 
 ---
 
