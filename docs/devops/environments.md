@@ -61,6 +61,7 @@ Um comando com `-f` ignora a variável `COMPOSE_FILE`, então precisa citar tamb
     - **Banco de dados e mensageria:** são os servidores da instituição ou de quem hospeda ([ADR-0016](../architecture/adrs/0016-installation-and-customization.md)). Cada serviço cria o próprio schema, e só o do provedor de identidade precisa existir antes.
     - **Senhas:** as variáveis têm um valor de exemplo como padrão, e quem instala define os seus no `.env`, que em uma instalação não inclui o `docker-compose.dev.yml` na `COMPOSE_FILE`.
     - **Endereço público:** o provedor de identidade e o `gateway` o recebem por variável, porque um o escreve nos tokens e o outro o confere.
+    - **Primeiro administrador:** a base não traz nenhum usuário. Quem instala cria a primeira conta direto no provedor de identidade, com as permissões de administração.
     - **Provedor de e-mail:** está em [Notification](../engineering/services/notification.md#provedor).
 
 ### Atualizar o provedor de identidade { #atualizar-identidade }
