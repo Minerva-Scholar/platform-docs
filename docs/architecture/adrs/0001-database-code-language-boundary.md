@@ -5,7 +5,7 @@
 
 ## Contexto
 
-O modelo de dados do Minerva-Scholar utiliza terminologia acadêmica brasileira (`academico`, `pessoas`, `matriculas`, `tb_turma`, etc.), enquanto o padrão de engenharia do projeto exige código-fonte inteiramente em inglês (classes, métodos, DTOs, endpoints e variáveis).
+O modelo de dados do Minerva-Scholar utiliza terminologia acadêmica brasileira (ex.: `pessoas`, `tb_pessoa`), enquanto o padrão de engenharia do projeto exige código-fonte inteiramente em inglês (classes, métodos, DTOs, endpoints e variáveis).
 
 ## Decisão
 

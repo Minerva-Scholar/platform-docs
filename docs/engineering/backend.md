@@ -29,9 +29,9 @@ Este guia reúne as regras do dia a dia para escrever código, testes e configur
 ## 3. Nomenclatura { #nomenclatura }
 
 !!! info "Decisão"
-    - **Banco de dados em `pt-BR`:** schemas, tabelas e colunas (ex.: `pessoas.tb_pessoa`, `espacos.tb_campus`), conforme a [ADR-0001](../architecture/adrs/0001-database-code-language-boundary.md).
+    - **Banco de dados em `pt-BR`:** schemas, tabelas e colunas (ex.: `pessoas.tb_pessoa`), conforme a [ADR-0001](../architecture/adrs/0001-database-code-language-boundary.md).
     - **Código e API em inglês:** identificadores, pacotes (`org.minervascholar.<service>`), DTOs, endpoints e schemas JSON.
-    - **Sufixo `-service` só no repositório e no submódulo** (`auth-service`, `gateway-service`, `people-service`, `spaces-service`). O nome técnico curto (`auth`, `gateway`, `people`, `spaces`) é usado em:
+    - **Sufixo `-service` só no repositório e no submódulo** (ex.: `people-service`). O nome técnico curto (ex.: `people`) é usado em:
         - `artifactId`;
         - `spring.application.name`;
         - nome do serviço Docker;
@@ -135,7 +135,7 @@ O versionamento e os demais contratos transversais estão na [ADR-0006](../archi
     - **Forma da exceção:**
         - estende o `DomainException` do `minerva-service-starter`, passando `status`, `type`, `title` e `detail` ao construtor;
         - tem construtor privado;
-        - é criada apenas por fábricas estáticas nomeadas pelo caso (ex.: `campus(id)`, `campusInUse(id)`).
+        - é criada apenas por fábricas estáticas nomeadas pelo caso (ex.: `person(id)`, `personAlreadyExists(cpf)`).
     - **`type` e `detail`:** `type` em *slug* kebab-case (`<recurso>-not-found`, `<recurso>-already-exists`, `<recurso>-in-use`); `detail` traz o dado dinâmico relevante (id, código).
     - **Sem handler por serviço:** o `DefaultProblemExceptionHandler` do starter converte toda `DomainException` com `ProblemDetails.of(status, type, title, detail)`.
     - **Fallback de integridade:** o `DataIntegrityProblemExceptionHandler` do starter, registrado quando o serviço tem `spring-tx`, converte `DataIntegrityViolationException` em `409` com `type` `conflict` genérico, sem vazar nomes de *constraints*.
@@ -182,7 +182,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
         - Depois de um deploy, um endpoint novo ou com regra nova só passa a valer quando o `gateway` renova a política, o que pode ser forçado por `POST /gateway/v1/access-policies/refresh`, com o escopo `gateway:access-policies:refresh`.
         - O serviço não verifica permissão. Os perfis (`RequestContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio.
     - **Constantes de escopo:** cada serviço declara os seus escopos em uma única classe `<Servico>Scopes` (`final`, com construtor privado, no pacote raiz ao lado do `<Servico>Application`). O `@RequireScope` e os testes usam essas constantes, nunca o escopo escrito como texto. A estrutura espelha a string do escopo:
-        - escopo do serviço inteiro é uma constante direta (ex.: `SpacesScopes.READ = "spaces:read"`, usado como `@RequireScope(SpacesScopes.READ)`);
+        - escopo do serviço inteiro é uma constante direta (ex.: `PeopleScopes.READ = "people:read"`, usado como `@RequireScope(PeopleScopes.READ)`);
         - escopo de um recurso fica em uma classe aninhada com o nome do recurso (ex.: `PeopleScopes.Affiliations.READ = "people:affiliations:read"`).
     - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os clients `bearerOnly: true`, sem inflar o JWT externo.
 

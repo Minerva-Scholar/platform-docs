@@ -98,11 +98,11 @@ sequenceDiagram
     participant A as auth
     participant S as Serviço Destino
 
-    C->>E: POST /auth/v1/users + Authorization: Bearer JWT
+    C->>E: GET /people/v1/people + Authorization: Bearer JWT
     E->>G: Encaminha + X-Request-Id
     G->>G: Remove cabeçalhos X-User-*, X-Tenant-Id, X-Account-Type
     G->>G: Bloqueia se caminho contiver /internal/
-    G->>G: Identifica o serviço destino pelo 1º segmento (/auth/ -> auth) entre os da lista
+    G->>G: Identifica o serviço destino pelo 1º segmento (/people/ -> people) entre os da lista
     G->>G: Busca a rota na política de acesso do serviço (em cache)
     G->>G: Valida assinatura RS256, exp, iss e claims via JWKS em cache
     alt JWKS ausente ou kid desconhecido

@@ -18,6 +18,7 @@ Este guia define as regras, convenções e o fluxo de trabalho para escrever e m
     7. **Tudo registrado em Markdown:** todo padrão, convenção ou decisão acordada é registrado em um arquivo `.md` versionado, no local definido em [Onde Documentar Cada Coisa](#4-onde-documentar-cada-coisa).
     8. **O padrão, não todos os casos:** a documentação descreve o padrão, com exemplos, e não lista todos os casos que o seguem. Ela não precisa ser exaustiva, mas nunca pode afirmar algo falso. Assim, adicionar algo novo que segue o padrão (um serviço, uma rota, um componente) não exige atualizar a documentação.
     9. **Comportamentos e padrões, não componentes:** a documentação define como o sistema e a interface se comportam e os padrões que o código segue, e não quais componentes, *inputs* ou variantes usar. Qual peça de uma biblioteca implementa cada comportamento fica na documentação da própria biblioteca (por exemplo, o Storybook da `@minerva-scholar/ui`).
+    10. **Exemplos com módulos transversais:** os exemplos usam `people`, `auth` ou `gateway`, que todos os times conhecem. Outro módulo só aparece quando nenhum dos três serve para explicar o assunto.
 
 ---
 
