@@ -40,7 +40,8 @@ O Minerva-Scholar precisa de uma ferramenta que guarde os usuários e as senhas 
 
     - A estrutura do realm (clients, permissões e perfis) é versionada junto da infraestrutura, sem usuários de pessoas. A conta de serviço que o `auth-service` usa faz parte dela.
     - Ao iniciar, o Keycloak só importa um realm que ainda não existe. Por isso, as mudanças de uma versão nova são aplicadas por uma etapa da implantação, que acrescenta o que falta e não altera nem apaga o que a instituição criou.
-    - **Alternativas descartadas:** o `auth-service` aplicar as mudanças ao iniciar, porque ele precisaria de poder permanente para alterar permissões e perfis, e um passo manual descrito em cada versão, que é fácil de esquecer.
+    - Cada mudança é um script numerado, aplicado uma única vez e registrado no próprio realm, como as migrações do banco de dados. Assim, a etapa alcança também os clients e perfis que já existem e não devolve o que a instituição removeu.
+    - **Alternativas descartadas:** o `auth-service` aplicar as mudanças ao iniciar, porque ele precisaria de poder permanente para alterar permissões e perfis; um passo manual descrito em cada versão, que é fácil de esquecer; a importação parcial do Keycloak em toda implantação, que ignora os clients e perfis que já existem e devolveria o que a instituição removeu; e o `keycloak-config-cli`, que pode sobrescrever os ajustes da instituição e seria mais uma ferramenta a manter compatível com o Keycloak.
 
 ## Consequências
 

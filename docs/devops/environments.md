@@ -68,4 +68,6 @@ Um comando com `-f` ignora a variável `COMPOSE_FILE`, então precisa citar tamb
 !!! info "Decisão"
     Uma versão nova de um serviço pode trazer permissões ou perfis novos. As mudanças são versionadas junto da infraestrutura e aplicadas em cada implantação. A atualização acrescenta o que falta e não altera nem apaga o que a instituição criou.
 
+    Cada mudança é aplicada uma única vez. Se uma falhar, a implantação é interrompida, e o `auth-service` não sobe com permissões ou perfis incompletos.
+
 O porquê está na [ADR-0015](../architecture/adrs/0015-identity-provider.md).
