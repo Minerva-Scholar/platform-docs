@@ -13,9 +13,9 @@
 
 As ADRs anteriores definem as fronteiras **entre** serviços e aplicações ([ADR-0003](0003-domain-boundaries-and-auth-split.md), [ADR-0004](0004-schema-per-service.md), [ADR-0010](0010-frontend-architecture-and-design-system.md)), mas nenhuma define as camadas **dentro** de um microsserviço ou de uma aplicação web, nem a direção em que essas camadas podem depender umas das outras.
 
-Sem essa regra, os serviços de domínio passaram a ter a camada de serviço dependendo dos DTOs HTTP da camada de API. Isso inverte a direção esperada e impede evoluir (e versionar) a regra de negócio separadamente da borda HTTP. No frontend, a mesma lacuna permitiu chamadas HTTP feitas direto a partir de componentes e DTOs de domínio definidos em vários lugares.
+Sem essa regra, a camada de serviço pode depender dos DTOs HTTP da camada de API. Isso inverte a direção esperada e impede evoluir (e versionar) a regra de negócio separadamente da borda HTTP. No frontend, a mesma lacuna permite chamadas HTTP feitas direto a partir de componentes e DTOs de domínio definidos em vários lugares.
 
-Esta decisão orienta todas as implementações daqui em diante. Ela foi tomada pelo desenho de longo prazo, e não pelo menor esforço de migração do código existente.
+Esta decisão foi tomada pelo desenho de longo prazo, e não pelo menor esforço.
 
 ## Decisão
 
@@ -120,4 +120,3 @@ flowchart LR
 - **Negativas:**
     - O `*Response` do serviço é também o contrato HTTP público: mudar a saída do serviço muda a API versionada.
     - Com pacotes por recurso, a direção de dependência deixa de aparecer na estrutura de pacotes e passa a depender da verificação automática.
-    - Os repositórios existentes precisam ser migrados, um por vez, para não manter dois padrões convivendo.

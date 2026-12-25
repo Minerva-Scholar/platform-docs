@@ -51,7 +51,6 @@ As versões exatas ficam no `package.json` de cada repositório. A escolha da st
     - **Guards e interceptors funcionais:** guards como `CanActivateFn` / `CanMatchFn` e interceptors como funções.
     - **Templates:** inline até ~15 linhas, ou em páginas estáticas sem lógica (pouco ou nenhum TypeScript na classe). Acima disso, o template vai para um arquivo `.component.html` próprio, referenciado por `templateUrl`.
         - O limite vale para todos os repositórios web, inclusive a `web-ui`.
-        - Componentes existentes acima do limite são ajustados quando forem alterados.
     - **APIs de navegador:** acessos a APIs de navegador são protegidos com guardas SSR (`isPlatformBrowser` / `DOCUMENT`), e as limpezas são registradas via `DestroyRef`.
     - **Comentários:** o código se explica por bons nomes, funções coesas e fluxo direto. Comentários só em casos raros, para registrar um *porquê* não óbvio (contorno de limitação externa ou invariante crítica), nunca para narrar o que o código faz.
 

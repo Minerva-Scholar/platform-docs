@@ -44,5 +44,5 @@ uv run zensical build --clean
 Leia o guia completo em [docs/contributing/documentation.md](docs/contributing/documentation.md). Em resumo:
 
 - **Decisão:** documentação sempre em português do Brasil (`pt-BR`, com acentos); código e nomes de arquivos/caminhos em inglês.
-- **Decisão:** texto direto, conciso, orientado a fatos e com marcação explícita do que é **Decisão** e do que é **Estado atual (mutável)**.
+- **Decisão:** texto direto, conciso, orientado a fatos e com marcação explícita do que é **Decisão** e do que está **Em aberto**.
 - **Decisão:** commits atômicos e compiláveis (`python -m zensical build --clean` sem erros) em Conventional Commits.

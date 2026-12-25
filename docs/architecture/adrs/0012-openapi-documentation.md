@@ -11,7 +11,7 @@
 
 ## Contexto
 
-Os endpoints dos serviços Java estão documentados apenas nas tabelas "Endpoints e escopos" do README de cada serviço. Não há especificação OpenAPI, e a [ADR-0005](0005-technology-stack.md) só registra que o `springdoc-openapi 3.x` é compatível com o Spring Boot 4, sem decidir pela adoção.
+Só com as tabelas "Endpoints e escopos" do README de cada serviço, mantidas à mão, não há uma especificação OpenAPI. A [ADR-0005](0005-technology-stack.md) só registra que o `springdoc-openapi 3.x` é compatível com o Spring Boot 4, sem decidir pela adoção.
 
 Configurar a documentação em cada serviço repetiria a mesma configuração e levaria os serviços a divergir. Além disso, o caminho padrão do springdoc, `/v3/api-docs`, usa o "v3" para a versão do formato OpenAPI e não para a versão da API. Sob o prefixo do serviço, ele seria lido como `/<service>/v<N>`, o prefixo versionado da API, que também é usado pelo roteamento do frontend.
 
@@ -50,7 +50,7 @@ A documentação ajuda o desenvolvimento, mas não deve ficar exposta em produç
 - **Positivas:**
     - Todos os serviços têm um contrato navegável, gerado a partir do código e com os escopos exigidos por endpoint.
     - A configuração fica em um único lugar e muda para todos os serviços com uma nova versão do starter.
-    - A especificação por versão da API pode servir, no futuro, de base para os contratos consumidos pelos frontends.
+    - A especificação por versão da API pode servir de base para os contratos consumidos pelos frontends.
 - **Negativas:**
     - O jar dos serviços inclui o `springdoc-openapi` e os recursos do Swagger UI também em produção, onde ficam desligados.
     - O profile `dev` passa a existir como conceito de ambiente e precisa estar ativo no compose local.

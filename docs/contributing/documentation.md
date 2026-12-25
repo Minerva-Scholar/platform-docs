@@ -10,8 +10,8 @@ Este guia define as regras, convenções e o fluxo de trabalho para escrever e m
     Toda página da documentação segue as seguintes regras permanentes:
 
     1. **Simples, direta e concisa, mas completa:** vá direto ao ponto sem omitir pré-requisitos, comandos ou restrições importantes. Evite adjetivos vagos e texto de preenchimento.
-    2. **Orientada a fatos:** documente o que existe, o que foi medido e o que foi decidido. Nunca invente métricas, benchmarks ou resultados: toda medição precisa ser reprodutível.
-    3. **Status explicitamente declarado:** deixe claro o que é **Decisão** (estável), o que é **Estado atual (mutável)** (sujeito a mudança) e o que está **Em aberto** (aguardando definição).
+    2. **Orientada a fatos:** documente o que foi decidido e o que foi medido. Nunca invente métricas, benchmarks ou resultados: toda medição precisa ser reprodutível.
+    3. **Decisões e padrões, não o estado da implementação:** a documentação descreve o que foi decidido, sem avisar o que já foi ou ainda não foi implementado. Deixe claro o que é **Decisão** e o que está **Em aberto** (aguardando definição).
     4. **Idioma:** texto em **português do Brasil (`pt-BR`, com acentuação correta)**; nomes de arquivos, diretórios, identificadores, comandos e trechos de código sempre em **inglês**.
     5. **Apenas artefatos versionados:** nunca referencie arquivos locais que não estejam versionados no repositório.
     6. **Estrutura com baixo custo de manutenção:** ao documentar organização, indique apenas onde fica cada coisa (responsabilidade por diretório ou ponto de entrada), sem listar posição e conteúdo de cada arquivo individual.
@@ -21,14 +21,13 @@ Este guia define as regras, convenções e o fluxo de trabalho para escrever e m
 
 ---
 
-## 2. Como Declarar Decisões e Estado Mutável
+## 2. Como Declarar Decisões e Pontos em Aberto
 
-Use rótulos explícitos (via *admonitions* do Zensical ou marcação em negrito) para separar fatos estáveis de condições temporárias:
+Use rótulos explícitos (via *admonitions* do Zensical ou marcação em negrito) para separar o que está decidido do que ainda aguarda definição:
 
 | Classificação | Quando usar | Bloco sugerido |
 | --- | --- | --- |
 | **Decisão** | Regra acordada, padrão técnico ou escolha arquitetural vigente. | `!!! info "Decisão"` |
-| **Estado atual (mutável)** | Configuração temporária, limitação do momento ou estrutura ainda em evolução. | `!!! warning "Estado atual (mutável)"` |
 | **Em aberto** | Ponto conhecido que ainda aguarda escolha ou validação. | `!!! question "Em aberto"` |
 
 Exemplo de uso em Markdown:
@@ -36,9 +35,6 @@ Exemplo de uso em Markdown:
 ```markdown
 !!! info "Decisão"
     O gerador de documentação oficial do projeto é o Zensical.
-
-!!! warning "Estado atual (mutável)"
-    O build é executado localmente com `python -m zensical build --clean`. A pipeline de CI para publicação automática ainda será configurada.
 ```
 
 ---
@@ -95,8 +91,7 @@ As extensões abaixo estão habilitadas em `zensical.toml` e podem ser usadas di
 
 ## 6. Ambiente Local e Validação
 
-!!! warning "Estado atual (mutável)"
-    O projeto usa `zensical==0.1.3` sobre Python `>= 3.12`. O `pyproject.toml` está compatível tanto com `python -m zensical` quanto com `uv run zensical`.
+O projeto usa `zensical==0.1.3` sobre Python `>= 3.12`. O `pyproject.toml` está compatível tanto com `python -m zensical` quanto com `uv run zensical`.
 
 Execute os comandos na raiz de `platform-docs/`:
 
@@ -136,7 +131,7 @@ Execute os comandos na raiz de `platform-docs/`:
 ### Checklist antes do commit
 
 - [ ] Texto direto, conciso, em `pt-BR` corretamente acentuado.
-- [ ] Decisões e estados mutáveis explicitamente marcados.
+- [ ] Decisões e pontos em aberto explicitamente marcados.
 - [ ] Novos arquivos registrados em `nav` no `zensical.toml`.
 - [ ] `python -m zensical build --clean` executado sem erros.
 - [ ] Nenhum arquivo de `site/` ou `.cache/` incluído no staging.
