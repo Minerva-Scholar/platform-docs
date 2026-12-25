@@ -90,7 +90,7 @@ flowchart LR
 ### Bibliotecas npm (`web-ui`, `web-contracts`)
 
 !!! info "Decisão"
-    - **CI (`develop` e PRs):** via `web-library-ci.yml`, executa `pnpm install --frozen-lockfile`, `pnpm test` e `pnpm build` (e, opcionalmente, o build do Storybook).
+    - **CI (`develop` e PRs):** via `web-library-ci.yml`, executa `pnpm install --frozen-lockfile`, `pnpm typecheck` (na biblioteca que tiver esse script), `pnpm test` e `pnpm build` (e, opcionalmente, o build do Storybook).
     - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] ...`):** via `web-library-release.yml`, define a versão `X.Y.Z` no `package.json`, executa o build, publica o pacote no **GitHub Packages** sob o escopo `@minerva-scholar` a partir do diretório de saída do build e cria a tag Git `vX.Y.Z`.
 
 ### Aplicações (`web-shell`, `<modulo>-web`)
