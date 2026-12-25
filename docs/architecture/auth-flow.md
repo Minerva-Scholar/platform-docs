@@ -4,6 +4,21 @@ Este documento descreve o fluxo ponta a ponta de autenticação, propagação de
 
 ---
 
+## Conceitos { #conceitos }
+
+| Termo | O que é |
+| --- | --- |
+| **Pessoa** | O cadastro de alguém no `people-service`. |
+| **Vínculo** | A relação da pessoa com a instituição. É ele que dá direito ao acesso. |
+| **Conta** | O acesso da pessoa à plataforma, registrado na tabela de contas. O tipo dela (`account_type`) é `STUDENT` ou `STAFF`. |
+| **Usuário** | O que o provedor de identidade guarda da conta, como o nome de usuário e, se ela fica no Minerva, a senha. |
+| **Permissão** (ou escopo) | O que libera uma operação de um serviço, como `people:read`. |
+| **Perfil** | Agrupa permissões e indica a função do usuário. Os serviços o usam só para personalizar a informação. |
+| **Token (JWT)** | A identidade do usuário, assinada pelo provedor de identidade e enviada em cada requisição. |
+| **JWKS** | As chaves públicas que conferem a assinatura do token. |
+
+---
+
 ## 1. Visão Geral da Borda
 
 Todos os clientes acessam a plataforma exclusivamente pelo **`edge`**. Só ele publica porta. No compose local, o banco de dados também publica a sua, para acesso direto durante o desenvolvimento. Os demais (`gateway`, `auth`, provedor de identidade e serviços de domínio) trafegam apenas na rede privada `minerva-net`.
@@ -60,33 +75,127 @@ sequenceDiagram
 
 ## 3. Fluxo de Recuperação de Senha
 
-A recuperação de senha é do Minerva, e não a recuperação nativa do Keycloak. O Keycloak só guarda a senha, e a troca é feita pelo `auth-service`, para que o Minerva não fique acoplado às telas e aos e-mails do provedor de identidade. As duas rotas do fluxo são públicas, como as da seção 2, e passam pelo `edge` e pelo `gateway` do mesmo jeito.
+A recuperação de senha é do Minerva, e não a recuperação nativa do provedor de identidade. O provedor só guarda a senha, e a troca é feita pelo `auth-service`, para que o Minerva não fique acoplado às telas e aos e-mails dele. As duas rotas do fluxo são públicas, como as da seção 2, e passam pelo `edge` e pelo `gateway` do mesmo jeito.
 
 ```mermaid
 sequenceDiagram
     participant C as Cliente
     participant A as auth
-    participant K as keycloak
+    participant P as people
+    participant I as provedor de identidade
     participant N as notification
 
-    C->>A: Pede a recuperação (e-mail)
-    A->>K: Busca o usuário e a data de criação da senha
-    A->>A: Gera o token de recuperação
-    A-)N: Pedido de envio do link (Kafka)
-    N-->>C: E-mail com o link
+    C->>A: Pede a recuperação (e-mail da conta)
+    A->>A: Verifica se a mensageria está no ar
+    A->>P: Busca a conta e o e-mail pessoal
+    opt A conta existe e tem senha no Minerva
+        A->>I: Busca o usuário e a data de criação da senha
+        A->>A: Gera o token de recuperação
+        A-)N: Pedido de envio do link (mensagem)
+    end
+    A-->>C: Mesma resposta, exista ou não a conta
+    opt O envio foi pedido
+        N-->>C: Link no e-mail pessoal
+    end
     C->>A: Redefine a senha (token, nova senha)
-    A->>K: Confere a data de criação da senha
-    A->>K: Troca a senha (Admin API)
+    A->>I: Confere a data de criação da senha
+    A->>I: Troca a senha
     A-->>C: Senha trocada
 ```
 
-- **Token de recuperação:** token assinado pelo `auth-service`, de validade curta, que carrega a data de criação da senha atual do usuário no Keycloak.
+- **E-mail informado:** é o e-mail da conta, único entre todas ([Auth](../engineering/services/auth.md#emails)), e por isso identifica uma só.
+- **Destino do link:** é o e-mail pessoal, que o `auth-service` consulta no `people-service`. O e-mail da conta não serve, porque costuma ter a mesma senha da conta: quem a esqueceu também não consegue abri-lo.
+- **Token de recuperação:** token assinado pelo `auth-service`, de validade curta, que carrega a data de criação da senha atual do usuário no provedor de identidade.
 - **Uso único:** na redefinição, o `auth-service` compara essa data com a da senha atual. Se a senha já mudou, o token não vale mais. Assim cada token serve uma única vez, e o `auth-service` continua sem estado.
-- **Envio do link:** o `auth-service` pede o envio ao `notification-service` pelo Kafka ([ADR-0014](adrs/0014-email-delivery.md)). Ele publica direto no Kafka, sem *Transactional Outbox*, porque o pedido de recuperação não grava nada em banco.
+- **Envio do link:** o `auth-service` pede o envio ao `notification-service` por mensagem ([Notification](../engineering/services/notification.md)). Ele publica a mensagem direto, sem *Transactional Outbox*, porque o pedido de recuperação não grava nada em banco.
+- **Mensageria ou `people-service` fora do ar:** o `auth-service` responde que o serviço está indisponível e pede para tentar mais tarde ([`503`](#respostas-de-erro)). Ele verifica a mensageria e consulta o `people-service` para qualquer e-mail informado, antes de procurar o usuário no provedor de identidade, para que a resposta não revele se a conta existe.
 
 ---
 
-## 4. Fluxo de Requisição Autenticada
+## 4. Fluxo de Criação e Atualização de Contas
+
+As contas com senha no Minerva acompanham os vínculos da pessoa. O `people-service` informa o que ocorreu com os vínculos, e o `auth-service` aplica as [regras das contas](../engineering/services/auth.md#contas). O porquê desse desenho está nas [ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md) e [ADR-0009](adrs/0009-identity-and-rbac.md).
+
+```mermaid
+sequenceDiagram
+    participant P as people
+    participant A as auth
+    participant I as provedor de identidade
+    participant N as notification
+
+    P-)A: Vínculo ativado ou desativado (mensagem)
+    A->>P: Consulta a pessoa e os vínculos ativos
+    A->>I: Busca o usuário pelo id da pessoa e pelo tipo
+    alt Há vínculo ativo do tipo
+        A->>I: Cria ou libera o usuário e ajusta os perfis
+        A->>P: Registra a conta e a liga ao vínculo (HTTP)
+        opt Primeiro acesso pendente
+            A->>I: Define uma senha temporária
+            A-)N: Pedido de envio da senha temporária (mensagem)
+        end
+    else Não há vínculo ativo, e o usuário existe
+        A->>I: Bloqueia o usuário
+    end
+```
+
+- **Estado atual, e não o evento:** o evento só avisa que algo mudou. O `auth-service` deixa a conta de acordo com os vínculos ativos no momento em que o processa, então um evento atrasado ou repetido não causa erro. Sem nenhum vínculo ativo do tipo, a conta é bloqueada ou, se ainda não existe, não é criada. Esse é o único motivo de bloqueio. Só mudam os perfis ligados a tipos de vínculo: os que foram dados à mão continuam na conta.
+- **Encontrar o usuário:** o usuário guarda no provedor de identidade o id da pessoa. A mesma busca liga um vínculo novo a um usuário existente e retoma uma criação interrompida, sem criar um segundo usuário.
+- **Conta criada:** a conta de uma pessoa só é considerada criada quando está na tabela de contas, que é do `auth-service` e fica no schema do `people-service` ([ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md)). Por isso o registro é feito por HTTP, na API interna dele, com a conta já completa, e a senha só é enviada depois dele.
+- **Senha temporária:** enquanto o [primeiro acesso](#primeiro-acesso) não é feito, processar um evento da conta gera e envia outra senha temporária. A pessoa pode receber mais de um e-mail, e só a última senha funciona, mas ninguém fica sem ela por causa de uma falha.
+- **`people-service` fora do ar:** o evento é tentado de novo, conforme a [Mensageria](../engineering/messaging.md#falhas). O login não depende dele.
+
+### Primeiro acesso { #primeiro-acesso }
+
+A senha temporária só serve para definir a senha da pessoa. A troca é obrigatória e é feita em uma tela do Minerva, pelo `auth-service`, como na recuperação de senha:
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as auth
+    participant I as provedor de identidade
+
+    C->>A: Login com a senha temporária
+    A->>I: Confere a senha
+    A-->>C: Troca obrigatória, sem tokens
+    C->>A: Senha temporária e senha nova
+    A->>I: Confere a temporária e grava a nova
+    A-->>C: Senha trocada
+```
+
+- **Sem acesso antes da troca:** enquanto a senha for temporária, o login não devolve tokens, então a pessoa não consegue usar nenhuma parte da plataforma.
+- **Depois da troca:** a senha temporária deixa de funcionar, e a pessoa entra com a nova.
+
+---
+
+## 5. Confirmação de Senha em Operações Sensíveis { #confirmacao-de-senha }
+
+Uma operação [sensível](../engineering/services/auth.md#exigir-a-senha) de outro serviço exige a senha atual da pessoa, para que uma sessão aberta não baste para executá-la. Só o `auth-service` recebe a senha: ele a confere e emite um comprovante, que o outro serviço aceita no lugar dela. Um exemplo é a troca do e-mail pessoal pela própria pessoa:
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as auth
+    participant I as provedor de identidade
+    participant P as people
+    participant N as notification
+
+    C->>A: Envia a senha atual
+    A->>I: Confere a senha
+    A-->>C: Comprovante
+    C->>P: Novo e-mail pessoal + comprovante
+    P->>A: Confirma o comprovante
+    P->>P: Troca o e-mail
+    P-->>C: E-mail trocado
+    P-)N: Aviso ao endereço antigo (mensagem)
+```
+
+- **Comprovante:** é assinado pelo `auth-service`, vale poucos minutos e só para a conta que informou a senha. O `auth-service` não precisa guardá-lo.
+- **Quem exige:** o serviço dono da operação, conforme a página do [Auth](../engineering/services/auth.md#exigir-a-senha).
+- **A senha não circula:** nenhum outro serviço recebe a senha, nem para repassá-la ao `auth-service`.
+
+---
+
+## 6. Fluxo de Requisição Autenticada
 
 Em qualquer rota protegida (ex.: `/auth/v1/users` ou `/people/v1/...`), o `gateway` valida o token localmente, verifica os escopos exigidos pela política do serviço destino e só então encaminha a requisição.
 
@@ -143,7 +252,7 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 
 ---
 
-## 5. Classificação de Rotas no Gateway
+## 7. Classificação de Rotas no Gateway
 
 O `gateway` classifica cada rota pela política de acesso publicada pelo serviço destino em `GET /<service>/internal/access-policy`, gerada pelo `minerva-service-starter`. A política lista todos os endpoints do serviço. O caminho de cada um é completo, com a versão da API, então cada versão tem as próprias regras, e a rota da política não tem versão. Como declarar o acesso de um endpoint está em [Engenharia Backend](../engineering/backend.md#declarar-o-acesso), e o porquê desse desenho, na [ADR-0013](adrs/0013-edge-authentication-and-authorization.md).
 
@@ -173,7 +282,7 @@ Se a busca falhar, o `gateway` mantém a última política que obteve. Só um se
 
 ---
 
-## 6. Dados do Usuário para a Interface { #dados-para-a-interface }
+## 8. Dados do Usuário para a Interface { #dados-para-a-interface }
 
 Ao abrir a aplicação, a interface chama `GET /auth/v1/me` uma única vez. O `auth-service` consulta o provedor de identidade e devolve:
 
@@ -184,7 +293,7 @@ Com isso, o `web-shell` e os módulos web mostram só os menus, as rotas e as a�
 
 ---
 
-## 7. Respostas de Erro (RFC 9457) { #respostas-de-erro }
+## 9. Respostas de Erro (RFC 9457) { #respostas-de-erro }
 
 Todas as falhas de autenticação, autorização e integração seguem `application/problem+json` com `type` em *kebab-case*:
 

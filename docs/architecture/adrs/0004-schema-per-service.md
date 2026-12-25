@@ -15,6 +15,7 @@ Os domínios do Minerva-Scholar possuem [relacionamentos lógicos entre si](../.
     - **Sem FKs nem *cross-schema joins*:** um serviço lê e escreve apenas nas tabelas do seu schema.
     - **Referências externas por ID lógico:** relacionamentos com outros domínios são armazenados como identificadores lógicos e resolvidos via API ou eventos.
     - **Migrações independentes:** cada serviço versiona e executa suas próprias migrações de schema (*append-only*).
+    - **Exceção:** a tabela de contas é do `auth-service`, que não tem banco, e fica no schema do `people-service`. Ele a altera pela API interna, sem acessar o banco ([ADR-0003](0003-domain-boundaries-and-auth-split.md)).
 
 ## Consequências
 

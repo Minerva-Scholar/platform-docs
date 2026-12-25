@@ -8,6 +8,7 @@
 | Data | Resumo |
 | --- | --- |
 | 2026-12-23 | O multi-tenant deixa de fazer parte do modelo, e o `tenant_id` deixa de existir: cada instituição tem a própria instalação ([ADR-0016](0016-installation-and-customization.md)). |
+| 2026-12-23 | A conta passa a nascer do vínculo e a ser bloqueada só pela falta de vínculo ativo. Cada conta tem o próprio e-mail, separado do e-mail pessoal. |
 | 2026-12-12 | Os perfis passam a ser *Realm Roles* compostas com o prefixo `profile:`, usadas pelos serviços só para personalizar a informação. O `gateway` envia os perfis em `X-User-Profiles`, no lugar de `X-User-Scope`, e a verificação de permissões passa para a [ADR-0013](0013-edge-authentication-and-authorization.md). O JWKS passa para a rota interna `/auth/v1/internal/jwks.json`, acessível só na rede interna. |
 | 2026-12-03 | Registrado que na V1 o schema de domínio `pessoas` (`people-service`) inicia sem coluna `tenant_id`, mantendo a infraestrutura de multi-tenancy (`tenant_id` no Keycloak e header `X-Tenant-Id` no gateway/starter) pronta para ativação nas fases seguintes. |
 
@@ -22,6 +23,11 @@ O Minerva-Scholar precisa separar claramente a experiência e as contas de aluno
 
     - Alunos e funcionários têm contas de tipos distintos na mesma base. Uma pessoa que atue nos dois mundos tem uma conta em cada um, e dentro de cada conta acumula funções por meio de perfis.
     - O padrão do Minerva é no máximo uma conta de cada tipo por pessoa. Uma instituição que precise de outra quantidade altera essa regra em um fork ([ADR-0016](0016-installation-and-customization.md)).
+    - **A conta nasce do vínculo:** é o vínculo da pessoa com a instituição que dá direito ao acesso, e a conta e os perfis o acompanham. Sem nenhum vínculo ativo do tipo, a conta é bloqueada.
+    - **Sem bloqueio manual:** um bloqueio à parte faria a conta contradizer o vínculo, e o próximo evento o desfaria.
+    - **E-mail da conta separado do e-mail pessoal:** o da conta é único e a identifica, então só quem administra as contas pode alterá-lo. O pessoal recebe a senha temporária e o link de recuperação, porque o da conta costuma ter a mesma senha dela e não está acessível a quem a esqueceu.
+    - **E-mail pessoal corrigido pela equipe de cadastro:** quem perdeu o acesso a ele, ou o teve digitado errado, não consegue entrar para corrigi-lo sozinho.
+    - **Troca do e-mail pessoal pela própria pessoa, com confirmação de senha:** sem ela, quem usasse uma sessão aberta poderia trocar o e-mail e receber o link de recuperação. As demais escritas confiam na sessão: exigir a senha em todas a tornaria inútil.
 
     ### 2. Autorização híbrida (RBAC granular e regras no domínio)
 
@@ -38,9 +44,9 @@ O Minerva-Scholar precisa separar claramente a experiência e as contas de aluno
 
 Como esses conceitos são modelados na ferramenta adotada está na [ADR-0015](0015-identity-provider.md).
 
-O fluxo e os cabeçalhos estão em [Autenticação e Autorização](../auth-flow.md), e as regras das contas, em Auth.
+O fluxo e os cabeçalhos estão em [Autenticação e Autorização](../auth-flow.md), e as regras das contas, em [Auth](../../engineering/services/auth.md#contas).
 
 ## Consequências
 
-- **Positivas:** JWT externo sempre compacto, isolamento real do provedor de identidade atrás do `auth-service`, evolução de perfis sem deploy de serviços e separação limpa entre contas de alunos e funcionários.
-- **Negativas:** exige cache eficiente no `gateway` para a resolução de permissões.
+- **Positivas:** JWT externo sempre compacto, isolamento real do provedor de identidade atrás do `auth-service`, evolução de perfis sem deploy de serviços, separação limpa entre contas de alunos e funcionários e acesso que acompanha os vínculos.
+- **Negativas:** exige cache eficiente no `gateway` para a resolução de permissões. A conta só fica disponível algum tempo depois do vínculo.
