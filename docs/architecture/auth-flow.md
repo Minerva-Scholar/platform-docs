@@ -194,3 +194,4 @@ Todas as falhas de autenticação, autorização e integração seguem `applicat
 | `403 Forbidden` | `forbidden` | Acesso externo a rota `/internal/` no `gateway`, usuário autenticado sem algum escopo exigido pela política do serviço, ou regra de negócio do serviço. |
 | `404 Not Found` | `not-found` | Rota fora da política de acesso de um serviço da lista, respondida pelo `gateway`. |
 | `502 Bad Gateway` | `identity-provider-error` | Falha de comunicação entre `gateway` e `auth` (resolução de JWKS, permissões ou perfis) ou entre `auth` e o provedor de identidade. |
+| `503 Service Unavailable` | `service-unavailable` | O serviço não consegue concluir a operação porque uma dependência está fora do ar, como a mensageria ou o `people-service` na recuperação de senha. |

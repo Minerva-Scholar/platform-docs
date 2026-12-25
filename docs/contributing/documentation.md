@@ -68,10 +68,11 @@ Exemplo de uso em Markdown:
 
     | Conteúdo | Onde fica |
     | --- | --- |
-    | Regras de código válidas para vários repositórios | Páginas de Engenharia ([Backend](../engineering/backend.md) e [Frontend](../engineering/frontend.md)) |
     | Decisões arquiteturais e seu porquê, sem o como aplicá-las | [ADRs](../architecture/adrs/index.md) em `docs/architecture/adrs/` deste site |
     | Domínios de negócio e as dependências entre eles | [Início](../index.md) deste site |
     | Divisão do sistema e fluxos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
+    | Contrato das mensagens de um tópico | Repositório do serviço dono do contrato |
+    | Regras de código válidas para vários repositórios | Páginas de Engenharia ([Backend](../engineering/backend.md), [Frontend](../engineering/frontend.md) e [Mensageria](../engineering/messaging.md)) |
     | Fluxo de Git, CI/CD e documentação | Páginas de `docs/contributing/` e `docs/devops/` deste site |
     | Regras de negócio de um serviço | [Página de regras](../engineering/backend.md#regras-de-negocio) do repositório do próprio serviço |
     | Como adaptar o Minerva a uma instituição | [Customização](../engineering/customization.md) |
