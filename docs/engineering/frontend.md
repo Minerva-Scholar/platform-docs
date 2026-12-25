@@ -6,7 +6,7 @@ Esta página reúne as regras de engenharia comuns aos repositórios web do **Mi
 
 ## 1. Escopo e como usar esta página { #escopo }
 
-- **Abrangência:** `web-shell` (Host, no repositório `web-platform`), Micro Frontends de domínio (`<modulo>-web`) e as bibliotecas `web-contracts` (`@minerva-scholar/web-contracts`) e `web-ui` (`@minerva-scholar/ui`).
+- **Abrangência:** `web-shell` (Host), Micro Frontends de domínio (`<modulo>-web`) e as bibliotecas `web-contracts` (`@minerva-scholar/web-contracts`) e `web-ui` (`@minerva-scholar/ui`).
 - **Aplicação por tipo de repositório:** as seções de arquitetura de app, Native Federation, estilos de MFE, convenções de UX e empacotamento em imagem valem para o `web-shell` e os MFEs; as demais valem também para as bibliotecas.
 - **Regras específicas de um repositório** (por exemplo, prefixo de seletores, Storybook e testes da `web-ui`, ou o layout do pacote `web-contracts`) ficam no `docs/CONTRIBUTING.md` daquele repositório.
 
@@ -68,7 +68,7 @@ As versões exatas ficam no `package.json` de cada repositório. A escolha da st
         - `@minerva-scholar/ui`: código visual.
     - **Shell agnóstico de MFEs:** o `web-shell` não conhece em código quais nem quantos MFEs existem. Ele lê `/federation.manifest.json`, sonda cada `remoteEntry.json` com timeout curto, carrega o `./Manifest` (`MfeModuleDescriptor`) de cada remote, registra as rotas com `router.resetConfig`, exibe `RemoteUnavailableComponent` quando um remote falha e recarrega a descoberta em runtime (`MfeRegistryService.reloadModules()`) sem recarregar a página.
 
-Grafo, comunicação e promoção de código: [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md) (seção 3) e [ADR-0010](../architecture/adrs/0010-frontend-architecture-and-design-system.md) (seção 4). Descoberta dinâmica de MFEs: [Contratos Frontend](../architecture/frontend-contracts.md) (seção 6).
+Grafo, comunicação e promoção de código: [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md) e [ADR-0010](../architecture/adrs/0010-frontend-architecture-and-design-system.md). Descoberta dinâmica de MFEs: [Contratos Frontend](../architecture/frontend-contracts.md#federacao).
 
 ---
 
@@ -98,7 +98,7 @@ Grafo, comunicação e promoção de código: [ADR-0011](../architecture/adrs/00
     - **Dados entregues a um *overlay*:** ficam em Signals da página, preenchidos antes de abri-lo (ver [*Overlays* não buscam dados](#convencoes-de-ux)). Depois de uma gravação, a página os ajusta com `update()`, sem buscar tudo de novo.
     - **Composição no frontend:** a API não é um BFF ([Engenharia Backend](backend.md#contrato-request-response)). Quando a tela exibe dados de recursos referenciados por identificador, como o tipo de um vínculo, a página busca esses recursos e compõe a informação.
 
-O motivo da fatia vertical e da direção de dependência está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md) (seção 4).
+O motivo da fatia vertical e da direção de dependência está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md).
 
 ---
 
@@ -106,15 +106,145 @@ O motivo da fatia vertical e da direção de dependência está na [ADR-0011](..
 
 !!! info "Decisão"
     - **Remote Native Federation:** cada MFE expõe exatamente `./Routes` e `./Manifest` em `federation.config.mjs` e compartilha as dependências centrais (`@angular/*`, `rxjs`, `@minerva-scholar/ui`, `@minerva-scholar/web-contracts`) como *singletons*.
-    - **`./Manifest` estritamente declarativo:** `MFE_MANIFEST: MfeModuleDescriptor` importa apenas tipos de `@minerva-scholar/web-contracts` e constantes puras, sem componentes nem serviços.
+    - Os *secondary entry points* (`@minerva-scholar/web-contracts/formatters` e `/validators`) não exigem configuração adicional: o `shareAll` do Native Federation inclui *secondary entry points* por padrão (`includeSecondaries`), e `ignoreUnusedDeps` restringe o compartilhamento aos entry points efetivamente importados.
+    - **`./Manifest` estritamente declarativo:** `MFE_MANIFEST: MfeModuleDescriptor` é exportado como `MFE_MANIFEST` ou `default`, assim como `./Routes` exporta `routes` ou `default`. Ele importa apenas tipos de `@minerva-scholar/web-contracts` e constantes puras de rota e de escopo, sem componentes nem serviços. As constantes podem ser compartilhadas com o `app.routes.ts` do MFE, para que os dois não divirjam.
     - **`app.config.ts` minimalista:** o MFE não registra mocks de sessão nem de notificação em runtime, porque sua execução depende do `web-shell`.
     - **Sessão:** o `accessToken` fica apenas em memória e o `refreshToken` em `localStorage`, sob responsabilidade exclusiva do `web-shell`.
     - **HTTP e erros:** os interceptors globais do `web-shell` anexam `Authorization: Bearer`, deduplicam o refresh em `401` e tratam erros RFC 9457. A requisição que precisa de tratamento local (como mutações com erros de validação por campo) é marcada com `SKIP_GLOBAL_HTTP_ERROR_HANDLING` e trata o erro com `parseProblemDetail` / `extractFieldErrors`.
-    - **RBAC nos MFEs:** estado autenticado via `MNV_AUTH_CONTEXT`, rotas protegidas com `scopeGuard` / `anyScopeGuard` e elementos de template com `*mnvHasScope`.
+    - **RBAC nos MFEs:** estado autenticado via `MNV_AUTH_CONTEXT` (`user`, `isAuthenticated`, `accountType`, `scopes`, `hasScope`, `hasAnyScope`, `hasAllScopes`), somente leitura; rotas protegidas com `scopeGuard` / `anyScopeGuard` / `accountTypeGuard` e elementos de template com `*mnvHasScope`.
     - **Notificações:** toasts e snackbars via `MNV_NOTIFICATION_BUS`.
     - **Paginação:** as telas trabalham em `1`-based e a API em `0`-based; a conversão passa exclusivamente por `createPageParams` e `normalizePageResponse` de `@minerva-scholar/web-contracts`.
+        - `createPageParams({ page, size }, filters)` recebe `page` **1-based** e serializa `page - 1` (`0`-based) no `HttpParams`.
+        - `normalizePageResponse(response)` recebe o `PageResponse<T>` da API e devolve o mesmo tipo com `page` convertido para **1-based**.
 
-Contratos completos e exemplos: [Contratos Frontend](../architecture/frontend-contracts.md) (seções 3 a 6).
+### Proteger rotas e elementos { #proteger-rotas }
+
+```ts
+import { Routes } from '@angular/router';
+import { accountTypeGuard, anyScopeGuard, scopeGuard } from '@minerva-scholar/web-contracts';
+
+export const routes: Routes = [
+  {
+    path: '',
+    canActivate: [scopeGuard('people:read')],
+    loadComponent: () => import('./pages/people-list.component').then((m) => m.PeopleListComponent),
+  },
+  {
+    path: 'new',
+    canActivate: [scopeGuard('people:read', 'people:write'), accountTypeGuard('STAFF')],
+    loadComponent: () => import('./pages/person-form.component').then((m) => m.PersonFormComponent),
+  },
+];
+```
+
+Para renderização condicional em templates, os MFEs utilizam a diretiva estrutural standalone `*mnvHasScope` (com suporte a `mode: 'all' | 'any'` e template `else`).
+
+### Tratar um erro na própria tela { #tratar-erro-local }
+
+A requisição é marcada quando a tela trata o próprio erro, como um `400` com erros por campo ou um `409 Conflict`:
+
+```ts
+import { HttpClient, HttpContext } from '@angular/common/http';
+import {
+  extractFieldErrors,
+  parseProblemDetail,
+  SKIP_GLOBAL_HTTP_ERROR_HANDLING,
+} from '@minerva-scholar/web-contracts';
+
+const context = new HttpContext().set(SKIP_GLOBAL_HTTP_ERROR_HANDLING, true);
+```
+
+### Disparar toasts e snackbars { #disparar-toasts }
+
+O MFE injeta `MNV_NOTIFICATION_BUS` e não monta contêineres nem depende da configuração de overlay do shell:
+
+```ts
+import { inject } from '@angular/core';
+import { MNV_NOTIFICATION_BUS } from '@minerva-scholar/web-contracts';
+
+const notifications = inject(MNV_NOTIFICATION_BUS);
+notifications.success('Pessoa cadastrada', 'O registro foi salvo com sucesso.');
+notifications.snackbar({
+  message: 'Vínculo desativado.',
+  actionLabel: 'Desfazer',
+  onAction: () => { /* ... */ },
+});
+```
+
+### Escrever o `./Manifest` { #escrever-o-manifest }
+
+O manifesto descreve os grupos e as páginas do módulo, que podem ter subitens (`children`). O acesso a cada página é restrito com `requiredScopes`, `scopeMatchMode` e `allowedAccountTypes`.
+
+```ts
+import { MfeModuleDescriptor } from '@minerva-scholar/web-contracts';
+
+export const MFE_MANIFEST: MfeModuleDescriptor = {
+  id: 'people',
+  remoteName: 'people',
+  basePath: '/people',
+  displayName: 'Pessoas',
+  order: 1,
+  navigation: [
+    {
+      id: 'people-records',
+      label: 'Cadastros',
+      order: 1,
+      collapsible: true,
+      defaultExpanded: true,
+      items: [
+        {
+          id: 'people-list',
+          label: 'Pessoas',
+          route: '/people',
+          icon: 'users',
+          order: 1,
+          requiredScopes: ['people:read'],
+        },
+        {
+          id: 'affiliation-types',
+          label: 'Tipos de Vínculo',
+          route: '/people/affiliation-types',
+          icon: 'tag',
+          order: 2,
+          requiredScopes: ['people:affiliations:read'],
+        },
+      ],
+    },
+  ],
+};
+```
+
+### Usar formatadores e validadores { #formatadores-e-validadores }
+
+Para evitar duplicação de regras de exibição e validação de dados brasileiros entre o `web-shell` e os MFEs, o `@minerva-scholar/web-contracts` expõe dois *secondary entry points*, importados separadamente do entry point principal.
+
+!!! info "Decisão"
+    - **Critério de entrada:** só são promovidos ao pacote utilitários transversais a 2+ aplicações, puros e determinísticos, sem dependência visual e independentes de DTOs de um único microsserviço. Máscaras interativas de digitação pertencem ao `@minerva-scholar/ui`.
+    - **`@minerva-scholar/web-contracts/formatters`:** funções puras (`stripDigits`, `formatCpf`, `formatPhone`, `formatIsoDate`) e pipes standalone puros (`mnvCpf`, `mnvPhone`, `mnvIsoDate`).
+        - Valores vazios retornam `''` por padrão; o placeholder de exibição é aplicado pelo consumidor com `||` ou pelo argumento opcional de fallback.
+        - Valores fora do formato esperado são devolvidos sem alteração.
+    - **`@minerva-scholar/web-contracts/validators`:** funções puras (`isValidCpf`, `isValidPhone`, `isValidUuid`) e `ValidatorFn` reativos (`cpfValidator` → `{ invalidCpf: true }`, `phoneValidator` → `{ invalidPhone: true }`, `uuidValidator` → `{ invalidUuid: true }`).
+        - Validadores reativos ignoram valores vazios e devem ser combinados com `Validators.required` quando o campo for obrigatório.
+        - `@angular/forms` é `peerDependency` opcional do pacote, necessária apenas para quem importa `/validators`.
+    - **Telefones:** números nacionais com 10 (fixo) ou 11 (celular) dígitos e números com DDI `+55`; números com `+` e outro código de país não são formatados e são inválidos. A validação exige DDD sem dígito zero, celular iniciado em `9` e fixo iniciado entre `2` e `5`.
+
+```ts
+import { FormControl, Validators } from '@angular/forms';
+import { formatCpf, MnvCpfPipe } from '@minerva-scholar/web-contracts/formatters';
+import { cpfValidator, phoneValidator } from '@minerva-scholar/web-contracts/validators';
+
+const cpf = new FormControl('', [Validators.required, cpfValidator]);
+const phone = new FormControl('', phoneValidator);
+
+const displayCpf = formatCpf(person.cpf) || '—';
+```
+
+```html
+<td>{{ (person.cpf | mnvCpf) || '—' }}</td>
+<td>{{ person.birthDate | mnvIsoDate: '—' }}</td>
+```
+
+A divisão de responsabilidades entre o shell, os MFEs e as bibliotecas está em [Contratos Frontend](../architecture/frontend-contracts.md).
 
 ---
 
@@ -123,13 +253,50 @@ Contratos completos e exemplos: [Contratos Frontend](../architecture/frontend-co
 !!! info "Decisão"
     - **Estilos globais:** o `web-shell` é o único dono de fontes, ícones (`@phosphor-icons/web`), `preflight` e `tokens.css`.
     - **Utilitários do MFE:** um componente *wrapper* `MfeRootComponent` (`ViewEncapsulation.None`, `host: { 'data-mfe': '<id>' }`) envolve as rotas filhas em `./Routes` e carrega `mfe-shell-styles.css`, que contém apenas:
-        - `@import 'tailwindcss/theme.css' reference;`
-        - `@import '@minerva-scholar/ui/styles/theme.css' reference;`
-        - `@source '../';`
-        - `@layer utilities { @scope ([data-mfe='<id>']) { @tailwind utilities; } }`
+        - `@import 'tailwindcss/theme.css' reference;` (escala padrão de espaçamento, tamanhos e *breakpoints* do Tailwind v4 apenas por referência)
+        - `@import '@minerva-scholar/ui/styles/theme.css' reference;` (tokens semânticos do Design System apenas por referência, sem reemitir `tokens.css` nem `@layer base`)
+        - `@source '../';` (apontando para a raiz de código-fonte do MFE)
+        - `@layer utilities { @scope ([data-mfe='<id>']) { @tailwind utilities; } }` (escopa todas as classes utilitárias compiladas pelo MFE ao seu próprio atributo `data-mfe`, impedindo que classes base do MFE sobrescrevam variantes responsivas/de estado do `web-shell` ou de outros MFEs na cascata global)
     - **Overlays:** todo componente aberto por `MnvDrawerService` ou `MnvDialogService` também declara `host: { 'data-mfe': '<id>' }`, porque é montado diretamente no `document.body`.
+    - O MFE **não deve** importar `@import 'tailwindcss';` completo, `preflight`, `tokens.css`, fontes ou ícones nesse stylesheet federado, evitando duplicação de payload e conflitos com os estilos globais do Host.
 
-O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../architecture/frontend-contracts.md) (seção 7).
+### Exemplo de *wrapper* { #exemplo-de-wrapper }
+
+```css
+/* src/app/mfe-shell-styles.css */
+@import 'tailwindcss/theme.css' reference;
+@import '@minerva-scholar/ui/styles/theme.css' reference;
+@source '../';
+
+@layer utilities {
+  @scope ([data-mfe='people']) {
+    @tailwind utilities;
+  }
+}
+```
+
+```ts
+// src/app/mfe-root.component.ts
+import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'mnv-people-mfe-root',
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
+  styleUrl: './mfe-shell-styles.css',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-mfe': 'people',
+  },
+})
+export class MfeRootComponent {}
+```
+
+Na definição de `./Routes`, `MfeRootComponent` envolve as rotas filhas do módulo (`path: '', component: MfeRootComponent, children: [...]`), garantindo que o Angular injete os utilitários do MFE automaticamente no `<head>` ao carregar o remoto em runtime, tanto dentro do `web-shell` quanto em execução standalone.
+
+O motivo de cada MFE levar os próprios estilos está em [Contratos Frontend](../architecture/frontend-contracts.md#estilos).
 
 ---
 
@@ -170,7 +337,7 @@ O motivo do `@scope` e o exemplo completo estão em [Contratos Frontend](../arch
             - O botão de envio sai do estado de carregamento, e o usuário corrige e envia de novo.
     - **Limitações da `web-ui`:** quando uma limitação pertence à `@minerva-scholar/ui`, o MFE não cria contorno definitivo; a correção é coordenada e lançada na própria biblioteca.
 
-Tokens semânticos: [ADR-0010](../architecture/adrs/0010-frontend-architecture-and-design-system.md) (seção 3). Formatadores e validadores compartilhados: [Contratos Frontend](../architecture/frontend-contracts.md) (seção 8).
+Tokens semânticos: [ADR-0010](../architecture/adrs/0010-frontend-architecture-and-design-system.md). Formatadores e validadores compartilhados: [seção 7](#formatadores-e-validadores).
 
 ---
 
@@ -188,6 +355,6 @@ Tokens semânticos: [ADR-0010](../architecture/adrs/0010-frontend-architecture-a
 !!! info "Decisão"
     - **Pacotes privados:** os pacotes `@minerva-scholar/*` vêm do GitHub Packages. O token pessoal (escopo `read:packages`) fica em `~/.npmrc`, fora dos repositórios. No Docker, ele entra exclusivamente como segredo do BuildKit (`--mount=type=secret,id=npmrc,target=/root/.npmrc`).
     - **Imagem:** apps e MFEs usam `Dockerfile` multi-stage, com build em `node` 22 Alpine e servidor estático em `nginx` Alpine.
-    - **`nginx.conf`:** expõe `/health` e serve `/remoteEntry.json` com `Cache-Control: no-cache, no-store, must-revalidate`, para que mudanças no `./Manifest` de um MFE valham no próximo recarregamento da aba ([Contratos Frontend](../architecture/frontend-contracts.md), seção 6).
+    - **`nginx.conf`:** expõe `/health` e serve `/remoteEntry.json` com `Cache-Control: no-cache, no-store, must-revalidate`, para que mudanças no `./Manifest` de um MFE valham no próximo recarregamento da aba ([Contratos Frontend](../architecture/frontend-contracts.md#federacao)).
 
 Os workflows reutilizáveis de CI e de release dos repositórios web estão descritos em [CI/CD](../devops/ci-cd.md).

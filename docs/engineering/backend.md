@@ -196,7 +196,7 @@ O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-
         - **Semântica:** os valores do mesmo filtro combinam com "E", como já acontece entre filtros diferentes. Por exemplo, com dois rótulos, a listagem devolve apenas os itens que têm os dois.
         - **Consulta:** cada valor vira uma condição `EXISTS` própria, sem `join` na consulta principal. Assim não há linhas duplicadas e a contagem da paginação continua correta.
 
-A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md). A conversão para índices `1`-based de interface é feita apenas no frontend ([Contratos Frontend](../architecture/frontend-contracts.md), seção 4.2).
+A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md). A conversão para índices `1`-based de interface é feita apenas no frontend ([Contratos Frontend](../architecture/frontend-contracts.md), seção 4).
 
 ---
 

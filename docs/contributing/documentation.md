@@ -58,12 +58,19 @@ Exemplo de uso em Markdown:
 !!! info "Decisão"
     Cada regra tem um único lugar. Quando outro documento precisa dela, ele aponta para esse lugar em vez de copiar o texto.
 
+    O que separa Arquitetura de Engenharia é o objetivo de quem lê:
+
+    - **Arquitetura:** para entender o sistema. Como ele é dividido, como as partes conversam e por quê.
+    - **Engenharia:** para construir. As regras que alguém segue ao escrever código ou ao usar um serviço transversal.
+
+    Quando um assunto tem os dois lados, o fluxo fica em Arquitetura e as regras de uso ficam em Engenharia, com um link entre as páginas.
+
     | Conteúdo | Onde fica |
     | --- | --- |
-    | Contratos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
     | Regras de código válidas para vários repositórios | Páginas de Engenharia ([Backend](../engineering/backend.md) e [Frontend](../engineering/frontend.md)) |
     | Decisões arquiteturais e seu porquê, sem o como aplicá-las | [ADRs](../architecture/adrs/index.md) em `docs/architecture/adrs/` deste site |
     | Domínios de negócio e as dependências entre eles | [Início](../index.md) deste site |
+    | Divisão do sistema e fluxos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
     | Fluxo de Git, CI/CD e documentação | Páginas de `docs/contributing/` e `docs/devops/` deste site |
     | Regras de código e testes específicas de um repositório | `docs/CONTRIBUTING.md` do próprio repositório, que aponta para as páginas de Engenharia nas regras comuns |
     | O que o repositório é, como executá-lo e onde fica cada coisa | `README.md` do próprio repositório |
