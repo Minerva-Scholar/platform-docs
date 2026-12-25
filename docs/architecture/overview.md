@@ -1,78 +1,85 @@
 # Visão Geral da Arquitetura
 
-O **Minerva-Scholar** é um ERP Acadêmico modular baseado em microsserviços, tomando como referência arquitetural a disciplina *Plataformas, Microsserviços, DevOps e APIs / System Architecture*.
+O **Minerva-Scholar** é baseado em microsserviços, e cada instituição de ensino tem a própria instalação ([Instalação e Hospedagem](installation.md)). Esta página mostra como a plataforma é dividida, como as partes conversam e as regras que valem para qualquer serviço. Os domínios de negócio estão no [Início](../index.md#dominios-de-negocio).
 
 ---
 
-## 1. Camadas e Fronteiras de Domínio
+## 1. Divisão da Plataforma
 
 !!! info "Decisão"
-    A plataforma separa infraestrutura de borda/identidade dos domínios de negócio. Cada domínio corresponde a um serviço independente com schema próprio no PostgreSQL ([ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md), [ADR-0004](adrs/0004-schema-per-service.md)).
+    A plataforma separa a borda e a identidade de acesso dos domínios de negócio ([ADR-0003](adrs/0003-domain-boundaries-and-auth-split.md)).
 
-### Camada de borda e plataforma
+### Aplicações web
 
-- **`edge` (Nginx):** ponto único de entrada HTTP.
-- **`gateway` (Spring Cloud Gateway):** roteia para os serviços, valida a autenticação e aplica a política de acesso que cada serviço publica ([ADR-0013](adrs/0013-edge-authentication-and-authorization.md)).
-- **`auth`:** camada anticorrupção sobre o Keycloak, com login, tokens, permissões e perfis, separada do cadastro de `pessoas`.
-- **Keycloak:** provedor de identidade, com o modelo de RBAC da [ADR-0009](adrs/0009-identity-and-rbac.md).
+O `web-shell` cuida da moldura da interface e da sessão do usuário. Ele carrega, enquanto a aplicação roda, os módulos web, que são publicados de forma independente ([Contratos Frontend](frontend-contracts.md)).
 
-O fluxo completo está em [Autenticação e Autorização](auth-flow.md).
+### Borda
 
-### Domínios de negócio (7 schemas)
+- **`edge`:** ponto único de entrada HTTP.
+- **`gateway`:** roteia para os serviços, valida a autenticação e aplica a política de acesso que cada serviço publica ([ADR-0013](adrs/0013-edge-authentication-and-authorization.md)).
 
-| Schema (banco em `pt-BR`) | Responsabilidade principal |
-| --- | --- |
-| `pessoas` | Identidade cadastral das pessoas e vínculos institucionais (sem credenciais de acesso). |
-| `docencia` | Representação acadêmica e regras específicas de atuação docente. |
-| `academico` | Programas, cursos, currículos, séries, disciplinas, turmas, horários recorrentes e alocações planejadas. |
-| `matriculas` | Vínculo acadêmico do aluno com programas, currículos e turmas. |
-| `agenda_academica` | Ocorrências concretas das atividades, ajustes operacionais do dia a dia e controle de presença. |
-| `espacos` | Inventário e classificação de espaços físicos (edifícios, andares, salas e rótulos). |
-| `reservas` | Solicitação, aprovação e utilização de espaços (incluindo vínculo com ocorrências acadêmicas). |
+### Serviços transversais
 
-### Dependências lógicas entre os domínios
+São usados pelos demais serviços, qualquer que seja o domínio.
 
-O grafo abaixo representa dependências lógicas entre os domínios (sem ciclos). **Não** há FKs nem *joins* entre schemas no banco: toda integração ocorre via API ou eventos ([ADR-0004](adrs/0004-schema-per-service.md), [ADR-0006](adrs/0006-hybrid-communication.md)).
+- **`auth`:** isola a plataforma do provedor de identidade (uma camada anticorrupção) e cuida de login, tokens, permissões, perfis e as regras de usuário ([Auth](../engineering/services/auth.md)).
+- **`people`:** domínio de negócio com o cadastro das pessoas e dos vínculos delas com a instituição. É transversal porque os outros serviços o consultam.
+- **`notification`:** isola a plataforma do provedor de e-mail e envia os e-mails pedidos pelos outros serviços ([Notification](../engineering/services/notification.md)).
+- **Provedor de identidade:** guarda os usuários e as senhas e emite os tokens. Pode delegar o login ao [sistema da instituição](auth-flow.md#login-da-instituicao). Só o `auth` conhece a ferramenta adotada ([ADR-0015](adrs/0015-identity-provider.md)).
+
+O fluxo completo do acesso está em [Autenticação e Autorização](auth-flow.md).
+
+### Serviços de domínio
+
+!!! info "Decisão"
+    - Cada domínio de negócio é um serviço independente, com schema próprio no banco de dados ([ADR-0004](adrs/0004-schema-per-service.md)).
+    - **Não** há FKs nem *joins* entre schemas. Toda integração entre serviços ocorre por API ou por eventos ([ADR-0006](adrs/0006-hybrid-communication.md)).
+    - As dependências entre os domínios não formam ciclos.
+
+---
+
+## 2. Como as Partes Conversam
 
 ```mermaid
 flowchart LR
-    pessoas[pessoas]
-    docencia[docencia]
-    academico[academico]
-    matriculas[matriculas]
-    agenda[agenda_academica]
-    espacos[espacos]
-    reservas[reservas]
-
-    pessoas --> docencia
-    pessoas --> matriculas
-    pessoas --> reservas
-
-    docencia --> academico
-    docencia --> agenda
-
-    academico --> matriculas
-    academico --> agenda
-
-    matriculas --> agenda
-    agenda --> reservas
-    espacos --> reservas
+    Web["Aplicações web"] --> Edge["edge"]
+    Edge --> Gateway["gateway"]
+    Gateway --> Auth["auth"]
+    Gateway --> People["people"]
+    Gateway --> Domain["Serviços de domínio"]
+    Gateway --> Notification["notification"]
+    Auth <--> People
+    Domain --> People
+    Domain --> Auth
+    Auth --> IdP["Provedor de identidade"]
+    Auth <-.-> Messaging(["Mensageria"])
+    People <-.-> Messaging
+    Domain <-.-> Messaging
+    Messaging -.-> Notification
 ```
+
+As linhas contínuas são chamadas HTTP, e as tracejadas, mensagens.
+
+- **API (HTTP):** usada quando o serviço precisa da resposta para concluir a operação, como em uma consulta ou uma validação.
+- **Mensagens:** usadas quando a operação termina sem depender do que os outros serviços vão fazer, como no aviso de que um vínculo mudou ([Mensageria](../engineering/messaging.md)).
+- **Usuário:** o `gateway` confere o token e as permissões e informa ao serviço quem é o usuário. O serviço não os verifica de novo.
+
+O porquê desse modelo está na [ADR-0006](adrs/0006-hybrid-communication.md).
 
 ---
 
-## 2. Stack Tecnológica de Referência
+## 3. Stack Tecnológica
 
 !!! info "Decisão"
     Stack base adotada ([ADR-0005](adrs/0005-technology-stack.md)):
 
-    - **Backend principal:** Java 21, Spring Boot, Spring Cloud, Maven (sem Lombok; DTOs como Java `record`).
-    - **Serviços auxiliares (opcional):** Python 3.12 com FastAPI e `uv` onde fizer sentido.
-    - **Persistência e mensageria:** PostgreSQL (1 schema por serviço), Redis, Apache Kafka (KRaft).
-    - **Borda e observabilidade:** Nginx, OpenTelemetry + `grafana/otel-lgtm`.
-    - **Ambiente e testes de carga:** Docker Compose e k6.
+    - **Backend:** Java 21, Spring Boot e Spring Cloud.
+    - **Frontend:** Angular, com Native Federation e Tailwind CSS ([ADR-0010](adrs/0010-frontend-architecture-and-design-system.md)).
+    - **Dados:** PostgreSQL.
+    - **Mensageria:** os serviços publicam e consomem só pela biblioteca comum, sem conhecer a ferramenta adotada ([ADR-0006](adrs/0006-hybrid-communication.md)).
+    - **Borda e observabilidade:** Nginx, OpenTelemetry e `grafana/otel-lgtm`.
+    - **Ambiente local:** Docker Compose.
 
-!!! warning "Estado atual (mutável)"
-    Os componentes de infraestrutura (como Redis e Kafka) entram gradualmente conforme demanda e medição (*Measure first*, [ADR-0007](adrs/0007-incremental-evolution.md)).
+Cada componente de infraestrutura entra quando um requisito ou uma medição o justifica ([ADR-0007](adrs/0007-incremental-evolution.md)).
 
-As decisões arquiteturais detalhadas e seus eventuais pontos em aberto estão registrados em [ADRs](adrs/index.md).
+As decisões arquiteturais detalhadas estão registradas nas [ADRs](adrs/index.md).
