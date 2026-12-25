@@ -12,7 +12,7 @@ Cada instituição de ensino tem a própria instalação do **Minerva-Scholar**.
     | `gateway`, `auth` e `people` | Sim | Não |
     | Provedor de identidade | Sim | Sim, com uma adaptação no `auth` ([ADR-0015](adrs/0015-identity-provider.md)) |
     | Mensageria | Sim | Sim, com uma implementação nova na biblioteca comum dos serviços ([ADR-0006](adrs/0006-hybrid-communication.md)) |
-    | Envio de e-mails | Se houver contas com senha no Minerva ou um serviço que envie e-mails | Sim. O Minerva oferece o `notification`, e outro serviço pode atender os pedidos no lugar dele |
+    | Envio de e-mails | Se houver contas com senha no Minerva ou um serviço que envie e-mails | Sim. O Minerva oferece o `notification`, e [outro serviço](../engineering/services/notification.md#substituir) pode atender os pedidos no lugar dele |
     | Frontend | Não | Sim, por outro que use as mesmas APIs |
     | Serviços de domínio | Não | Sim, por outro com a mesma API e as mesmas mensagens |
 

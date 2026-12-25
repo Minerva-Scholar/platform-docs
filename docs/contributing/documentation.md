@@ -71,6 +71,7 @@ Exemplo de uso em Markdown:
     | Decisões arquiteturais e seu porquê, sem o como aplicá-las | [ADRs](../architecture/adrs/index.md) em `docs/architecture/adrs/` deste site |
     | Domínios de negócio e as dependências entre eles | [Início](../index.md) deste site |
     | Divisão do sistema e fluxos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
+    | Serviços transversais, usados pelos demais (ex.: `auth`): o que fazem e como usá-los | Páginas de `docs/engineering/services/` deste site. Os serviços de domínio não têm página |
     | Contrato das mensagens de um tópico | Repositório do serviço dono do contrato |
     | Regras de código válidas para vários repositórios | Páginas de Engenharia ([Backend](../engineering/backend.md), [Frontend](../engineering/frontend.md) e [Mensageria](../engineering/messaging.md)) |
     | Fluxo de Git, CI/CD e documentação | Páginas de `docs/contributing/` e `docs/devops/` deste site |
