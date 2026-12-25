@@ -20,30 +20,13 @@ A documentação ajuda o desenvolvimento, mas não deve ficar exposta em produç
 ## Decisão
 
 !!! info "Decisão"
-    ### 1. springdoc-openapi no starter
+    - **`springdoc-openapi` no starter:** todo serviço Java ganha a especificação OpenAPI e o Swagger UI com a mesma configuração, sem código próprio.
+    - **Caminhos próprios, sob `/<service>/docs`:** o caminho padrão do springdoc foi descartado. Nos caminhos dos serviços, o "v" significa sempre a versão da API do serviço.
+    - **Só em desenvolvimento, pelo profile `dev`:** sem o profile, a documentação não é servida, e ninguém precisa se lembrar de desligá-la em produção.
+    - **Acesso e escopos lidos do código:** os escopos exigidos aparecem na especificação sem anotação manual, para que ela não fique diferente do que o `gateway` aplica.
+    - **As tabelas de endpoints dos READMEs continuam:** elas mantêm a visão dos endpoints e escopos no GitHub, onde o Swagger UI não está acessível.
 
-    O `minerva-service-starter` traz o `springdoc-openapi` com auto-configuração. Todo serviço Java ganha a especificação OpenAPI e o Swagger UI com a mesma configuração, sem código próprio.
-
-    ### 2. Caminhos sob `/<service>/docs`
-
-    - **Especificação:** um grupo por versão da API, em `/<service>/docs/openapi/v<N>` (ex.: `/spaces/docs/openapi/v1`), com os caminhos `/<service>/v<N>/**`. As rotas `/internal/`, bloqueadas pelo `gateway`, ficam fora da especificação.
-    - **Swagger UI:** em `/<service>/docs/swagger-ui`, com as versões da API em um seletor.
-    - Nos caminhos dos serviços, o "v" significa sempre a versão da API do serviço.
-
-    ### 3. Apenas em desenvolvimento, pelo profile `dev`
-
-    - Sem o profile `dev` do Spring, o starter desliga a especificação e o Swagger UI, e os caminhos de documentação não existem.
-    - Com o profile `dev`, o starter publica `GET /<service>/docs/**` como rota pública na política de acesso do serviço, e o `gateway` a encaminha sem JWT ([ADR-0013](0013-edge-authentication-and-authorization.md)). Sem o profile `dev`, os caminhos não existem nem entram na política.
-    - O compose local ativa o profile `dev`. Em produção, nem o `gateway` nem os serviços expõem a documentação.
-
-    ### 4. Autenticação e escopos a partir do código
-
-    - A especificação declara o esquema de autenticação Bearer (JWT). As chamadas feitas pelo Swagger UI passam pelo `gateway` e exigem o token, informado em "Authorize".
-    - O starter lê o `@RequireScope` de cada endpoint e publica os escopos exigidos na descrição da operação e na extensão `x-required-scopes`, sem anotação manual.
-
-    ### 5. READMEs
-
-    As tabelas "Endpoints e escopos" continuam no README de cada serviço, com o link para o Swagger UI em desenvolvimento. Elas mantêm a visão dos endpoints e escopos no GitHub, onde o Swagger UI não está acessível.
+Os caminhos e o uso estão em [Engenharia Backend](../../engineering/backend.md#contratos-http).
 
 ## Consequências
 

@@ -18,13 +18,10 @@ Para a camada web em **Angular**, precisamos definir:
 !!! info "Decisão"
     ### 1. Topologia de Micro Frontends (MFE) em Runtime
 
-    Adota-se uma arquitetura de **Micro Frontends em runtime** usando **`@angular-architects/native-federation`** (baseado em *Import Maps* e `esbuild`), distribuída em repositórios independentes conforme a [ADR-0008](0008-naming-and-repository-layout.md):
-
-    - **`web-ui` (`@minerva-scholar/ui`):** biblioteca de Design System agnóstica de negócio, publicada no GitHub Packages.
-    - **`web-contracts` (`@minerva-scholar/web-contracts`):** biblioteca leve de contratos compartilhados entre Shell e MFEs (contexto de autenticação, `tenant_id`, `account_type`, diretivas/guards de escopo, tipos de erro RFC 9457), publicada no GitHub Packages, análoga ao `java-service-starter` no backend.
-    - **`web-shell`:** aplicação *Host* responsável pela moldura do sistema (header, sidebar/navbar, footer), telas de autenticação/sessão, tratamento global de erros, roteamento raiz e carregamento dinâmico dos módulos via manifesto de federação.
-    - **`<modulo>-web` (ex.: `people-web`, `spaces-web`, `academic-web`):** repositórios independentes de Micro Frontends que expõem suas rotas filhas para injeção no `web-shell`. A granularidade dos MFEs **não é 1:1 com os serviços backend**, sendo definida por fronteiras coesas de jornada e acoplamento de interface (por exemplo, `academic-schedule-service` não possui um MFE próprio por ser fortemente acoplado ao fluxo de `academic-web`, sendo atendido dentro dele).
-    - **`web-platform`:** repositório agregador exclusivo do frontend (com fluxo de desenvolvimento e orquestração separados de `platform/`, que permanece dedicado à API e infraestrutura backend).
+    - A interface é dividida em **Micro Frontends (MFEs) em runtime**, com **`@angular-architects/native-federation`**. Cada módulo web é compilado e publicado sem recompilar os demais.
+    - A moldura (`web-shell`), os contratos (`web-contracts`) e o Design System (`web-ui`) são repositórios separados dos módulos. O Design System não conhece o negócio.
+    - **Os módulos web não acompanham os serviços 1:1:** a divisão segue as fronteiras de jornada e de interface. Um serviço muito acoplado ao fluxo de outro é atendido dentro do módulo dele.
+    - O frontend tem o próprio agregador (`web-platform`), para que o desenvolvimento dele não dependa do ciclo da API.
 
     ### 2. Design System Próprio sobre Primitivos Headless
 
@@ -43,31 +40,11 @@ Para a camada web em **Angular**, precisamos definir:
 
     ### 4. Fronteiras e Contratos Shell ↔ MFE
 
-    - O `web-shell` é o único responsável por gerenciar a sessão com o `auth-service` (via `edge`/`gateway`) e expor o estado autenticado através dos contratos de `web-contracts`.
-    - Módulos `<modulo>-web` **não** reimplementam autenticação nem importam diretamente código de outros módulos `<modulo>-web`; a comunicação entre módulos ocorre por navegação de rotas ou contratos explícitos providos pelo `web-shell`.
-    - Dependências centrais (`@angular/*`, `rxjs`, `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`) devem ser compartilhadas como *singletons* na configuração de Native Federation para evitar duplicação de runtime no navegador.
+    - O `web-shell` é o único responsável pela sessão. Os módulos recebem o estado autenticado por contrato e não reimplementam autenticação.
+    - Um módulo nunca importa código de outro. Eles se comunicam por rotas e por contratos explícitos.
+    - As dependências centrais são compartilhadas em uma única instância, para não duplicar o runtime no navegador.
 
-## Visão da Topologia
-
-```mermaid
-flowchart TB
-    UI["web-ui (@minerva-scholar/ui)"]
-    CT["web-contracts (@minerva-scholar/web-contracts)"]
-    SH["web-shell (Host / Moldura + Auth)"]
-    M1["people-web (MFE)"]
-    M2["spaces-web (MFE)"]
-    MN["academic-web (MFE)"]
-
-    UI -.->|"npm / shared"| SH
-    UI -.->|"npm / shared"| M1
-    UI -.->|"npm / shared"| M2
-    CT -.->|"npm / shared"| SH
-    CT -.->|"npm / shared"| M1
-    CT -.->|"npm / shared"| M2
-    SH -->|"Native Federation"| M1
-    SH -->|"Native Federation"| M2
-    SH -->|"Native Federation"| MN
-```
+A divisão de responsabilidades está em [Contratos Frontend](../frontend-contracts.md), e as regras de código, em [Engenharia Frontend](../../engineering/frontend.md).
 
 ## Consequências
 

@@ -19,44 +19,38 @@ Com a adoção da topologia multi-repo ([ADR-0002](0002-multi-repo-submodules.md
 ## Decisão
 
 !!! info "Decisão"
-    ### 1. Repositórios na organização `Minerva-Scholar`
+    ### 1. Nome técnico
 
-    Todos os serviços (incluindo gateway e autenticação) utilizam sufixo `-service` no **nome do repositório e do submódulo**; repositórios de plataforma e documentação utilizam nome direto. No código, artefato Maven (`artifactId`), `spring.application.name`, rotas HTTP e nomes de serviços na rede Docker, utiliza-se o **nome técnico curto** sem sufixo (`gateway`, `auth`, `people`, etc.):
+    Todo serviço tem um **nome técnico curto**, em inglês, do qual derivam os demais nomes (ex.: `people`). Ele é usado sem sufixo no código, nas rotas HTTP e na rede Docker.
 
-    - **Plataforma e borda (backend):** `platform`, `platform-docs`, `gateway-service`, `auth-service`
-    - **Suporte a serviços Java:** `java-service-template` (template de criação de novos serviços) e `java-service-starter` (biblioteca Spring Boot compartilhada `org.minervascholar:minerva-service-starter`)
-    - **Plataforma e suporte frontend:** `web-platform` (agregador frontend com fluxo de desenvolvimento separado do `platform`), `web-shell` (moldura/host MFE), `web-ui` (Design System publicado como `@minerva-scholar/ui`) e `web-contracts` (contratos compartilhados Shell ↔ MFE publicados como `@minerva-scholar/web-contracts`)
-    - **Módulos frontend (MFEs):** utilizam o sufixo `-web` (`<modulo>-web`), mas **não existe obrigatoriedade de mapeamento 1:1 com os serviços backend**: a divisão segue fronteiras coesas de jornada/UI (por exemplo, `academic-schedule-service` não tem um `academic-schedule-web` separado por ser fortemente acoplado ao fluxo de `academic-web`, conforme [ADR-0010](0010-frontend-architecture-and-design-system.md)).
-    - **Domínios de negócio (backend):**
+    | O que se nomeia | Padrão | Exemplo |
+    | --- | --- | --- |
+    | Repositório de serviço | `<nome>-service` | `people-service` |
+    | Pacote Java | `org.minervascholar.<nome>` | `org.minervascholar.people` |
+    | Repositório de módulo web | `<modulo>-web` | `people-web` |
+    | Repositório de suporte a serviços Java | `java-service-<papel>` | `java-service-starter` |
+    | Repositório de base do frontend | `web-<papel>` | `web-ui` |
 
-    | Schema (banco em `pt-BR`) | Nome técnico (`en`) | Repositório backend | Pacote Java (`groupId` / base) |
-    | --- | --- | --- | --- |
-    | `pessoas` | `people` | `people-service` | `org.minervascholar.people` |
-    | `docencia` | `faculty` | `faculty-service` | `org.minervascholar.faculty` |
-    | `academico` | `academic` | `academic-service` | `org.minervascholar.academic` |
-    | `matriculas` | `enrollment` | `enrollment-service` | `org.minervascholar.enrollment` |
-    | `agenda_academica` | `academic-schedule` | `academic-schedule-service` | `org.minervascholar.academicschedule` |
-    | `espacos` | `spaces` | `spaces-service` | `org.minervascholar.spaces` |
-    | `reservas` | `booking` | `booking-service` | `org.minervascholar.booking` |
+    O sufixo `-service` vale para todos os serviços, inclusive o `gateway` e o `auth`, e só aparece no nome do repositório e do submódulo.
 
-    Para `gateway-service` e `auth-service`, os nomes técnicos são `gateway` e `auth`, e os pacotes seguem o mesmo prefixo: `org.minervascholar.gateway` e `org.minervascholar.auth`.
+    ### 2. Exceções
 
-    ### 2. Layout dos agregadores `platform/` e `web-platform/`
+    - **Repositórios agregadores e de documentação** usam o nome direto, sem sufixo: `platform` e `platform-docs`.
+    - **Pacote Java de um nome com hífen:** o hífen é removido, por restrição da linguagem.
+    - **Módulos web não acompanham os serviços 1:1:** a divisão segue as fronteiras de jornada e de interface ([ADR-0010](0010-frontend-architecture-and-design-system.md)), então um serviço pode não ter um `-web` próprio.
+    - **O `edge` não tem repositório:** é só configuração e fica junto da infraestrutura.
 
-    - **`platform/` (exclusivo da API e infraestrutura backend):**
-        - **Submodules de serviços:** montados em `platform/services/<nome>/`.
-        - **Infraestrutura compartilhada:** concentrada em `platform/infra/` (Compose, observabilidade, configurações de banco).
-        - **`edge` (Nginx):** mantido em `platform/infra/edge/`, sem repositório separado.
-    - **`web-platform/` (agregador de frontend, fluxo independente):**
-        - **Submodules executáveis (Shell e MFEs):** `web-shell` e os módulos `<modulo>-web`.
-        - **Bibliotecas (`web-ui` e `web-contracts`):** mantidas fora de `web-platform/` e consumidas como pacotes npm via GitHub Packages, de forma análoga ao `java-service-starter`.
+    ### 3. Agregadores
 
-    ### 3. Migrations de banco de dados (Flyway)
+    - O `platform/` é exclusivo da API e da infraestrutura backend: os serviços ficam em `services/`, e a infraestrutura compartilhada, em `infra/`.
+    - O `web-platform/` reúne as aplicações web, com um fluxo de desenvolvimento independente.
+    - As bibliotecas ficam fora dos agregadores e são consumidas como pacotes publicados.
 
-    - **Padrão de nome:** `VYYYYMMDDHHMM__<descricao_em_snake_case>.sql` (ex.: `V202612030200__create_people_schema.sql`).
-    - **Motivação:** evita confusão entre a ordem das migrations e a versão da API (`/v1/`, `/v2/`), além de eliminar colisões de numeração sequencial entre branches e PRs paralelos.
+    ### 4. Migrations
+
+    O nome de uma migration usa a data e a hora, e não um número sequencial. Assim ele não se confunde com a versão da API nem colide entre branches paralelos. O formato está em [Engenharia Backend](../../engineering/backend.md#banco-e-migrations).
 
 ## Consequências
 
-- **Positivas:** padronização uniforme entre GitHub, submodules, diretórios locais e pacotes Maven (`org.minervascholar.*`), evitando colisões de nomes na organização e dispensando um repositório dedicado apenas para configuração do Nginx.
-- **Negativas:** nomes de repositórios ligeiramente mais longos devido ao sufixo `-service`, e remoção do hífen no pacote Java de `academic-schedule` (`academicschedule`) por restrição da linguagem.
+- **Positivas:** padronização uniforme entre GitHub, submodules, diretórios locais e pacotes Maven (`org.minervascholar.*`), evitando colisões de nomes na organização e dispensando um repositório dedicado apenas à configuração do `edge`. O nome de um serviço novo sai do padrão, sem uma decisão nova.
+- **Negativas:** nomes de repositórios ligeiramente mais longos devido ao sufixo `-service`, e o pacote Java diferente do nome técnico quando ele tem hífen.

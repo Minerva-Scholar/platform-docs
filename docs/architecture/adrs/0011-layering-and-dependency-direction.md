@@ -20,73 +20,34 @@ Esta decisão foi tomada pelo desenho de longo prazo, e não pelo menor esforço
 ## Decisão
 
 !!! info "Decisão"
-    ### 1. Microsserviços Java: o serviço é dono do próprio contrato
+    ### 1. Microsserviços: o serviço é dono do próprio contrato
 
-    - Cada caso de uso do serviço declara um objeto de entrada `*Request`, e cada recurso tem um objeto de saída `*Response`. Ambos são `record` e podem conter DTOs aninhados.
-    - O **controller é um adaptador**:
-        - transforma endpoint, *path*, *query params*, *headers* (ou `RequestContext`) e *body* no `*Request`;
-        - delega ao serviço do próprio recurso;
-        - devolve o `*Response` como corpo HTTP.
-    - O *body* desserializado nunca carrega campos que vêm do servidor (identificadores de *path*, `tenantId`, `userId`). Quando o `*Request` junta dados de várias origens, o *body* entra nele como DTO aninhado.
-    - O `*Request` é obrigatório em criação, atualização, listagens com filtros e em toda operação que dependa do contexto do solicitante. Só leituras e exclusões por identificador sem dependência de contexto podem receber parâmetros explícitos.
-    - O `*Response` é um por recurso, não por caso de uso. A conversão da entidade em `*Response` acontece dentro do serviço, na transação. O `*Response` de outro recurso só pode aparecer como DTO aninhado.
-    - **DTOs usados por mais de um recurso:**
-        - Com recurso dono (por exemplo, o `*Response` de um recurso aninhado no de outro): fica no `dto/` do recurso dono, e os demais o importam de lá. Aninhamento cruzado (A aninha B e B aninha A) é proibido.
-        - Sem recurso dono (por exemplo, um endereço usado por dois recursos): sobe para o pacote `shared/` na raiz do serviço, apenas quando o segundo recurso precisar dele, nunca de forma antecipada.
-        - Entre serviços, nenhum DTO de domínio é compartilhado: cada serviço é dono do próprio contrato. Apenas os envelopes da plataforma (`PageResponse`, `HealthResponse`, `ProblemDetail`) vêm do `minerva-service-starter`.
+    - A entrada e a saída de cada caso de uso são definidas pela camada de serviço, e não pela camada HTTP. O controller é só um adaptador entre as duas.
+    - A conversão da entidade para a saída acontece dentro do serviço, na transação. Nenhuma entidade de persistência é exposta pela API.
+    - Entre serviços, nenhum DTO de domínio é compartilhado. Só os envelopes da plataforma vêm do starter.
 
-    ### 2. Microsserviços Java: pacotes por recurso (fatia vertical)
+    ### 2. Microsserviços: pacotes por recurso (fatia vertical)
 
-    ```text
-    org.minervascholar.<service>   <Service>Application e <Service>Scopes (constantes de escopo)
-    ├── <resource>/      <Resource>Controller, <Resource>Service, <Resource>Repository, <Resource>Entity
-    │   └── dto/         *Request, *Response e DTOs aninhados do recurso
-    ├── shared/          DTOs sem recurso dono, usados por dois ou mais recursos
-    ├── exception/       exceções semânticas de domínio (estendem o DomainException do starter)
-    ├── validation/      constraints customizadas
-    ├── <external>/      saída HTTP para outro serviço ou IdP (client/ ou nome do sistema externo)
-    ├── config/
-    └── health/
-    ```
-
-    A direção de dependência vale pelo **papel** da classe:
-
-    - `Controller` → `Service` → (`Repository`, `Entity`, saída HTTP).
-    - `dto` depende apenas de `Entity` (conversões `from(entity)`), do `dto/` de outro recurso (aninhamento) e de `shared/`. `Entity` não depende de nenhum outro papel.
-    - O `Controller` nunca acessa `Repository`, `Entity` ou saída HTTP. Nenhuma entidade JPA é exposta pela API.
-    - `@Transactional` fica apenas no `Service`. `@RequireScope` e `@PublicEndpoint` ficam apenas no `Controller`. Um endpoint sem nenhum dos dois exige só o login.
-    - Entre recursos do mesmo microsserviço, um `Service` pode **ler** o `Repository` de outro recurso (existência ou uso), mas **grava** apenas no próprio. Um `Service` não chama outro `Service`, salvo orquestração unidirecional e sem ciclos.
-    - Recursos aninhados e de *self-service* ficam no pacote do recurso dono.
-    - O `gateway-service`, que é um filtro de borda sem camadas de domínio, segue apenas a regra de pacotes transversais. O `auth-service`, que não persiste dados, agrupa por capacidade (por exemplo, `token/`, `user/`, `permission/`) com as mesmas regras de papel.
+    - Cada recurso reúne as próprias camadas em um pacote. A direção de dependência vale pelo **papel** da classe, e não pelo pacote: `Controller` → `Service` → (`Repository`, `Entity`, saída HTTP).
+    - Um serviço pode ler os dados de outro recurso do mesmo microsserviço, mas grava só nos próprios.
+    - **Exceções:** o `gateway-service`, que é um filtro de borda sem camadas de domínio, e o `auth-service`, que não persiste dados e agrupa por capacidade, com as mesmas regras de papel.
 
     ### 3. Frontend: grafo entre repositórios
 
-    - `web-shell` e MFEs (`<modulo>-web`) dependem de `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`. Essas duas bibliotecas não dependem de nenhum pacote `@minerva-scholar`.
-    - Shell e MFEs se comunicam apenas por Native Federation (`./Routes` e `./Manifest`) e por tokens de DI de `web-contracts`, sem *import* direto em nenhum sentido. MFEs não importam outros MFEs e navegam entre si apenas por rota.
-    - O `web-shell` não conhece DTOs de domínio, **exceto** os de recursos de *self-service* transversais, acessíveis a todo usuário autenticado (por exemplo, `GET /people/v1/people/me`). Esses recursos são consumidos por uma *feature* própria do shell. As demais telas de um domínio ficam no MFE do domínio.
-    - Código compartilhado só é promovido para `web-contracts` (lógica pura, usada por dois ou mais apps e sem DTO de um único serviço) ou para `web-ui` (visual).
+    - O `web-shell` e os MFEs dependem só das bibliotecas `web-ui` e `web-contracts`, que não dependem de nenhum outro pacote do projeto.
+    - O shell e os MFEs não se importam em nenhum sentido, e os MFEs também não se importam entre si. Eles se comunicam por Native Federation, por rotas e pelos contratos de `web-contracts`.
+    - O shell não conhece DTOs de domínio. **Exceção:** os recursos de *self-service*, acessíveis a todo usuário autenticado.
 
     ### 4. Frontend: fatia vertical por *feature*
 
-    ```text
-    src/app/
-    ├── features/<feature>/
-    │   ├── pages/        páginas: estado em Signals, orquestram services
-    │   ├── components/   componentes: dados de domínio via input()/output()
-    │   ├── services/     <Feature>ApiService: único ponto de HttpClient da feature
-    │   └── models/       DTOs do domínio da feature
-    ├── shared/           usado por duas ou mais features do mesmo app
-    └── core/             transversal do app (bootstrap, providers, interceptors, utils)
-    ```
-
-    - `pages` → `services` → `HttpClient`. Componentes recebem dados de domínio por `input()` e emitem eventos por `output()`. Eles nunca usam `HttpClient` e nunca injetam `ApiService`.
-    - Componentes complexos podem ter um serviço próprio de estado ou de controle interno (por exemplo, seleção, navegação entre etapas ou estado de edição). Esse serviço fica junto do componente, é provido em `providers` do próprio componente (com escopo e ciclo de vida do componente) e também não acessa `HttpClient` nem `ApiService`.
-    - A mediação de paginação `0`/`1`-based e o *opt-out* do tratamento global RFC 9457 ficam no `ApiService`.
-    - *Store* ou *facade* só quando o mesmo estado for compartilhado entre páginas.
+    - Cada *feature* reúne as próprias páginas, componentes, serviços e modelos, com a direção `pages` → `services` → `HttpClient`.
+    - Componentes recebem os dados prontos e nunca chamam a API.
 
     ### 5. Verificação automática
 
-    As fronteiras desta ADR são verificadas automaticamente em cada repositório: por teste de arquitetura nos microsserviços Java e por lint de fronteiras de *imports* nas aplicações web. A ferramenta é definida em decisão própria.
+    As fronteiras são verificadas automaticamente em cada repositório: por teste de arquitetura nos microsserviços e por lint de fronteiras de *imports* nas aplicações web. A ferramenta é definida em decisão própria.
+
+As regras de cada camada e a estrutura de pastas estão em [Engenharia Backend](../../engineering/backend.md#estrutura-de-pacotes) e [Engenharia Frontend](../../engineering/frontend.md#estrutura-por-feature).
 
 ## Visão das dependências
 

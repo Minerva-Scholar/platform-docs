@@ -135,13 +135,15 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 | `X-Account-Type` | Claim `account_type` (`STUDENT` ou `STAFF`) | `STAFF` |
 | `X-User-Profiles` | Perfis do usuário (*Realm Roles* com prefixo `profile:`), separados por espaço | `profile:<area>:<funcao> profile:<funcao>` |
 
-As permissões (escopos) não são enviadas aos serviços.
+- As permissões (escopos) não são enviadas aos serviços.
+- Os perfis não são filtrados por serviço, porque pertencem ao usuário como um todo. Uma mudança de perfil passa a valer quando o cache expira.
+- Todo perfil tem o prefixo `profile:`, no formato `profile:<area>:<funcao>` ou `profile:<funcao>`.
 
 ---
 
 ## 5. Classificação de Rotas no Gateway
 
-O `gateway` classifica cada rota pela política de acesso publicada pelo serviço destino em `GET /<service>/internal/access-policy`, gerada pelo `minerva-service-starter`. A política lista todos os endpoints do serviço. O `gateway` a renova quando o serviço entra na lista, periodicamente e sob demanda pela rota `POST /gateway/v1/access-policies/refresh`, que exige o escopo `gateway:access-policies:refresh`, como define a [ADR-0013](adrs/0013-edge-authentication-and-authorization.md), seção 3.
+O `gateway` classifica cada rota pela política de acesso publicada pelo serviço destino em `GET /<service>/internal/access-policy`, gerada pelo `minerva-service-starter`. A política lista todos os endpoints do serviço. O caminho de cada um é completo, com a versão da API, então cada versão tem as próprias regras, e a rota da política não tem versão. Como declarar o acesso de um endpoint está em [Engenharia Backend](../engineering/backend.md#declarar-o-acesso), e o porquê desse desenho, na [ADR-0013](adrs/0013-edge-authentication-and-authorization.md).
 
 | Categoria | Rotas | Comportamento no `gateway` |
 | --- | --- | --- |
@@ -151,65 +153,36 @@ O `gateway` classifica cada rota pela política de acesso publicada pelo serviç
 | **Somente login** | Endpoints sem anotação (listados na política como somente login) e todas as rotas de um serviço sem política | Exigem JWT RS256 válido, sem escopo; enriquecidas com os cabeçalhos confiáveis. |
 | **Fora da política** | Rotas que não aparecem na política de um serviço da lista | Respondem `404 Not Found` no `gateway`, sem chegar ao serviço. |
 
-### Resolução de perfil de conta e permissões cross-service no bootstrap (`GET /auth/v1/me`)
+### Renovação da política { #renovacao-da-politica }
 
-- O endpoint `GET /auth/v1/me` no `auth-service` consulta diretamente o Keycloak (reutilizando um único token de serviço) para retornar:
-  - os dados básicos de conta do usuário (`username`, `firstName` e `lastName`), úteis inclusive para contas técnicas/administrativas sem pessoa vinculada no `people-service`;
-  - as permissões efetivas agregadas em **todos os clients de serviço de domínio** (`bearerOnly: true`, como `auth`, `people` e futuros domínios), excluindo clients não-API (como `minerva-grafana` e `minerva-api`).
-- O campo `scopes` de `MeResponse` devolve essa lista plana, deduplicada e ordenada (`["auth:users:read", "people:read", ...]`), permitindo ao frontend (`web-shell` e MFEs) exibir a identificação da conta e filtrar menus, rotas e ações de UI com uma única chamada de bootstrap sem inflar o JWT externo.
-- O filtro de UI é só uma conveniência. A autorização efetiva continua sendo aplicada pelo `gateway` em cada requisição.
+O `gateway` busca de novo a política de cada serviço em três momentos:
 
----
+- quando o serviço entra na lista;
+- periodicamente;
+- sob demanda, pela rota `POST /gateway/v1/access-policies/refresh`, que renova as políticas de todos os serviços. Ela é acessível pelo `edge`, exige o escopo `gateway:access-policies:refresh` e existe para que uma pessoa contorne a espera pela renovação periódica depois de um deploy.
 
-## 6. Declaração de Acesso nos Microsserviços
+O `gateway` não conhece as instâncias dos serviços. Entre um deploy e a renovação seguinte:
 
-Os microsserviços Java herdam a declaração de acesso e o contexto do usuário diretamente do `minerva-service-starter` (`org.minervascholar:minerva-service-starter`), sem precisar conhecer JWT, JWKS ou Keycloak.
+- um endpoint novo responde `404`, porque ainda não está na política;
+- um endpoint removido segue com a regra antiga, e o próprio serviço responde `404` quando a requisição chega a uma instância da versão nova;
+- um endpoint que mudou de regra segue com a regra antiga.
 
-### 6.1. Rotas protegidas e públicas
-
-O acesso é declarado no `Controller`. Um endpoint sem anotação exige só o login. Uma rota protegida informa as permissões no formato `<servico>:<recurso>:<acao>` ou `<servico>:<acao>`:
-
-```java
-@PostMapping("/users")
-@RequireScope("auth:users:write")
-public ResponseEntity<CreatedUserResponse> createUser(
-        @Valid @RequestBody CreateUserRequest request) {
-    // ...
-}
-```
-
-Uma rota pública usa `@PublicEndpoint`:
-
-```java
-@PostMapping("/login")
-@PublicEndpoint
-public TokenResponse login(@Valid @RequestBody LoginRequest request) {
-    // ...
-}
-```
-
-- Quando múltiplos escopos são informados em `@RequireScope({"a", "b"})`, o usuário precisa possuir **todos** os escopos listados.
-- Se `@RequireScope` estiver presente na classe e também no método, os escopos exigidos são combinados.
-- O starter publica essas declarações na política de acesso do serviço. Quem verifica os escopos é o `gateway`, que responde `403 Forbidden` em RFC 9457 antes de a requisição chegar ao serviço.
-
-### 6.2. Contexto do usuário, Multi-tenancy e perfis
-
-Para regras de isolamento por instituição (`tenant_id`), tipo de conta (`STUDENT` / `STAFF`), posse de recurso ou personalização por perfil, o controller recebe o `RequestContext` resolvido automaticamente pelo starter:
-
-```java
-@GetMapping("/me")
-public MeResponse me(RequestContext context) {
-    // context.userId(), context.userEmail(), context.tenantId(), context.accountType(), context.profiles()
-}
-```
-
-- Os perfis servem para personalizar a informação de acordo com a regra de negócio, nunca para autorizar o acesso a um endpoint. Nas rotas autenticadas, o `gateway` sempre envia `X-User-Profiles`, vazio quando o usuário não tem perfil.
-- O identificador, o e-mail e os perfis são obrigatórios: toda conta tem identificador e e-mail, e os perfis chegam como lista, vazia quando o usuário não tem nenhum. Se o serviço acessar um desses dados e ele não estiver disponível (por exemplo, rodando sem o `gateway` para injetar os cabeçalhos), o acesso falha com `401 Unauthorized`, em vez de assumir um valor padrão.
-- A instituição e o tipo de conta são opcionais, porque nem toda conta os tem (por exemplo, uma conta técnica). Eles chegam vazios (`Optional`) quando o token não os traz, e o serviço decide o que fazer nesse caso.
+Se a busca falhar, o `gateway` mantém a última política que obteve. Só um serviço do qual ele nunca obteve a política fica com a regra de somente login.
 
 ---
 
-## 7. Respostas de Erro (RFC 9457)
+## 6. Dados do Usuário para a Interface { #dados-para-a-interface }
+
+Ao abrir a aplicação, a interface chama `GET /auth/v1/me` uma única vez. O `auth-service` consulta o provedor de identidade e devolve:
+
+- os dados básicos da conta, como o nome, inclusive nas contas sem pessoa no `people-service`, como as técnicas e as de administração;
+- as permissões efetivas de todos os serviços, sem as de ferramentas que não são serviços do Minerva, como os painéis de observabilidade.
+
+Com isso, o `web-shell` e os módulos web mostram só os menus, as rotas e as ações que o usuário pode usar, sem que o token precise carregar as permissões. Esse filtro é só uma conveniência: quem autoriza cada requisição é o `gateway`.
+
+---
+
+## 7. Respostas de Erro (RFC 9457) { #respostas-de-erro }
 
 Todas as falhas de autenticação, autorização e integração seguem `application/problem+json` com `type` em *kebab-case*:
 

@@ -54,18 +54,56 @@ A topologia da borda e da rede interna está em [Autenticação e Autorização]
 
 ## 5. Estrutura de Pacotes por Recurso { #estrutura-de-pacotes }
 
-A estrutura de pacotes em fatia vertical por recurso, os pacotes transversais, a direção de dependência por papel (`Controller` → `Service` → `Repository`/`Entity`/saída HTTP), a posição de `@Transactional` e `@RequireScope`, as regras entre recursos do mesmo serviço e as exceções do `gateway-service` e do `auth-service` são definidas na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md), seção 2.
-
 !!! info "Decisão"
-    Além da ADR-0011, métodos de leitura no `Service` usam `@Transactional(readOnly = true)`.
+    Os pacotes são organizados por recurso, em fatias verticais:
+
+    ```text
+    org.minervascholar.<service>   <Service>Application e <Service>Scopes (constantes de escopo)
+    ├── <resource>/      <Resource>Controller, <Resource>Service, <Resource>Repository, <Resource>Entity
+    │   └── dto/         *Request, *Response e DTOs aninhados do recurso
+    ├── shared/          DTOs sem recurso dono, usados por dois ou mais recursos
+    ├── exception/       exceções semânticas de domínio (estendem o DomainException do starter)
+    ├── validation/      constraints customizadas
+    ├── <external>/      saída HTTP para outro serviço ou IdP (client/ ou nome do sistema externo)
+    ├── config/
+    └── health/
+    ```
+
+    A direção de dependência vale pelo **papel** da classe:
+
+    - `Controller` → `Service` → (`Repository`, `Entity`, saída HTTP).
+    - `dto` depende apenas de `Entity` (conversões `from(entity)`), do `dto/` de outro recurso (aninhamento) e de `shared/`. `Entity` não depende de nenhum outro papel.
+    - O `Controller` nunca acessa `Repository`, `Entity` ou saída HTTP. Nenhuma entidade JPA é exposta pela API.
+    - `@Transactional` fica apenas no `Service`. `@RequireScope` e `@PublicEndpoint` ficam apenas no `Controller`. Um endpoint sem nenhum dos dois exige só o login.
+    - Entre recursos do mesmo microsserviço, um `Service` pode **ler** o `Repository` de outro recurso (existência ou uso), mas **grava** apenas no próprio. Um `Service` não chama outro `Service`, salvo orquestração unidirecional e sem ciclos.
+    - Recursos aninhados e de *self-service* ficam no pacote do recurso dono.
+    - O `gateway-service`, que é um filtro de borda sem camadas de domínio, segue apenas a regra de pacotes transversais. O `auth-service`, que não persiste dados, agrupa por capacidade (por exemplo, `token/`, `user/`, `permission/`) com as mesmas regras de papel.
+    - Métodos de leitura no `Service` usam `@Transactional(readOnly = true)`.
+
+O porquê está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md).
 
 ---
 
 ## 6. Contrato Request/Response { #contrato-request-response }
 
-O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response` por recurso, ambos em `<resource>/dto`, com o `Controller` como adaptador. Quando o `*Request` é obrigatório e onde ocorre a conversão `Entity` → `*Response` estão definidos na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md), seção 1.
+!!! info "Decisão"
+    O serviço é dono do próprio contrato, e o `Controller` só o adapta ao HTTP:
 
-- **A API não é um BFF:** o `*Response` descreve o recurso, com as referências a outros recursos por identificador, e não é moldado para uma tela. Compor a informação exibida, como os nomes dos recursos referenciados, é trabalho do frontend.
+    - Cada caso de uso do serviço declara um objeto de entrada `*Request`, e cada recurso tem um objeto de saída `*Response`. Ambos são `record` e podem conter DTOs aninhados.
+    - O **controller é um adaptador**:
+        - transforma endpoint, *path*, *query params*, *headers* (ou `RequestContext`) e *body* no `*Request`;
+        - delega ao serviço do próprio recurso;
+        - devolve o `*Response` como corpo HTTP.
+    - O *body* desserializado nunca carrega campos que vêm do servidor (identificadores de *path*, `accountType`, `userId`). Quando o `*Request` junta dados de várias origens, o *body* entra nele como DTO aninhado.
+    - O `*Request` é obrigatório em criação, atualização, listagens com filtros e em toda operação que dependa do contexto do solicitante. Só leituras e exclusões por identificador sem dependência de contexto podem receber parâmetros explícitos.
+    - O `*Response` é um por recurso, não por caso de uso. A conversão da entidade em `*Response` acontece dentro do serviço, na transação. O `*Response` de outro recurso só pode aparecer como DTO aninhado.
+    - **DTOs usados por mais de um recurso:**
+        - Com recurso dono (por exemplo, o `*Response` de um recurso aninhado no de outro): fica no `dto/` do recurso dono, e os demais o importam de lá. Aninhamento cruzado (A aninha B e B aninha A) é proibido.
+        - Sem recurso dono (por exemplo, um endereço usado por dois recursos): sobe para o pacote `shared/` na raiz do serviço, apenas quando o segundo recurso precisar dele, nunca de forma antecipada.
+        - Entre serviços, nenhum DTO de domínio é compartilhado: cada serviço é dono do próprio contrato. Apenas os envelopes da plataforma (`PageResponse`, `HealthResponse`, `ProblemDetail`) vêm do `minerva-service-starter`.
+    - **A API não é um BFF:** o `*Response` descreve o recurso, com as referências a outros recursos por identificador, e não é moldado para uma tela. Compor a informação exibida, como os nomes dos recursos referenciados, é trabalho do frontend.
+
+O porquê está na [ADR-0011](../architecture/adrs/0011-layering-and-dependency-direction.md).
 
 ---
 
@@ -91,7 +129,7 @@ O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response`
 ## 8. Banco e Migrations { #banco-e-migrations }
 
 !!! info "Decisão"
-    - **Migrations Flyway:** nome no padrão `VYYYYMMDDHHMM__<descricao_snake_case>.sql`, com timestamp desvinculado da versão da API ([ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md), seção 3).
+    - **Migrations Flyway:** nome no padrão `VYYYYMMDDHHMM__<descricao_snake_case>.sql`, com timestamp desvinculado da versão da API ([ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md)).
     - **JPA:** `spring.jpa.hibernate.ddl-auto: validate` e `spring.jpa.open-in-view: false`.
 
 ---
@@ -110,11 +148,15 @@ O serviço é dono do próprio contrato: `*Request` por caso de uso, `*Response`
 ## 10. Contratos HTTP { #contratos-http }
 
 !!! info "Decisão"
-    - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*.
+    - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*. Uma versão nova só é criada em uma mudança incompatível.
     - `POST` de criação retorna `201 Created` com header `Location` relativo, gerado com `Locations.of(<Recurso>Controller.class, c -> c.findById(id))` do starter a partir da rota do `GET` do recurso criado, sem montar o caminho em texto.
     - **Documentação OpenAPI:** gerada pelo starter, sem configuração no serviço. Com o profile `dev`, a especificação de cada versão da API fica em `/<service>/docs/openapi/v<N>` e o Swagger UI em `/<service>/docs/swagger-ui`, com os escopos do `@RequireScope` em cada operação. Sem o profile `dev`, esses caminhos não existem. Um serviço com mais de uma versão da API declara as versões em `minerva.openapi.api-versions` (padrão `v1`).
+        - As rotas `/internal/` ficam fora da especificação.
+        - As chamadas feitas pelo Swagger UI passam pelo `gateway` e exigem o token, informado em "Authorize".
+        - Os escopos também são publicados na extensão `x-required-scopes`, sem anotação manual.
+        - O README de cada serviço mantém a tabela "Endpoints e escopos", com o link para o Swagger UI, porque ele não está acessível no GitHub.
 
-O versionamento e os demais contratos transversais estão na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md); a documentação OpenAPI, na [ADR-0012](../architecture/adrs/0012-openapi-documentation.md).
+O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md); a documentação OpenAPI, na [ADR-0012](../architecture/adrs/0012-openapi-documentation.md).
 
 ---
 
@@ -180,11 +222,56 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
     - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`.
         - O acesso é declarado no `Controller`: `@RequireScope(...)` nas rotas protegidas e `@PublicEndpoint` nas públicas. Um endpoint sem anotação exige só o login. O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.
         - Depois de um deploy, um endpoint novo ou com regra nova só passa a valer quando o `gateway` renova a política, o que pode ser forçado por `POST /gateway/v1/access-policies/refresh`, com o escopo `gateway:access-policies:refresh`.
-        - O serviço não verifica permissão. Os perfis (`RequestContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio.
+        - O serviço não verifica permissão. Os perfis (`RequestContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio. Casos como "ver os próprios dados" e "ver os dados de qualquer pessoa" são endpoints com permissões diferentes.
     - **Constantes de escopo:** cada serviço declara os seus escopos em uma única classe `<Servico>Scopes` (`final`, com construtor privado, no pacote raiz ao lado do `<Servico>Application`). O `@RequireScope` e os testes usam essas constantes, nunca o escopo escrito como texto. A estrutura espelha a string do escopo:
         - escopo do serviço inteiro é uma constante direta (ex.: `PeopleScopes.READ = "people:read"`, usado como `@RequireScope(PeopleScopes.READ)`);
         - escopo de um recurso fica em uma classe aninhada com o nome do recurso (ex.: `PeopleScopes.Affiliations.READ = "people:affiliations:read"`).
     - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os clients `bearerOnly: true`, sem inflar o JWT externo.
+
+### Declarar o acesso { #declarar-o-acesso }
+
+O acesso é declarado no `Controller`. Um endpoint sem anotação exige só o login. Uma rota protegida informa as permissões no formato `<servico>:<recurso>:<acao>` ou `<servico>:<acao>`:
+
+```java
+@PostMapping("/users")
+@RequireScope("auth:users:write")
+public ResponseEntity<CreatedUserResponse> createUser(
+        @Valid @RequestBody CreateUserRequest request) {
+    // ...
+}
+```
+
+Uma rota pública usa `@PublicEndpoint`:
+
+```java
+@PostMapping("/login")
+@PublicEndpoint
+public TokenResponse login(@Valid @RequestBody LoginRequest request) {
+    // ...
+}
+```
+
+- Quando múltiplos escopos são informados em `@RequireScope({"a", "b"})`, o usuário precisa possuir **todos** os escopos listados.
+- Se `@RequireScope` estiver presente na classe e também no método, os escopos exigidos são combinados.
+- O starter publica essas declarações na política de acesso do serviço. Quem verifica os escopos é o `gateway`, que responde `403 Forbidden` em RFC 9457 antes de a requisição chegar ao serviço.
+- O starter marca como públicas, sem anotação no serviço, a rota `GET /<service>/health` e, com o profile `dev`, os caminhos de documentação.
+
+### Usar o contexto do usuário { #contexto-do-usuario }
+
+O `minerva-service-starter` resolve o contexto a partir dos cabeçalhos enviados pelo `gateway`, sem que o serviço precise conhecer JWT, JWKS ou o provedor de identidade.
+
+Para regras de tipo de conta (`STUDENT` / `STAFF`), posse de recurso ou personalização por perfil, o controller recebe o `RequestContext`:
+
+```java
+@GetMapping("/me")
+public MeResponse me(RequestContext context) {
+    // context.userId(), context.userEmail(), context.accountType(), context.profiles()
+}
+```
+
+- Os perfis servem para personalizar a informação de acordo com a regra de negócio, nunca para autorizar o acesso a um endpoint. Nas rotas autenticadas, o `gateway` sempre envia `X-User-Profiles`, vazio quando o usuário não tem perfil.
+- O identificador, o e-mail e os perfis são obrigatórios: toda conta tem identificador e e-mail, e os perfis chegam como lista, vazia quando o usuário não tem nenhum. Se o serviço acessar um desses dados e ele não estiver disponível (por exemplo, rodando sem o `gateway` para injetar os cabeçalhos), o acesso falha com `401 Unauthorized`, em vez de assumir um valor padrão.
+- O tipo de conta é opcional, porque nem toda conta o tem (por exemplo, uma conta técnica). Ele chega vazio (`Optional`) quando o token não o traz, e o serviço decide o que fazer nesse caso.
 
 O fluxo completo está em [Autenticação e Autorização](../architecture/auth-flow.md); o modelo de identidade e RBAC, na [ADR-0009](../architecture/adrs/0009-multitenancy-identity-and-rbac.md); a relação entre o `gateway` e os serviços, na [ADR-0013](../architecture/adrs/0013-edge-authentication-and-authorization.md).
 

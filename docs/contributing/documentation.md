@@ -60,9 +60,9 @@ Exemplo de uso em Markdown:
 
     | Conteúdo | Onde fica |
     | --- | --- |
-    | Decisões arquiteturais e seu porquê | ADRs em `docs/architecture/adrs/` deste site |
     | Contratos entre serviços e entre aplicações web | Páginas de `docs/architecture/` deste site |
     | Regras de código válidas para vários repositórios | Páginas de Engenharia ([Backend](../engineering/backend.md) e [Frontend](../engineering/frontend.md)) |
+    | Decisões arquiteturais e seu porquê, sem o como aplicá-las | [ADRs](../architecture/adrs/index.md) em `docs/architecture/adrs/` deste site |
     | Domínios de negócio e as dependências entre eles | [Início](../index.md) deste site |
     | Fluxo de Git, CI/CD e documentação | Páginas de `docs/contributing/` e `docs/devops/` deste site |
     | Regras de código e testes específicas de um repositório | `docs/CONTRIBUTING.md` do próprio repositório, que aponta para as páginas de Engenharia nas regras comuns |
