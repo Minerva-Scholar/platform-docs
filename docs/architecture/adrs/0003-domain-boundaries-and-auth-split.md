@@ -19,7 +19,7 @@ A modelagem inicial agrupa `tb_usuario` junto às entidades cadastrais em `pesso
 !!! info "Decisão"
     A arquitetura separa explicitamente:
 
-    - **Camada de borda e plataforma:** `edge` (Nginx), `gateway` (Spring Cloud Gateway), **Keycloak** (gestor de identidade / IdP) e `auth-service` (camada anticorrupção stateless sobre o Keycloak, sem banco próprio).
+    - **Camada de borda e plataforma:** `edge`, `gateway`, provedor de identidade ([ADR-0015](0015-identity-provider.md)) e `auth-service` (camada anticorrupção stateless sobre ele, sem banco próprio).
     - **Domínios de negócio:** mantêm-se os **7 domínios** como serviços independentes (`pessoas`, `docencia`, `academico`, `matriculas`, `agenda_academica`, `espacos`, `reservas`), construídos gradualmente.
     - **Vínculo `auth-service` ↔ `people-service`:** `people-service` armazena o identificador lógico `id_usuario` (`user_id`, sem FK), correspondendo ao UUID (`sub`) do usuário no Keycloak. O `auth-service` e o Keycloak permanecem 100% agnósticos a dados cadastrais ou de negócio.
 

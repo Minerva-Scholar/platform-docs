@@ -29,6 +29,7 @@ nav = [
       { "ADR-0012: Documentação OpenAPI" = "architecture/adrs/0012-openapi-documentation.md" },
       { "ADR-0013: Autorização na Borda" = "architecture/adrs/0013-edge-authentication-and-authorization.md" },
       { "ADR-0014: Envio de e-mails" = "architecture/adrs/0014-email-delivery.md" },
+      { "ADR-0015: Provedor de identidade" = "architecture/adrs/0015-identity-provider.md" },
     ] },
   ] },
   { "Engenharia" = [

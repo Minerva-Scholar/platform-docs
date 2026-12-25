@@ -28,36 +28,22 @@ O Minerva-Scholar precisa suportar múltiplas instituições de ensino isoladas,
     - Uma mesma pessoa que atue nos dois mundos possui contas separadas em cada mundo.
     - Dentro de cada mundo, a conta acumula múltiplas funções (ex.: funcionário + docente em `STAFF`; graduação + pós-graduação em `STUDENT`) por meio de vários **perfis** (seção 3).
 
-    ### 3. Autorização Híbrida (RBAC Granular + ABAC no Domínio)
+    ### 3. Autorização híbrida (RBAC granular e regras no domínio)
 
-    - **Capacidade (Keycloak):** permissões granulares modeladas como **Client Roles** por serviço (ex.: `booking:read`, `booking:approve`).
-    - **Perfis (Keycloak):** *Realm Roles* compostas que agrupam as permissões. Todo perfil tem o prefixo `profile:`, no formato `profile:<area>:<funcao>` ou `profile:<funcao>`. O prefixo separa os perfis das demais *Realm Roles*, como as padrão do Keycloak. Novos perfis são criados sem alterar o código dos serviços.
-    - **Contexto/propriedade (Serviços):** regras dependentes de relacionamento ou propriedade do recurso (ex.: docente só lança presença nas próprias turmas; aluno só consulta sua matrícula) são validadas dentro de cada microsserviço de domínio.
-    - **Uso dos perfis nos serviços:** o serviço usa os perfis só para personalizar a informação de acordo com a regra de negócio, nunca para autorizar o acesso a um endpoint. Casos como "ver os próprios dados" e "ver os dados de qualquer pessoa" são endpoints com permissões diferentes.
+    - **Permissões:** são granulares e definidas por serviço.
+    - **Perfis:** agrupam as permissões. Um perfil novo é criado sem alterar o código dos serviços.
+    - **Perfis não autorizam:** o serviço os usa só para personalizar a informação de acordo com a regra de negócio, nunca para liberar o acesso a um endpoint.
+    - **Contexto e propriedade:** regras que dependem da relação do usuário com o recurso são validadas dentro de cada microsserviço.
 
-    ### 4. Gateway Token Enrichment e JWKS
+    ### 4. Token leve e permissões resolvidas no `gateway`
 
-    - **JWT externo leve:** o token emitido pelo Keycloak ao cliente carrega apenas identidade mínima (`sub`, `email`, `tenant_id`, `account_type`), evitando crescimento ilimitado do header `Authorization`.
-    - **JWKS encapsulado:** o `auth-service` expõe o JWKS na rota interna `GET /auth/v1/internal/jwks.json`, encapsulando o Keycloak como camada anticorrupção; o `gateway` mantém o JWKS em cache.
-    - **Permissões e perfis resolvidos no `gateway`:** ao rotear para um serviço (ex.: `booking-service`), o `gateway` consulta no `auth-service` as permissões do usuário para aquele serviço e os perfis do usuário, com cache curto por `(userId, tenantId, targetService)` (em memória na V1, Redis sob demanda depois). A verificação das permissões é definida na [ADR-0013](0013-edge-authentication-and-authorization.md).
-    - **Identidade e perfis enviados ao serviço:** depois de validar o JWT, o `gateway` envia ao serviço a identidade do usuário (`X-User-Id`, `X-User-Email`, `X-Tenant-Id`, `X-Account-Type`) e os perfis dele (`X-User-Profiles`).
-        - Os perfis não são filtrados por serviço, porque pertencem ao usuário como um todo. Uma mudança de perfil passa a valer quando o cache expira.
-        - As permissões nunca são enviadas ao serviço.
+    - O token entregue ao cliente carrega só a identidade mínima, para que o cabeçalho não cresça com a quantidade de permissões.
+    - O `gateway` consulta no `auth-service` as permissões e os perfis do usuário, com um cache curto em memória, que pode passar para um cache compartilhado quando houver demanda. Ele envia ao serviço a identidade e os perfis, e nunca as permissões. A verificação das permissões é definida na [ADR-0013](0013-edge-authentication-and-authorization.md).
+    - As chaves que validam o token são expostas pelo `auth-service`, para que nenhum outro serviço dependa do provedor de identidade.
 
-```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant G as Gateway (+ Cache)
-    participant A as auth-service / Keycloak
-    participant S as Serviço de Domínio
+Como esses conceitos são modelados na ferramenta adotada está na [ADR-0015](0015-identity-provider.md).
 
-    C->>G: Bearer JWT leve (sub, email, tenant_id, account_type)
-    G->>G: Valida assinatura via JWKS (em cache)
-    G->>A: (cache miss) Permissões do serviço destino e perfis do usuário
-    A-->>G: Permissões filtradas e perfis
-    G->>G: Aplica a política de acesso do serviço (ADR-0013)
-    G->>S: X-User-Id, X-User-Email, X-Tenant-Id, X-Account-Type, X-User-Profiles
-```
+O fluxo e os cabeçalhos estão em [Autenticação e Autorização](../auth-flow.md), e as regras das contas, em Auth.
 
 ## Consequências
 

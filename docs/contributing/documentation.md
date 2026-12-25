@@ -20,6 +20,7 @@ Este guia define as regras, convenções e o fluxo de trabalho para escrever e m
     9. **Comportamentos e padrões, não componentes:** a documentação define como o sistema e a interface se comportam e os padrões que o código segue, e não quais componentes, *inputs* ou variantes usar. Qual peça de uma biblioteca implementa cada comportamento fica na documentação da própria biblioteca (por exemplo, o Storybook da `@minerva-scholar/ui`).
     10. **Exemplos com módulos transversais:** os exemplos usam `people`, `auth` ou `gateway`, que todos os times conhecem. Outro módulo só aparece quando nenhum dos três serve para explicar o assunto.
     11. **Arquitetura independente dos domínios:** as páginas de Arquitetura descrevem o que vale para qualquer serviço e só citam pelo nome os transversais, como `people`, `auth`, `gateway` e `notification`. Os domínios de negócio são apresentados no [Início](../index.md#dominios-de-negocio).
+    12. **Ferramentas trocáveis pela função:** o provedor de identidade e a mensageria podem ser trocados, por isso só as ADRs citam a ferramenta pelo nome: a [ADR-0015](../architecture/adrs/0015-identity-provider.md) e a [ADR-0006](../architecture/adrs/0006-hybrid-communication.md). O restante da documentação fala em "provedor de identidade" e em "mensageria", e o histórico de revisões das ADRs mantém os nomes.
 
 ---
 

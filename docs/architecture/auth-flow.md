@@ -6,25 +6,25 @@ Este documento descreve o fluxo ponta a ponta de autenticação, propagação de
 
 ## 1. Visão Geral da Borda
 
-Todos os clientes acessam a plataforma exclusivamente pelo **`edge` (Nginx)**. Nenhum serviço publica porta; no compose local, só o PostgreSQL publica a própria porta, para acesso direto ao banco durante o desenvolvimento. Os demais (`gateway`, `auth`, `keycloak` e microsserviços de domínio) trafegam apenas na rede privada `minerva-net`.
+Todos os clientes acessam a plataforma exclusivamente pelo **`edge`**. Só ele publica porta. No compose local, o banco de dados também publica a sua, para acesso direto durante o desenvolvimento. Os demais (`gateway`, `auth`, provedor de identidade e serviços de domínio) trafegam apenas na rede privada `minerva-net`.
 
 ```mermaid
 flowchart LR
     Client["Cliente (Web / Mobile)"] --> Edge["edge (Nginx :8080)"]
     Edge --> Gateway["gateway (:8080)"]
-    Edge -- "/keycloak/" --> Keycloak["keycloak (:8080)"]
+    Edge -- "Acesso Direto" --> IdP["Provedor de identidade"]
     Gateway --> Auth["auth (:8080)"]
     Gateway --> Domain["Serviços de Domínio (:8080)"]
-    Auth --> Keycloak
+    Auth --> IdP
 ```
 
 ### Papel de cada componente
 
-- **`edge` (Nginx):** ponto único de entrada HTTP. Gera ou preserva `X-Request-Id` e encaminha cada rota ao seu destino: `/keycloak/` ao Keycloak, `/grafana/` ao Grafana e as rotas de API ao `gateway`. Responde sozinho apenas `/edge/health`.
-- **`gateway` (`gateway-service`):** fronteira de segurança e roteamento sem *path rewrite*. Roteia para os serviços da lista recebida por variáveis de ambiente, sem tê-los escritos no código, sanitiza cabeçalhos confiáveis, bloqueia rotas `/internal/`, valida tokens JWT RS256 localmente via JWKS em cache, aplica a política de acesso publicada por cada serviço e injeta o contexto do usuário nos cabeçalhos propagados.
-- **`auth` (`auth-service`):** camada anticorrupção *stateless* sobre o Keycloak. Centraliza login, refresh, logout, recuperação de senha, criação de usuários, exposição interna do JWKS e resolução interna de permissões e perfis.
-- **`keycloak`:** provedor de identidade (IdP) com realm único (`minerva`), isolamento multi-tenant via **Keycloak Organizations** (`tenant_id`), validação de `account_type` (`STUDENT` / `STAFF`) via User Profile e RBAC com *Client Roles* agrupadas em perfis (*Realm Roles* `profile:`).
-- **Serviços de domínio:** declaram o acesso de cada endpoint (`@RequireScope` ou `@PublicEndpoint`), confiam nos cabeçalhos injetados pelo `gateway` (via `minerva-service-starter`) e aplicam isolamento por `tenant_id` e regras de negócio. Não verificam permissão.
+- **`edge`:** ponto único de entrada HTTP. Gera ou preserva `X-Request-Id` e encaminha cada rota ao seu destino: as rotas de API ao `gateway`, `/grafana/` aos painéis de observabilidade e as do provedor de identidade a ele, para o SSO desses painéis e a administração do próprio provedor. Responde sozinho apenas `/edge/health`.
+- **`gateway` (`gateway-service`):** fronteira de segurança e roteamento sem *path rewrite*. Roteia para os serviços da lista recebida por variáveis de ambiente, sem tê-los escritos no código, remove os cabeçalhos de identidade enviados pelo cliente, bloqueia rotas `/internal/`, valida tokens JWT RS256 localmente via JWKS em cache, aplica a política de acesso publicada por cada serviço e injeta o contexto do usuário nos cabeçalhos propagados.
+- **`auth` (`auth-service`):** camada anticorrupção sobre o provedor de identidade: os outros serviços não dependem dele. Não guarda estado. Centraliza login, refresh, logout, recuperação e confirmação de senha, criação e atualização de contas, exposição interna do JWKS e resolução interna de permissões e perfis.
+- **Provedor de identidade (IdP):** guarda os usuários, as senhas, as permissões e os perfis, e emite os tokens. A ferramenta adotada e como esses conceitos são modelados nela estão na [ADR-0015](adrs/0015-identity-provider.md).
+- **Serviços de domínio:** declaram o acesso de cada endpoint (`@RequireScope` ou `@PublicEndpoint`), confiam nos cabeçalhos injetados pelo `gateway` (via `minerva-service-starter`) e aplicam as regras de negócio. Não verificam permissão.
 
 ---
 
@@ -38,23 +38,23 @@ sequenceDiagram
     participant E as edge (Nginx)
     participant G as gateway
     participant A as auth
-    participant K as keycloak
+    participant I as provedor de identidade
 
     C->>E: POST /auth/v1/login (username, password)
     E->>G: Encaminha + X-Request-Id
     G->>G: Sanitiza X-User-* / X-Tenant-Id / X-Account-Type
     G->>A: POST /auth/v1/login (rota pública na política do auth)
-    A->>K: OIDC Password Grant (client minerva-api)
-    K-->>A: access_token (JWT RS256, 15 min) + refresh_token
+    A->>I: OIDC Password Grant
+    I-->>A: access_token (JWT RS256, 15 min) + refresh_token
     A-->>G: 200 OK (TokenResponse)
     G-->>E: 200 OK
     E-->>C: 200 OK (tokens)
 ```
 
-- **Token leve:** o `access_token` emitido pelo Keycloak contém apenas identidade básica (`sub`, `email`, `tenant_id`, `account_type`), sem lista de *roles*, evitando inflar cabeçalhos HTTP.
-- **Emissor:** o `iss` do token é o endereço público do Keycloak (`/keycloak/realms/minerva`), mesmo quando o `auth-service` fala com o Keycloak pela rede interna.
+- **Token leve:** o `access_token` emitido pelo provedor de identidade contém apenas identidade básica (`sub`, `email`, `account_type`), sem lista de permissões, evitando inflar cabeçalhos HTTP.
+- **Emissor:** o `iss` do token é o endereço público do provedor de identidade, mesmo quando o `auth-service` fala com ele pela rede interna.
 - **Renovação:** `POST /auth/v1/refresh` troca o `refresh_token` por um novo par de tokens.
-- **Logout e revogação:** `POST /auth/v1/logout` revoga a sessão imediatamente no Keycloak (`204 No Content`), impedindo novos *refreshes*. Os *access tokens* já emitidos permanecem *stateless* até expirarem (TTL curto de **15 minutos**).
+- **Logout e revogação:** `POST /auth/v1/logout` revoga a sessão imediatamente no provedor de identidade (`204 No Content`), impedindo novos *refreshes*. Os *access tokens* já emitidos permanecem *stateless* até expirarem (TTL curto de **15 minutos**).
 
 ---
 
@@ -96,6 +96,7 @@ sequenceDiagram
     participant E as edge (Nginx)
     participant G as gateway (+ Cache)
     participant A as auth
+    participant I as provedor de identidade
     participant S as Serviço Destino
 
     C->>E: GET /people/v1/people + Authorization: Bearer JWT
@@ -104,16 +105,18 @@ sequenceDiagram
     G->>G: Bloqueia se caminho contiver /internal/
     G->>G: Identifica o serviço destino pelo 1º segmento (/people/ -> people) entre os da lista
     G->>G: Busca a rota na política de acesso do serviço (em cache)
-    G->>G: Valida assinatura RS256, exp, iss e claims via JWKS em cache
     alt JWKS ausente ou kid desconhecido
         G->>A: GET /auth/v1/internal/jwks.json
         A-->>G: JWKS atualizado
     end
-    G->>G: Consulta cache de permissões e perfis (userId, tenantId, service) [TTL 60s]
+    G->>G: Valida a assinatura RS256 com o JWKS em cache e confere exp, iss e claims
+    G->>G: Consulta cache de permissões e perfis (userId, service) [TTL 60s]
     alt Cache miss
         G->>A: Consulta interna de permissões do serviço e perfis do usuário
+        A->>I: Consulta as permissões e os perfis
+        I-->>A: Permissões e perfis
         A-->>G: Permissões filtradas e perfis
-        G->>G: Armazena no cache Caffeine (60s)
+        G->>G: Armazena no cache (60s)
     end
     G->>G: Verifica os escopos exigidos pela rota (403 se faltar algum)
     G->>S: Encaminha + X-User-Id, X-User-Email, X-Tenant-Id, X-Account-Type, X-User-Profiles
@@ -133,7 +136,7 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 | `X-User-Email` | Claim `email` do JWT | `admin@minerva.com` |
 | `X-Tenant-Id` | Claim `tenant_id` (Keycloak Organization) | `minerva-campus-1` |
 | `X-Account-Type` | Claim `account_type` (`STUDENT` ou `STAFF`) | `STAFF` |
-| `X-User-Profiles` | Perfis do usuário (*Realm Roles* com prefixo `profile:`), separados por espaço | `profile:<area>:<funcao> profile:<funcao>` |
+| `X-User-Profiles` | Perfis do usuário, separados por espaço | `profile:<area>:<funcao> profile:<funcao>` |
 
 - As permissões (escopos) não são enviadas aos serviços.
 - Os perfis não são filtrados por serviço, porque pertencem ao usuário como um todo. Uma mudança de perfil passa a valer quando o cache expira.
@@ -191,4 +194,4 @@ Todas as falhas de autenticação, autorização e integração seguem `applicat
 | `401 Unauthorized` | `unauthorized` | Cabeçalho `Authorization: Bearer` ausente em rota protegida, token malformado, expirado, assinatura inválida ou credenciais inválidas no login/refresh. |
 | `403 Forbidden` | `forbidden` | Acesso externo a rota `/internal/` no `gateway`, usuário autenticado sem algum escopo exigido pela política do serviço, ou regra de negócio do serviço. |
 | `404 Not Found` | `not-found` | Rota fora da política de acesso de um serviço da lista, respondida pelo `gateway`. |
-| `502 Bad Gateway` | `identity-provider-error` | Falha de comunicação entre `gateway` e `auth` (resolução de JWKS, permissões ou perfis) ou entre `auth` e `keycloak`. |
+| `502 Bad Gateway` | `identity-provider-error` | Falha de comunicação entre `gateway` e `auth` (resolução de JWKS, permissões ou perfis) ou entre `auth` e o provedor de identidade. |

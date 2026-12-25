@@ -55,20 +55,20 @@ Acesse o **Grafana** em `http://localhost:8080/grafana/` para explorar:
 - **Loki:** logs estruturados correlacionados por `traceId`, `requestId` e `userId`.
 - **Prometheus:** métricas HTTP, JVM e pool HikariCP dos serviços.
 
-### Como Acessar o Grafana e Autenticação SSO via Keycloak (OIDC)
+### Como Acessar o Grafana e Autenticação SSO (OIDC)
 
-O acesso anônimo ao Grafana é desabilitado (`GF_AUTH_ANONYMOUS_ENABLED=false`) e a autenticação é integrada ao Keycloak por OIDC (`GF_AUTH_GENERIC_OAUTH_*` com PKCE habilitado), utilizando o client `minerva-grafana` no realm `minerva`.
+O acesso anônimo ao Grafana é desabilitado (`GF_AUTH_ANONYMOUS_ENABLED=false`) e a autenticação é integrada ao provedor de identidade por OIDC (`GF_AUTH_GENERIC_OAUTH_*` com PKCE habilitado).
 
-1. **Via SSO com Keycloak (recomendado):**
-   - Acesse `http://localhost:8080/grafana/` e clique em **Sign in with Keycloak**.
-   - Na tela do realm `minerva` (**Minerva-Scholar**), utilize um usuário que possua uma das roles do client `minerva-grafana`:
-     - `grafana:admin` → perfil `Admin` no Grafana.
-     - `grafana:viewer` → perfil `Viewer` (somente leitura) no Grafana.
-   - No seed padrão de desenvolvimento (`realm-export.json`), apenas o usuário **`admin`** (`admin@minerva.com` / senha **`admin123`**) possui `grafana:admin`.
-   - Como `GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT=true`, qualquer usuário do Keycloak sem `grafana:admin` ou `grafana:viewer` tem o login negado. Para liberar acesso a outros usuários, atribua uma dessas client roles no Keycloak.
+1. **Via SSO (recomendado):**
+    - Acesse `http://localhost:8080/grafana/` e escolha a entrada por SSO.
+    - Na tela de login, utilize um usuário que possua uma das permissões do Grafana:
+        - `grafana:admin` → perfil `Admin` no Grafana.
+        - `grafana:viewer` → perfil `Viewer` (somente leitura) no Grafana.
+    - No seed padrão de desenvolvimento, apenas o usuário **`admin`** (`admin@minerva.com` / senha **`admin123`**) possui `grafana:admin`.
+    - Como `GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT=true`, qualquer usuário sem `grafana:admin` ou `grafana:viewer` tem o login negado. Para liberar acesso a outros usuários, atribua uma dessas permissões no provedor de identidade.
 
 2. **Via login local de contingência (formulário padrão do Grafana):**
-   - Na própria tela de login do Grafana (sem clicar em *Sign in with Keycloak*), utilize as credenciais configuradas em `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD` no `.env` (padrão local: **`admin`** / **`admin_dev`**). O segredo do client OIDC é configurável via `GRAFANA_OAUTH_CLIENT_SECRET`.
+    - Na própria tela de login do Grafana (sem usar o SSO), utilize as credenciais configuradas em `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD` no `.env` (padrão local: **`admin`** / **`admin_dev`**). O segredo do client OIDC é configurável via `GRAFANA_OAUTH_CLIENT_SECRET`.
 
 ---
 

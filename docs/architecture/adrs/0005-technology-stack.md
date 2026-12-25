@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-12-23 | A mensageria e o provedor de identidade deixam de ser fixados pela stack: as ferramentas recomendadas ficam na [ADR-0006](0006-hybrid-communication.md) e na [ADR-0015](0015-identity-provider.md). |
 | 2026-12-03 | Adicionada a stack oficial de frontend: Angular 22 (standalone + Signals), `pnpm`, Tailwind CSS v4, Angular Primitives (`ng-primitives`), `@angular-architects/native-federation` e Design Tokens via CSS Variables. |
 | 2026-11-28 | Adicionado **Keycloak** como gestor de identidade (IdP) oficial na camada de plataforma. |
 | 2026-11-28 | Fixadas as versões iniciais da stack Java: Java 21 LTS, Spring Boot `4.1.3`, Spring Cloud `2025.1.5`, Maven Wrapper e PostgreSQL 17. |
@@ -22,9 +23,10 @@ O Minerva-Scholar utiliza como referência a arquitetura apresentada na discipli
 
     - **Serviços principais:** Java 21 (LTS), Spring Boot `4.1.3`, Spring Cloud `2025.1.5` (incluindo Spring Cloud Gateway) e Maven Wrapper (`mvnw`).
     - **Convenção Java:** sem Lombok; DTOs modelados como Java `record`.
-    - **Serviços auxiliares (quando aplicável):** Python 3.12 com FastAPI e `uv`.
-    - **Dados e mensageria:** PostgreSQL 17, Redis e Apache Kafka em modo KRaft (introduzidos sob demanda conforme [ADR-0007](0007-incremental-evolution.md)).
-    - **Borda, identidade e observabilidade:** Nginx, Keycloak (IdP), OpenTelemetry e `grafana/otel-lgtm`.
+    - **Dados:** PostgreSQL 17 e Redis, este introduzido sob demanda conforme a [ADR-0007](0007-incremental-evolution.md).
+    - **Mensageria:** a ferramenta recomendada é definida na [ADR-0006](0006-hybrid-communication.md).
+    - **Borda e observabilidade:** Nginx, OpenTelemetry e `grafana/otel-lgtm`.
+    - **Identidade:** o provedor de identidade é definido na [ADR-0015](0015-identity-provider.md).
     - **Frontend:** Angular 22 (componentes *standalone* e Signals), `pnpm`, Tailwind CSS v4, Angular Primitives (`ng-primitives`), `@angular-architects/native-federation` e Design Tokens semânticos em CSS Variables (detalhado na [ADR-0010](0010-frontend-architecture-and-design-system.md)).
     - **Ambiente local:** Docker Compose.
 

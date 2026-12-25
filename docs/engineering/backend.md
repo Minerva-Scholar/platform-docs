@@ -19,7 +19,7 @@ Este guia reúne as regras do dia a dia para escrever código, testes e configur
 
     - **Linguagem e frameworks:** Java 21, Spring Boot 4, Spring Cloud `2025.1` e Maven Wrapper (`mvnw`).
     - **Dados:** PostgreSQL 17 (imagem `postgres:17-alpine`) e Flyway para migrations.
-    - **Borda e identidade:** Nginx (`edge`) e Keycloak 26.
+    - **Identidade:** o provedor de identidade da [ADR-0015](../architecture/adrs/0015-identity-provider.md).
     - **Observabilidade:** OpenTelemetry (`spring-boot-starter-opentelemetry`) e `grafana/otel-lgtm`.
 
     As versões exatas de cada dependência ficam apenas no `pom.xml` de cada repositório.
@@ -35,7 +35,7 @@ Este guia reúne as regras do dia a dia para escrever código, testes e configur
         - `artifactId`;
         - `spring.application.name`;
         - nome do serviço Docker;
-        - `clientId` no Keycloak;
+        - identificador do serviço no provedor de identidade;
         - prefixo HTTP.
 
 Os padrões de nome e as exceções estão na [ADR-0008](../architecture/adrs/0008-naming-and-repository-layout.md). O schema e o nome técnico de cada domínio estão no [Início](../index.md#dominios-de-negocio).
@@ -46,7 +46,7 @@ Os padrões de nome e as exceções estão na [ADR-0008](../architecture/adrs/00
 
 !!! info "Decisão"
     - Todo microsserviço escuta na porta interna `8080`.
-    - Os valores padrão de configuração apontam para os hostnames da rede Docker `minerva-net` (ex.: `http://keycloak:8080`, `http://auth:8080`, `postgres:5432`).
+    - Os valores padrão de configuração apontam para os hostnames da rede Docker `minerva-net` (ex.: `http://auth:8080`, `http://people:8080`, `postgres:5432`).
 
 A topologia da borda e da rede interna está em [Autenticação e Autorização](../architecture/auth-flow.md).
 
@@ -212,21 +212,21 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 ## 15. Borda Única, Identidade e RBAC { #borda-identidade-rbac }
 
 !!! info "Decisão"
-    - **Borda única:** todo tráfego externo passa pelo `edge` (Nginx `:8080`). Nenhum serviço publica porta; no compose local, só o PostgreSQL publica a própria porta, para acesso direto ao banco. O `edge` encaminha `/keycloak/` ao Keycloak e as rotas de API ao `gateway`, que:
+    - **Borda única:** todo tráfego externo passa pelo `edge` (`:8080`). Nenhum serviço publica porta; no compose local, só o banco de dados publica a própria porta, para acesso direto. O `edge` encaminha as rotas do provedor de identidade a ele e as rotas de API ao `gateway`, que:
         - encaminha `/<service>/**` aos serviços da lista recebida por variáveis de ambiente, sem nenhum serviço escrito no código;
         - remove os cabeçalhos `X-User-*`, `X-Tenant-Id` e `X-Account-Type` enviados pelo cliente;
         - bloqueia rotas `/internal/` com `403`;
         - valida o JWT RS256 via JWKS em cache;
         - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache Caffeine de 60 s);
         - injeta `X-User-Profiles` com os perfis do usuário.
-    - **Serviço de domínio:** é um client `bearerOnly: true` no Keycloak, com client roles `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`.
-        - O acesso é declarado no `Controller`: `@RequireScope(...)` nas rotas protegidas e `@PublicEndpoint` nas públicas. Um endpoint sem anotação exige só o login. O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.
+    - **Serviço de domínio:** é cadastrado no provedor de identidade com as próprias permissões, no formato `<serviço>:<recurso>:<ação>` ou `<serviço>:<ação>`. Como o cadastro é modelado está na [ADR-0015](../architecture/adrs/0015-identity-provider.md), e como uma permissão nova chega às instalações, em Ambientes.
+        - O acesso é [declarado no `Controller`](#declarar-o-acesso). O starter publica a regra de todos os endpoints em `GET /<service>/internal/access-policy`, e o `gateway` as aplica. Uma rota fora da política recebe `404` no `gateway`.
         - Depois de um deploy, um endpoint novo ou com regra nova só passa a valer quando o `gateway` renova a política, o que pode ser forçado por `POST /gateway/v1/access-policies/refresh`, com o escopo `gateway:access-policies:refresh`.
         - O serviço não verifica permissão. Os perfis (`RequestContext.profiles()`) servem só para personalizar a informação de acordo com a regra de negócio. Casos como "ver os próprios dados" e "ver os dados de qualquer pessoa" são endpoints com permissões diferentes.
     - **Constantes de escopo:** cada serviço declara os seus escopos em uma única classe `<Servico>Scopes` (`final`, com construtor privado, no pacote raiz ao lado do `<Servico>Application`). O `@RequireScope` e os testes usam essas constantes, nunca o escopo escrito como texto. A estrutura espelha a string do escopo:
         - escopo do serviço inteiro é uma constante direta (ex.: `PeopleScopes.READ = "people:read"`, usado como `@RequireScope(PeopleScopes.READ)`);
         - escopo de um recurso fica em uma classe aninhada com o nome do recurso (ex.: `PeopleScopes.Affiliations.READ = "people:affiliations:read"`).
-    - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os clients `bearerOnly: true`, sem inflar o JWT externo.
+    - **Bootstrap do frontend:** `GET /auth/v1/me` agrega o perfil básico da conta e as permissões efetivas de todos os serviços, sem inflar o JWT externo.
 
 ### Declarar o acesso { #declarar-o-acesso }
 
@@ -282,7 +282,7 @@ O fluxo completo está em [Autenticação e Autorização](../architecture/auth-
 !!! info "Decisão"
     - O `minerva-service-starter` exporta telemetria via OTLP e registra o `ObservabilityContextFilter` (`HIGHEST_PRECEDENCE + 20`), que propaga `X-Request-Id` e `X-User-Id`.
     - Todo `RestClient` interno anexa o `ObservationRegistry` para propagar o cabeçalho W3C `traceparent`.
-    - A stack `grafana/otel-lgtm` sobe sob demanda com `--profile observability`, sem expor a porta `3000` no host; o Grafana é acessado apenas via `edge` em `/grafana/`, com SSO estrito no Keycloak, e carrega só os dashboards da pasta `Minerva-Scholar`.
+    - A stack de observabilidade sobe sob demanda com `--profile observability`, sem expor porta no host. Os painéis são acessados apenas via `edge`, em `/grafana/`, com SSO estrito no provedor de identidade, e só os da pasta `Minerva-Scholar` são carregados.
 
 Detalhes de configuração, correlação e dashboards estão em [Observabilidade](../devops/observability.md).
 

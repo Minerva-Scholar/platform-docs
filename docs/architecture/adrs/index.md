@@ -26,3 +26,4 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
 | [ADR-0012](0012-openapi-documentation.md) | Documentação de API com OpenAPI | Aceito |
 | [ADR-0013](0013-edge-authentication-and-authorization.md) | Autenticação e autorização na borda | Aceito |
 | [ADR-0014](0014-email-delivery.md) | Envio de e-mails | Aceito |
+| [ADR-0015](0015-identity-provider.md) | Provedor de identidade | Aceito |

@@ -1,0 +1,41 @@
+# ADR-0015: Provedor de Identidade
+
+- **Status:** Aceito
+- **Data:** 2026-12-23
+
+## Contexto
+
+O Minerva-Scholar precisa de uma ferramenta que guarde os usuários e as senhas e emita os tokens. O Keycloak foi adotado em 2026-11-28, junto da [ADR-0003](0003-domain-boundaries-and-auth-split.md), e esta ADR reúne o que é próprio dele. A ferramenta pode ser trocada, e a troca não deve alcançar os outros serviços nem o restante da documentação.
+
+## Decisão
+
+!!! info "Decisão"
+    ### 1. Keycloak como provedor de identidade
+
+    - O Keycloak é a ferramenta recomendada, e a que o `auth-service` implementa.
+    - **Um realm por instalação:** cada realm tem os próprios usuários, emissor e chaves, como exige a ADR-0016, mesmo quando várias instalações dividem o servidor.
+    - **Alternativa descartada:** um único realm com uma *Organization* por instituição. Os usuários, o emissor e as chaves seriam os mesmos, e o token de uma instituição valeria em outra.
+
+    ### 2. Responsabilidade mínima
+
+    - O Keycloak é só a ferramenta de gestão de identidade. Os dados das pessoas e as regras de usuário são do Minerva ([ADR-0003](0003-domain-boundaries-and-auth-split.md)).
+    - Só o `auth-service` conhece a API e os conceitos dele. Os outros serviços e o restante da documentação falam em provedor de identidade.
+    - Os recursos nativos que acoplariam o Minerva a ele, como as telas de troca de senha e as telas e os e-mails de recuperação, não são usados.
+
+    ### 3. Como os conceitos do Minerva são modelados
+
+    | Conceito do Minerva | No Keycloak |
+    | --- | --- |
+    | Base de usuários de uma instalação | Um realm |
+    | Tipo de conta (`account_type`) | Atributo validado pelo *User Profile* |
+    | Identificador do usuário (`sub`) | UUID gerado pelo Keycloak |
+    | Id da pessoa no usuário | Atributo do usuário |
+    | Data da senha, que garante o uso único do link de recuperação | Data de criação da credencial de senha |
+    | Serviço | Client `bearerOnly: true`, com o nome técnico do serviço como `clientId` |
+    | Permissão | *Client Role* do serviço |
+    | Perfil | *Realm Role* composta, com o prefixo `profile:`, que a separa das *Realm Roles* padrão |
+
+## Consequências
+
+- **Positivas:** trocar a ferramenta exige rever esta ADR, adaptar o `auth-service` e refazer a configuração da infraestrutura, sem mudar os outros serviços.
+- **Negativas:** o `auth-service` precisa traduzir os conceitos do Keycloak para os do Minerva, e uma ferramenta nova precisa atender a todos os itens da tabela acima.
