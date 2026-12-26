@@ -108,8 +108,9 @@ O motivo da fatia vertical e da direção de dependência está na [ADR-0011](..
     - **Remote Native Federation:** cada MFE expõe exatamente `./Routes` e `./Manifest` em `federation.config.mjs`. O compartilhamento de cada dependência é:
         - `@angular/*`, `rxjs` e `@minerva-scholar/web-contracts`: *singleton* com `strictVersion: false`.
         - `@minerva-scholar/ui`, `ng-primitives`, `@tanstack/angular-table` e `tailwind-merge`: *singleton* com `strictVersion: true`. Se a versão do shell não atender à declarada pelo MFE, ele carrega a própria. As quatro seguem a mesma regra, porque a `ui` depende das outras três.
-        - `@minerva-scholar/web-contracts/forms`, `/utils`, `/formatters` e `/validators`: em `skip`, para irem no bundle do MFE.
+        - `@minerva-scholar/web-contracts/forms`, `/utils`, `/formatters` e `/validators`: `singleton: false`, para o MFE usar sempre a própria cópia. Um *secondary entry point* novo também precisa dessa configuração: sem ela, se o shell ainda não o publicar, o *entry point* principal é isolado junto, e o MFE perde a sessão.
     - **Faixa de versão da `ui`:** nas versões `0.x`, `^0.6.1` não aceita a `0.7.0`. Uma nova *minor* da `ui` no shell, portanto, isola os MFEs que ainda não a adotaram. A comparação usa a faixa declarada no `package.json` do MFE, e não a versão instalada. Por isso, a faixa começa na menor versão que tem tudo o que o MFE usa: quem usa algo novo da `0.6.2` declara `^0.6.2`, e não `^0.6.1`.
+    - **Por que `singleton: false` nos *secondary entry points*:** em `skip`, eles não vão para o bundle, porque o pacote raiz é compartilhado: o MFE usaria a versão do shell, ou o *import* não resolveria. Com `strictVersion: true`, uma versão incompatível isolaria também o *entry point* principal, e o MFE perderia a sessão.
     - **`./Manifest` estritamente declarativo:** `MFE_MANIFEST: MfeModuleDescriptor` é exportado como `MFE_MANIFEST` ou `default`, assim como `./Routes` exporta `routes` ou `default`. Ele importa apenas tipos de `@minerva-scholar/web-contracts` e constantes puras de rota e de escopo, sem componentes nem serviços. As constantes podem ser compartilhadas com o `app.routes.ts` do MFE, para que os dois não divirjam.
     - **`app.config.ts` minimalista:** o MFE não registra mocks de sessão nem de notificação em runtime, porque sua execução depende do `web-shell`.
     - **Sessão:** o `accessToken` fica apenas em memória e o `refreshToken` em `localStorage`, sob responsabilidade exclusiva do `web-shell`.
@@ -259,7 +260,7 @@ const displayCpf = formatCpf(person.cpf) || '—';
 | `ui`: componente, sem estilo novo de overlay nem token ou ícone novo | Qualquer ordem |
 | `ui`: estilo de overlay, token ou ícone novo | Shell primeiro. Antes disso, o estilo, a cor ou o ícone falta na tela do módulo |
 | `ui`: remoção de classe de overlay, token ou ícone | Módulos primeiro. O shell só adota quando nenhum módulo publicado depender do que saiu |
-| `web-contracts`: `/forms`, `/utils`, `/formatters` e `/validators` | Qualquer ordem, porque vão embutidos no módulo |
+| `web-contracts`: `/forms`, `/utils`, `/formatters` e `/validators` | Qualquer ordem, porque o módulo usa sempre a própria cópia |
 | `web-contracts`, *entry point* principal: acréscimo | Shell primeiro, se o módulo usar a novidade |
 | `web-contracts`, *entry point* principal: remoção ou mudança incompatível | Módulos deixam de usar primeiro, depois o shell |
 | Angular e RxJS: *patch* ou *minor* | Shell primeiro |
