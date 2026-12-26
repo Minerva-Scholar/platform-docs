@@ -332,7 +332,7 @@ O motivo de cada MFE levar os próprios estilos está em [Contratos Frontend](..
 
 !!! info "Decisão"
     - **Cores:** apenas tokens semânticos de `@minerva-scholar/ui/styles/theme.css`, nunca cores literais do Tailwind.
-    - **Ação `Cancelar`:** sempre com aparência destrutiva.
+    - **Ação `Cancelar`:** com aparência destrutiva. A exceção é a janela que confirma uma ação destrutiva (como excluir): nela, o `Cancelar` tem aparência secundária, para só a ação destrutiva ficar em destaque.
     - **Ações em linhas de tabela e cards** (`Abrir`, `Editar` etc.): aparência secundária, nunca sem fundo, para preservar o contraste.
     - **Formulários de cadastro e edição do domínio:** a página que não é um formulário (por exemplo, uma listagem) abre o formulário em um *Drawer*, com os switches de status por último. A página que já é o próprio formulário (por exemplo, o perfil do usuário) edita os dados nela mesma, sem *Drawer*.
     - **Salvar em formulários de edição:** o botão só é liberado quando os valores atuais diferem dos carregados.
