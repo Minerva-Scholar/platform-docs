@@ -23,7 +23,7 @@ Este guia reúne as regras e os fluxos para publicar e consumir mensagens nos mi
 
     A mesma mensagem pode ser entregue mais de uma vez. Isso não é um problema da ferramenta: quem consome [trata a repetição](#mensagens-repetidas).
 
-    Nenhum serviço do Minerva usa a ferramenta diretamente nem depende dela: todos publicam e consomem só pelo starter. Um serviço de uma instituição que não possa usá-lo, por ser de outra linguagem, segue o mesmo contrato das mensagens. Ele também usa o [prefixo da instalação](#topicos-e-chave), se houver. Outra ferramenta com as mesmas garantias pode ser acrescentada no starter, em outro módulo, sem mudar os serviços nem o formato das mensagens. Cada instalação escolhe a sua na configuração. O porquê está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
+    Nenhum serviço do Minerva usa a ferramenta diretamente nem depende dela: todos publicam e consomem só pelo starter. Um serviço de uma instituição que não possa usá-lo, por ser de outra linguagem, segue o mesmo contrato das mensagens. Ele também usa o [prefixo da instalação](#topicos-e-chave), se houver, e escolhe a partição de cada mensagem do mesmo jeito que o starter ([ADR-0006](../architecture/adrs/0006-hybrid-communication.md)). Outra ferramenta com as mesmas garantias pode ser acrescentada no starter, em outro módulo, sem mudar os serviços nem o formato das mensagens. Cada instalação escolhe a sua na configuração. O porquê está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
 
 ---
 

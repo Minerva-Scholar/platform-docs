@@ -7,7 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
-| 2026-12-26 | O código de mensageria passa a ficar em módulos próprios do starter, com a parte comum separada da ferramenta, e só os serviços que a usam os carregam. A ferramenta é escolhida na configuração da instalação. A DLT passa a ter uma só partição. O consumo pode ser desligado por instância, para escalar separado do HTTP. |
+| 2026-12-26 | O código de mensageria passa a ficar em módulos próprios do starter, com a parte comum separada da ferramenta, e só os serviços que a usam os carregam. A ferramenta é escolhida na configuração da instalação. Definido o cálculo da partição para quem publica sem o starter. A DLT passa a ter uma só partição. O consumo pode ser desligado por instância, para escalar separado do HTTP. |
 | 2026-12-26 | Definidos o repasse da identidade do usuário e a propagação dos erros nas chamadas entre serviços, e a separação entre client interno e externo. |
 | 2026-12-23 | A mensageria passa a ser usada só pelo starter, e o Kafka passa de obrigatório a recomendado: a decisão exige garantias, e não a ferramenta. O `X-Tenant-Id` deixa de existir ([ADR-0016](0016-installation-and-customization.md)). |
 | 2026-12-22 | Detalhada a comunicação assíncrona: eventos e comandos, um tópico por entidade (no lugar de um por evento), JSON sem registro de schemas, Outbox lida pelo próprio serviço, idempotência em tabela, DLT por consumidor, mensagens protegidas e código comum no starter. |
@@ -69,7 +69,7 @@ Com o isolamento estrito de schemas ([ADR-0004](0004-schema-per-service.md)), to
     | Garantia | No Kafka |
     | --- | --- |
     | Não perder mensagens | A publicação só termina quando todas as réplicas em sincronia a confirmam, com o produtor idempotente |
-    | Ordem por chave | Mensagens com a mesma chave vão para a mesma partição. A quantidade de partições não muda depois que o tópico está em uso, porque a mudança levaria chaves existentes para outra partição |
+    | Ordem por chave | Mensagens com a mesma chave vão para a mesma partição. A quantidade de partições não muda depois que o tópico está em uso, porque a mudança levaria chaves existentes para outra partição. Um serviço que publica sem usar o starter calcula a partição como o cliente Java do Kafka (murmur2), para que a mesma chave não vá para partições diferentes |
     | Todos recebem | Cada serviço é um grupo de consumidores, com a própria posição de leitura |
     | Falha separada | A DLT é um tópico comum, criado pelo starter com uma só partição, porque recebe poucas mensagens |
 
