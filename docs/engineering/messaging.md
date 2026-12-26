@@ -234,9 +234,26 @@ flowchart TD
     | --- | --- |
     | Ferramenta no ambiente local | Versão da imagem fixada e sem porta publicada no host |
     | Criação de tópicos | Só os declarados no código dos serviços. A ferramenta não cria tópicos sozinha |
+    | Paralelismo (quantas mensagens de um tópico cada serviço trata ao mesmo tempo, somando as instâncias, sem perder a ordem por chave) | 3 por padrão. No Kafka, é o número de partições. O serviço dono [escolhe outra faixa](#escolher-o-paralelismo), se precisar, antes de o tópico entrar em uso |
+    | Paralelismo da DLT | 1, porque ela recebe poucas mensagens |
     | Retenção | 7 dias; um tópico com dados sensíveis declara uma retenção menor |
     | Publicação | Só termina quando a ferramenta confirma que guardou a mensagem |
     | Consumo | Confirmação depois do processamento |
+
+### Escolher o paralelismo { #escolher-o-paralelismo }
+
+!!! info "Decisão"
+    O serviço dono escolhe uma das três faixas ao criar o tópico:
+
+    | Paralelismo | Quando usar |
+    | --- | --- |
+    | 1 | Cadastros que quase não mudam |
+    | 3 | O padrão, para os demais casos |
+    | 6 | Tópicos com picos de mensagens ou com tratamento demorado, como o envio de e-mails |
+
+    - **Pico, e não média:** um tópico parado quase o ano todo, mas que concentra o movimento em poucos dias, fica na faixa mais alta.
+    - **Na dúvida, a faixa de cima:** aumentar o paralelismo de um tópico em uso exige uma [versão nova](#evolucao-do-contrato), porque mudaria a ordem das mensagens de uma mesma chave.
+    - **Com 1, uma falha segura todo o tópico:** durante as [novas tentativas](#falhas), o serviço que falhou não trata as mensagens seguintes, mesmo as de outras chaves.
 
 ### Tabelas de mensageria { #tabelas-de-mensageria }
 
@@ -259,6 +276,7 @@ flowchart TD
     | Mudar o tipo, o formato ou o significado de um campo | Versão nova |
     | Campo obrigatório novo em um comando | Versão nova |
     | Mudar a chave da mensagem | Versão nova |
+    | Mudar o paralelismo de um tópico em uso | Versão nova |
 
 ### Adicionar um campo ou um `eventType` { #adicionar-campo }
 
