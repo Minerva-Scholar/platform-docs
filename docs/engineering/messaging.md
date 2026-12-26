@@ -51,7 +51,7 @@ Há dois tipos de mensagem:
     - **Um tópico por entidade:** todas as mensagens da entidade vão para o mesmo tópico, e o `eventType` diz o que ocorreu ou o que se pede.
     - **Chave obrigatória:** toda mensagem tem chave, e mensagens com a mesma chave são lidas na ordem em que foram publicadas. Ela não é a chave secreta das [mensagens protegidas](#mensagens-protegidas) e fica sempre legível.
     - **Escolha da chave:** é o id de quem precisa ter as mensagens em ordem. Em geral é a própria entidade. Se a regra de quem consome depende de um conjunto, a chave é o id do conjunto: quando o acesso de uma pessoa depende de todos os vínculos dela, a chave dos eventos de vínculo é o id da pessoa.
-    - **Declaração:** o serviço dono do contrato declara o tópico no próprio código. O consumidor declara apenas a própria DLT.
+    - **Declaração:** o serviço dono do contrato declara o tópico no próprio código. O consumidor não o cria, só a própria DLT, o que o starter faz sozinho.
 
 ---
 
@@ -231,6 +231,8 @@ flowchart TD
 
 !!! info "Decisão"
     - **Novas tentativas:** até 5 tentativas no próprio tópico, com esperas de 2, 4, 8 e 16 segundos (30 segundos no total). O consumidor pode ajustar esses valores. As mensagens seguintes com a mesma chave esperam, o que mantém a ordem, e as de outras chaves também podem esperar.
+    - **Recusa definitiva:** quando o tratamento sabe que repetir não adianta, ele recusa a mensagem, que vai direto para a DLT.
+    - **Espera por outro sistema:** quando a dependência está fora do ar, o tratamento pode pedir para tentar mais tarde, sem contar como tentativa. As mensagens seguintes esperam junto, então ele define quando desistir. É o que o `notification-service` faz com o [provedor de e-mail](services/notification.md).
     - **Mensagem inválida:** JSON malformado, campo obrigatório ausente ou comando desconhecido vai direto para a DLT, porque tentar de novo não resolve.
     - **DLT por consumidor:** o nome é `<tópico>.<consumidor>.dlt` (ex.: `people.affiliation.v1.auth.dlt`). Ela tem a mesma retenção do tópico de origem.
 
@@ -345,10 +347,9 @@ Aqui o dono do contrato é quem executa, então a ordem se inverte.
 1. **Conferir o contrato** no repositório do serviço dono: os `eventType` disponíveis, os campos do `payload` e a chave. Se a ordem necessária não é a que a chave garante, a mudança é discutida com o serviço dono antes de começar.
 2. **Avaliar as mensagens atrasadas** de cada `eventType` usado, conforme [Mensagens atrasadas](#mensagens-atrasadas). Na primeira execução, o consumidor pode receber mensagens de até 7 dias antes.
 3. **Planejar a carga inicial**, se o serviço precisar do que ocorreu antes de ele existir.
-4. **Declarar a DLT** do serviço para aquele tópico.
-5. **Tratar os `eventType` usados** e ignorar os demais. Em um tópico de comandos, todos são tratados.
-6. **Garantir a idempotência**, conforme [Mensagens repetidas](#mensagens-repetidas).
-7. **Rever as novas tentativas:** ajustar os valores se a dependência chamada costuma ficar fora do ar por mais de 30 segundos.
+4. **Tratar os `eventType` usados** e ignorar os demais. Em um tópico de comandos, todos são tratados.
+5. **Garantir a idempotência**, conforme [Mensagens repetidas](#mensagens-repetidas).
+6. **Rever as novas tentativas:** decidir o que fazer se a dependência chamada costuma ficar fora do ar por mais de 30 segundos: ajustar os valores ou [esperar a volta dela](#falhas).
 
 ---
 
