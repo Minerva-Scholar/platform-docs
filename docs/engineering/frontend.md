@@ -344,6 +344,7 @@ O motivo de cada MFE levar os próprios estilos está em [Contratos Frontend](..
         - A referência é capturada de novo sempre que o formulário é recarregado, por exemplo com os dados devolvidos pela API depois de salvar.
     - **Campos formatados:** dígitos verificadores (por exemplo, de CPF) são validados antes do envio, e campos como CPF e telefone são formatados no evento `(blur)`, no próprio MFE.
     - **Filtros ativos:** filtros discretos aparecem como *chips* removíveis na própria barra de filtros.
+    - **Tabela sem linhas:** o estado vazio mostra só o título "Nenhum X corresponde à busca" (por exemplo, "Nenhuma pessoa corresponde à busca"), sem descrição. Ele nunca sugere cadastrar um registro. Em uma tabela sem busca, o título é "Nenhum X encontrado".
     - ***Overlays* não buscam dados:** um *overlay* (*Drawer* ou *Dialog*) nunca chama a API.
         - A página busca os dados antes de abri-lo e os entrega prontos na abertura.
         - O *overlay* nunca abre com dados em carregamento ou com erro.
