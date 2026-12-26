@@ -171,6 +171,7 @@ sequenceDiagram
     - Uma tarefa do starter lê a tabela em intervalos curtos e publica as mensagens pendentes. Uma só instância do serviço publica por vez, para manter a ordem.
     - Com a mensageria fora do ar, o serviço continua funcionando, e as mensagens saem quando ela volta.
     - Se a tarefa cair entre publicar e marcar, a mensagem é publicada de novo. A idempotência do consumidor trata a repetição.
+    - As mensagens enviadas são apagadas depois de 1 dia. As que ainda não saíram ficam guardadas sem prazo, e os painéis de [observabilidade](#observabilidade) as mostram.
 
 ---
 
