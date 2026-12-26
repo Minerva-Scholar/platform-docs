@@ -378,5 +378,6 @@ Todas as falhas de autenticação, autorização e integração seguem `applicat
 | `403 Forbidden` | `forbidden` | Acesso externo a rota `/internal/` no `gateway`, usuário autenticado sem algum escopo exigido pela política do serviço, ou regra de negócio do serviço. |
 | `404 Not Found` | `not-found` | Rota fora da política de acesso de um serviço da lista, respondida pelo `gateway`. |
 | `502 Bad Gateway` | `identity-provider-error` | Falha nas consultas que o próprio `gateway` faz ao `auth` (resolução de JWKS, permissões ou perfis) ou na comunicação entre `auth` e o provedor de identidade. |
+| `502 Bad Gateway` | `bad-gateway` | Um sistema externo respondeu com um erro que o serviço não converteu, ou outro serviço do Minerva respondeu com um erro fora do formato `application/problem+json` ([Engenharia Backend](../engineering/backend.md#erros-em-chamadas)). |
 | `503 Service Unavailable` | `service-unavailable` | O serviço de destino da requisição está fora do ar, como o `auth` no login, ou o serviço não consegue concluir a operação porque uma dependência está fora do ar, como a mensageria ou o `people-service` na recuperação de senha. |
 | `504 Gateway Timeout` | `gateway-timeout` | O serviço de destino ou uma dependência recebeu a requisição e não respondeu a tempo. A operação pode ter sido concluída. |

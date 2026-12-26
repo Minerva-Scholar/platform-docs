@@ -199,6 +199,16 @@ O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-
     - **Encaminhamento do `gateway`:** as mesmas respostas valem quando o serviço de destino está fora do ar ou não responde a tempo, inclusive o `auth-service`.
     - **Exceção para a identidade:** qualquer falha na comunicação do `auth-service` com o provedor de identidade, ou nas consultas que o próprio `gateway` faz ao `auth-service`, responde `502` com o `type` `identity-provider-error`, e não os tipos acima ([Autenticação e Autorização](../architecture/auth-flow.md#respostas-de-erro)).
 
+### Erros respondidos em chamadas HTTP { #erros-em-chamadas }
+
+!!! info "Decisão"
+    - **Erro de outro serviço do Minerva é propagado:** o que o serviço não tratar chega a quem fez a requisição com o mesmo `status`, `type`, `title`, `detail` e `errors`, qualquer que seja o status. O serviço dono do erro sabe o que aconteceu, e trocá-lo por um `500` perderia essa informação.
+        - O `instance` é a rota que o usuário chamou, para não expor a rota interna.
+        - O `401` não é exceção: entre serviços, ele só acontece se a identidade não foi repassada, o que é um erro de implementação a corrigir, e não a esconder.
+        - O serviço que não quer expor o erro o trata, com uma exceção própria ou com a resposta genérica oferecida pelo starter: `502` com o `type` `bad-gateway`, e o original só no log.
+    - **Erro de sistema externo é convertido:** o serviço que se conecta com um sistema fora do Minerva converte os erros relevantes dele em exceções próprias, com `type` e `detail` do Minerva. Por exemplo, o `auth-service` converte o conflito do provedor de identidade em `user-already-exists`.
+    - **Último recurso:** o erro externo que ninguém converteu e o erro interno que não veio em `application/problem+json` respondem `502` com o `type` `bad-gateway`. O status e o corpo originais vão só para o log.
+
 ---
 
 ## 13. Exceções Semânticas de Domínio { #excecoes-de-dominio }

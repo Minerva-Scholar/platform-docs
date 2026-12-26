@@ -7,7 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
-| 2026-12-26 | Definido o repasse da identidade do usuário nas chamadas entre serviços. |
+| 2026-12-26 | Definidos o repasse da identidade do usuário e a propagação dos erros nas chamadas entre serviços. |
 | 2026-12-23 | A mensageria passa a ser usada só pelo starter, e o Kafka passa de obrigatório a recomendado: a decisão exige garantias, e não a ferramenta. O `X-Tenant-Id` deixa de existir ([ADR-0016](0016-installation-and-customization.md)). |
 | 2026-12-22 | Detalhada a comunicação assíncrona: eventos e comandos, um tópico por entidade (no lugar de um por evento), JSON sem registro de schemas, Outbox lida pelo próprio serviço, idempotência em tabela, DLT por consumidor, mensagens protegidas e código comum no starter. |
 | 2026-12-12 | O `gateway` passa a enviar `X-User-Profiles` no lugar de `X-User-Scope` e a aplicar a autorização na borda ([ADR-0013](0013-edge-authentication-and-authorization.md)). |
@@ -32,6 +32,7 @@ Com o isolamento estrito de schemas ([ADR-0004](0004-schema-per-service.md)), to
     - **Versão na URI, por serviço:** cada serviço evolui a própria API sem coordenar com os demais, e o `gateway` encaminha sem *path rewrite*.
     - **Identidade validada na borda:** o `gateway` valida o token e informa o usuário aos serviços ([ADR-0009](0009-identity-and-rbac.md) e [ADR-0013](0013-edge-authentication-and-authorization.md)).
     - **Identidade repassada entre serviços:** o serviço que chama outro durante a requisição repassa a identidade do usuário nos mesmos cabeçalhos que o `gateway` envia. Colocar esses dados no contrato de cada rota foi descartado: eles já vêm do token, e cada contrato teria de repeti-los.
+    - **Erros propagados entre serviços:** o erro que o serviço chamador não trata chega ao usuário como foi respondido pelo serviço dono, que é quem sabe o que aconteceu. Trocá-lo por um erro interno genérico foi descartado, porque perde essa informação.
 
     ### 2. Comunicação assíncrona (mensageria)
 
@@ -71,4 +72,4 @@ As regras do dia a dia estão em [Engenharia Backend](../../engineering/backend.
 ## Consequências
 
 - **Positivas:** padronização uniforme entre todos os microsserviços, versionamento independente sem *path rewrite*, validação de autenticação sem chamadas extras por requisição e garantia de entrega/idempotência nos fluxos assíncronos.
-- **Negativas:** exige garantir isolamento de rede para que serviços internos não sejam acessíveis fora do `gateway` e impõe disciplina de Outbox/idempotência nos serviços que usarem eventos. O consumidor recebe todos os tipos de mensagem da entidade e ignora os que não usa. Sem registro de schemas, a compatibilidade dos contratos depende de testes e de revisão. O tratamento de mensagens atrasadas depende do cuidado de quem escreve cada consumidor. Cada ferramenta de mensageria nova precisa ser implementada e testada no starter.
+- **Negativas:** exige garantir isolamento de rede para que serviços internos não sejam acessíveis fora do `gateway` e impõe disciplina de Outbox/idempotência nos serviços que usarem eventos. Com a propagação dos erros, o usuário pode receber o erro de um serviço que ele não chamou diretamente. O consumidor recebe todos os tipos de mensagem da entidade e ignora os que não usa. Sem registro de schemas, a compatibilidade dos contratos depende de testes e de revisão. O tratamento de mensagens atrasadas depende do cuidado de quem escreve cada consumidor. Cada ferramenta de mensageria nova precisa ser implementada e testada no starter.
