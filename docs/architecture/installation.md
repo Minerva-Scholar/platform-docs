@@ -87,6 +87,8 @@ flowchart LR
     | Provedor de identidade | O servidor pode ser compartilhado. Os usuários, as chaves e o emissor (quem o token diz que o gerou) são próprios de cada instalação |
     | Banco e mensageria | O servidor pode ser compartilhado. O banco, os tópicos e as credenciais são próprios de cada instalação |
 
+Em um servidor de mensageria compartilhado, cada instalação configura um prefixo, que separa os tópicos e os consumidores dela ([Mensageria](../engineering/messaging.md#topicos-e-chave)). Com um servidor só para ela, o prefixo não é necessário. Um serviço da instituição que não usa a biblioteca comum precisa acrescentar o prefixo por conta própria.
+
 Compartilhar um servidor economiza recursos, mas uma queda ou uma atualização dele afeta todas as instalações que o usam.
 
 ---

@@ -23,7 +23,7 @@ Este guia reúne as regras e os fluxos para publicar e consumir mensagens nos mi
 
     A mesma mensagem pode ser entregue mais de uma vez. Isso não é um problema da ferramenta: quem consome [trata a repetição](#mensagens-repetidas).
 
-    Nenhum serviço do Minerva usa a ferramenta diretamente nem depende dela: todos publicam e consomem só pelo starter. Um serviço de uma instituição que não possa usá-lo, por ser de outra linguagem, segue o mesmo contrato das mensagens. Outra ferramenta com as mesmas garantias pode ser acrescentada no starter, em outro módulo, sem mudar os serviços nem o formato das mensagens. Cada instalação escolhe a sua na configuração. O porquê está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
+    Nenhum serviço do Minerva usa a ferramenta diretamente nem depende dela: todos publicam e consomem só pelo starter. Um serviço de uma instituição que não possa usá-lo, por ser de outra linguagem, segue o mesmo contrato das mensagens. Ele também usa o [prefixo da instalação](#topicos-e-chave), se houver. Outra ferramenta com as mesmas garantias pode ser acrescentada no starter, em outro módulo, sem mudar os serviços nem o formato das mensagens. Cada instalação escolhe a sua na configuração. O porquê está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
 
 ---
 
@@ -54,6 +54,7 @@ Há dois tipos de mensagem:
     - **Chave obrigatória:** toda mensagem tem chave, e mensagens com a mesma chave são lidas na ordem em que foram publicadas. Ela não é a chave secreta das [mensagens protegidas](#mensagens-protegidas) e fica sempre legível.
     - **Escolha da chave:** é o id de quem precisa ter as mensagens em ordem. Em geral é a própria entidade. Se a regra de quem consome depende de um conjunto, a chave é o id do conjunto: quando o acesso de uma pessoa depende de todos os vínculos dela, a chave dos eventos de vínculo é o id da pessoa.
     - **Declaração:** o serviço dono do contrato declara o tópico no próprio código. O consumidor não o cria, só a própria DLT, o que o starter faz sozinho.
+    - **Prefixo da instalação:** instalações que usam o mesmo servidor de mensageria configuram, cada uma, um prefixo próprio. O starter o acrescenta ao nome dos tópicos, das DLTs e dos consumidores no servidor. O código, os contratos e os logs usam sempre o nome sem o prefixo.
 
 ---
 
