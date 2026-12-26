@@ -174,6 +174,12 @@ O porquê está na [ADR-0016](../architecture/adrs/0016-installation-and-customi
     - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*. Uma versão nova só é criada em uma mudança incompatível.
     - `POST` de criação retorna `201 Created` com header `Location` relativo, gerado com `Locations.of(<Recurso>Controller.class, c -> c.findById(id))` do starter a partir da rota do `GET` do recurso criado, sem montar o caminho em texto.
     - Toda chamada HTTP de saída define os timeouts de conexão (`connect`) e de leitura (`read`), inclusive o encaminhamento do `gateway` aos serviços. As esperas de um serviço pelas próprias dependências, como o banco e outros serviços, são curtas o bastante para ele responder antes de o `gateway` desistir, porque é o serviço que sabe o que falhou.
+    - **Clients HTTP:** todo client é criado a partir de uma das duas bases do `minerva-service-starter`, escolhida pelo destino da chamada. As duas trazem os timeouts padrão, ajustáveis por serviço e por client, a propagação do `traceparent` e o tratamento das [falhas de conexão e de tempo](#erros-rfc-9457) e dos [erros respondidos](#erros-em-chamadas). Ficam no serviço as rotas, os DTOs e as exceções próprias.
+        - **Client interno**, para outro serviço do Minerva: repassa o `X-Request-Id` e os cabeçalhos de identidade do usuário (`X-User-Id`, `X-User-Email`, `X-Account-Type` e `X-User-Profiles`) da requisição em andamento. Sem usuário, como em uma mensagem ou uma tarefa agendada, os cabeçalhos de identidade não são enviados. Ao processar uma mensagem, o `X-Request-Id` é o `correlationId` dela ([Mensageria](messaging.md#observabilidade)).
+        - **Client externo**, para qualquer sistema fora do Minerva, inclusive o provedor de identidade: não envia nenhum desses cabeçalhos.
+        - **Sem seguir redirecionamentos:** a identidade do usuário ou uma credencial poderia ir parar em outro endereço. O serviço que precisar disso em uma chamada externa liga de forma explícita.
+        - **Endereço por variável de ambiente**, para cada destino.
+        - **Sem nova tentativa automática:** repetir uma escrita poderia duplicá-la.
     - **Usuário logado fora do contrato:** os dados de quem está logado nunca são parâmetro nem campo de uma requisição entre serviços, porque já vão nos cabeçalhos. O id de um usuário só faz parte do contrato quando ele é o alvo da operação, e não quem a pediu, como em uma consulta à conta de outra pessoa.
     - Uma escrita que causaria problema se fosse repetida, como criar o mesmo registro duas vezes, exige o cabeçalho `Idempotency-Key`.
     - **Documentação OpenAPI:** gerada pelo starter, sem configuração no serviço. Com o profile `dev`, a especificação de cada versão da API fica em `/<service>/docs/openapi/v<N>` e o Swagger UI em `/<service>/docs/swagger-ui`, com os escopos do `@RequireScope` em cada operação. Sem o profile `dev`, esses caminhos não existem. Um serviço com mais de uma versão da API declara as versões em `minerva.openapi.api-versions` (padrão `v1`).
@@ -322,7 +328,7 @@ O fluxo completo está em [Autenticação e Autorização](../architecture/auth-
 
 !!! info "Decisão"
     - O `minerva-service-starter` exporta telemetria via OTLP e registra o `ObservabilityContextFilter` (`HIGHEST_PRECEDENCE + 20`), que propaga `X-Request-Id` e `X-User-Id`.
-    - Todo `RestClient` interno anexa o `ObservationRegistry` para propagar o cabeçalho W3C `traceparent`.
+    - Todo client HTTP anexa o `ObservationRegistry` para propagar o cabeçalho W3C `traceparent`, e o client interno também repassa o `X-Request-Id` da requisição em andamento. As [bases do starter](#contratos-http) já fazem os dois.
     - A stack de observabilidade sobe sob demanda com `--profile observability`, sem expor porta no host. Os painéis são acessados apenas via `edge`, em `/grafana/`, com SSO estrito no provedor de identidade, e só os da pasta `Minerva-Scholar` são carregados.
 
 Detalhes de configuração, correlação e dashboards estão em [Observabilidade](../devops/observability.md).
