@@ -24,12 +24,15 @@ flowchart LR
 
 ## 2. Correlação de Requisições (`X-Request-Id` e `X-User-Id`)
 
-O filtro `ObservabilityContextFilter` (auto-registrado pelo `minerva-service-starter` com ordem `HIGHEST_PRECEDENCE + 20`, após o `GatewayAuthFilter`) correlaciona automaticamente cada requisição nos logs e nos spans:
+Dois filtros registrados pelo `minerva-service-starter` correlacionam automaticamente cada requisição nos logs e nos spans:
+
+- **`RequestIdFilter`** (`HIGHEST_PRECEDENCE + 5`): cuida do `X-Request-Id`. Vem antes da autenticação do `gateway`, para que as consultas feitas nela e as respostas de erro dela também tenham o identificador.
+- **`UserIdFilter`** (`HIGHEST_PRECEDENCE + 20`): cuida do `X-User-Id`. Vem depois da autenticação do `gateway`, que é quem preenche esse cabeçalho.
 
 | Cabeçalho HTTP | Chave no MDC (Logs) | Atributo no Span OpenTelemetry | Quando é preenchido |
 | --- | --- | --- | --- |
-| `X-Request-Id` | `requestId` | `http.request.id` | Todas as requisições (gerado ou preservado pelo `edge` e ecoado na resposta) |
-| `X-User-Id` | `userId` | `enduser.id` | Rotas autenticadas (injetado pelo `gateway` após validação do JWT) |
+| `X-Request-Id` | `requestId` | `http.request.id` | Todas as requisições (gerado ou preservado pelo `edge`, repassado nas chamadas entre serviços e ecoado na resposta) |
+| `X-User-Id` | `userId` | `enduser.id` | Rotas autenticadas (injetado pelo `gateway` após validação do JWT e repassado nas chamadas entre serviços) |
 
 ---
 

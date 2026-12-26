@@ -327,7 +327,7 @@ O fluxo completo está em [Autenticação e Autorização](../architecture/auth-
 ## 17. Observabilidade { #observabilidade }
 
 !!! info "Decisão"
-    - O `minerva-service-starter` exporta telemetria via OTLP e registra o `ObservabilityContextFilter` (`HIGHEST_PRECEDENCE + 20`), que propaga `X-Request-Id` e `X-User-Id`.
+    - O `minerva-service-starter` exporta telemetria via OTLP e registra os filtros `RequestIdFilter` e `UserIdFilter`, que levam o `X-Request-Id` e o `X-User-Id` aos logs e aos spans.
     - Todo client HTTP anexa o `ObservationRegistry` para propagar o cabeçalho W3C `traceparent`, e o client interno também repassa o `X-Request-Id` da requisição em andamento. As [bases do starter](#contratos-http) já fazem os dois.
     - A stack de observabilidade sobe sob demanda com `--profile observability`, sem expor porta no host. Os painéis são acessados apenas via `edge`, em `/grafana/`, com SSO estrito no provedor de identidade, e só os da pasta `Minerva-Scholar` são carregados.
 
