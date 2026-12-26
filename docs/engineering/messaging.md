@@ -123,6 +123,14 @@ O `payload` de uma mensagem protegida tem só dois campos: `keyId`, o identifica
 }
 ```
 
+!!! info "Decisão"
+    O formato faz parte do contrato, porque um serviço que não usa o starter também precisa segui-lo:
+
+    - **`ciphertext`:** é o base64 de três partes em sequência: um nonce aleatório de 12 bytes, novo a cada mensagem, o `payload` original cifrado e a tag de autenticação de 16 bytes.
+    - **Dado autenticado:** é o texto `<eventId>:<eventType>`, em UTF-8, com os dois valores exatamente como estão no envelope. Assim, o conteúdo de uma mensagem não pode ser usado em outra.
+    - **Chave:** tem 32 bytes aleatórios.
+    - **`keyId`:** tem até 32 letras, números, pontos, hífens ou sublinhados, e começa com letra ou número.
+
 #### Trocar a chave { #trocar-a-chave }
 
 1. Todos os serviços que usam o tópico recebem a chave nova, com outro identificador, e mantêm a antiga. As mensagens ainda são publicadas com a antiga.
