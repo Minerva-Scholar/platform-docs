@@ -173,7 +173,7 @@ O porquê está na [ADR-0016](../architecture/adrs/0016-installation-and-customi
 !!! info "Decisão"
     - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*. Uma versão nova só é criada em uma mudança incompatível.
     - `POST` de criação retorna `201 Created` com header `Location` relativo, gerado com `Locations.of(<Recurso>Controller.class, c -> c.findById(id))` do starter a partir da rota do `GET` do recurso criado, sem montar o caminho em texto.
-    - Toda chamada HTTP de saída define os timeouts de conexão (`connect`) e de leitura (`read`).
+    - Toda chamada HTTP de saída define os timeouts de conexão (`connect`) e de leitura (`read`), inclusive o encaminhamento do `gateway` aos serviços. As esperas de um serviço pelas próprias dependências, como o banco e outros serviços, são curtas o bastante para ele responder antes de o `gateway` desistir, porque é o serviço que sabe o que falhou.
     - Uma escrita que causaria problema se fosse repetida, como criar o mesmo registro duas vezes, exige o cabeçalho `Idempotency-Key`.
     - **Documentação OpenAPI:** gerada pelo starter, sem configuração no serviço. Com o profile `dev`, a especificação de cada versão da API fica em `/<service>/docs/openapi/v<N>` e o Swagger UI em `/<service>/docs/swagger-ui`, com os escopos do `@RequireScope` em cada operação. Sem o profile `dev`, esses caminhos não existem. Um serviço com mais de uma versão da API declara as versões em `minerva.openapi.api-versions` (padrão `v1`).
         - As rotas `/internal/` ficam fora da especificação.
@@ -192,7 +192,11 @@ O porquê do versionamento está na [ADR-0006](../architecture/adrs/0006-hybrid-
     - O `DefaultProblemExceptionHandler` do starter (`@Order(Ordered.HIGHEST_PRECEDENCE + 100)`) trata os erros transversais.
     - Exceções de domínio estendem o `DomainException` do starter e são convertidas pelo próprio `DefaultProblemExceptionHandler`; um handler próprio do serviço só existe para exceções que não são de domínio e usa `@Order(Ordered.HIGHEST_PRECEDENCE)` para ter precedência.
     - Respostas `500` nunca expõem detalhes internos nem *stacktrace*.
-    - **Dependência fora do ar:** quando o serviço não consegue concluir a operação porque algo de que ele depende está fora do ar, como a mensageria ou outro serviço, a resposta é `503` com o `type` `service-unavailable`, e pede para tentar mais tarde. As falhas de comunicação com o `auth-service` e com o provedor de identidade continuam com o `502` descrito em [Autenticação e Autorização](../architecture/auth-flow.md#respostas-de-erro).
+    - **Dependência fora do ar:** quando o serviço não consegue concluir a operação porque algo de que ele depende está fora do ar, como o banco, a mensageria ou outro serviço, a resposta é `503` com o `type` `service-unavailable`, e pede para tentar mais tarde.
+    - **Dependência que não respondeu a tempo:** quando a conexão foi feita e o tempo de leitura acabou, a resposta é `504` com o `type` `gateway-timeout`. A operação pode ter sido concluída, então a mensagem pede para conferir antes de repetir.
+    - **Tratamento pelo starter:** o `minerva-service-starter` converte sozinho em `503` a falha de conexão, e em `504` o fim do tempo de leitura, tanto no banco quanto em uma chamada HTTP. As migrations não têm limite de tempo, para que uma migration longa não seja interrompida durante a implantação. O serviço só lança a `ServiceUnavailableException` do starter quando a falha não chega como uma dessas, como na verificação da mensageria.
+    - **Encaminhamento do `gateway`:** as mesmas respostas valem quando o serviço de destino está fora do ar ou não responde a tempo, inclusive o `auth-service`.
+    - **Exceção para a identidade:** qualquer falha na comunicação do `auth-service` com o provedor de identidade, ou nas consultas que o próprio `gateway` faz ao `auth-service`, responde `502` com o `type` `identity-provider-error`, e não os tipos acima ([Autenticação e Autorização](../architecture/auth-flow.md#respostas-de-erro)).
 
 ---
 
