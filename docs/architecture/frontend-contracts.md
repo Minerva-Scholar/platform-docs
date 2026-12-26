@@ -72,6 +72,8 @@ Como usar cada contrato no código está em [Engenharia Frontend](../engineering
     - **O que não passa de uma versão para a outra:** um módulo com a própria versão da `ui` não recebe o que o shell configura nela, como as mensagens de validação. Por isso, cada módulo cuida das próprias mensagens.
     - **Overlays:** os estilos do painel vêm sempre do shell, porque o overlay é montado fora da área do módulo. O conteúdo usa os estilos do módulo, e o comportamento vem da versão da `ui` que o módulo usa. Toasts e snackbars são inteiramente do shell.
 
+A ordem em que o shell e os módulos adotam cada tipo de mudança está em [Engenharia Frontend](../engineering/frontend.md#ordem-de-atualizacao).
+
 ---
 
 ## 6. Federação de Rotas e Manifesto de Navegação { #federacao }

@@ -86,6 +86,6 @@ Ao fazer merge desse PR na `main`, a automação de CD cria a tag Git `vX.Y.Z` e
 ## 5. Ordem de Release
 
 !!! info "Decisão"
-    Bibliotecas base (`java-service-starter`, `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`) são publicadas e confirmadas no GitHub Packages **antes** de atualizar a dependência e abrir Pull Requests nos repositórios consumidores.
+    Bibliotecas base (`java-service-starter`, `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`) são publicadas e confirmadas no GitHub Packages **antes** de atualizar a dependência e abrir Pull Requests nos repositórios consumidores. No frontend, a ordem entre o `web-shell` e os módulos depende do que mudou na biblioteca: [Ordem de atualização entre shell e módulos](../engineering/frontend.md#ordem-de-atualizacao).
 
     **Ponteiros de submódulo no `platform` e no `web-platform`:** o ponteiro de um repositório só muda quando sai uma release dele. Ele aponta para o commit de merge da release na `main`, que recebe a tag `vX.Y.Z`, nunca para um commit da `develop`. Antes da primeira release, aponta para o commit inicial da `main`. No `platform`, o ponteiro não afeta o CI, que valida o compose sem baixar os submódulos, nem o compose local, que monta as imagens a partir da pasta de cada serviço. Por isso, atualizá-lo a cada push da `develop` só geraria commits de ponteiro.

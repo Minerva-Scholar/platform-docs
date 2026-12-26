@@ -247,6 +247,27 @@ const displayCpf = formatCpf(person.cpf) || '—';
 <td>{{ person.birthDate | mnvIsoDate: '—' }}</td>
 ```
 
+### Ordem de atualização entre shell e módulos { #ordem-de-atualizacao }
+
+!!! info "Decisão"
+    - **Para acrescentar:** biblioteca, depois shell, depois módulos.
+    - **Para remover:** os módulos deixam de usar, e só então o shell adota a versão sem aquilo.
+
+| O que mudou | Ordem |
+| --- | --- |
+| Telas e regras do próprio módulo | O módulo atualiza quando quiser |
+| `ui`: componente, sem estilo novo de overlay nem token ou ícone novo | Qualquer ordem |
+| `ui`: estilo de overlay, token ou ícone novo | Shell primeiro. Antes disso, o estilo, a cor ou o ícone falta na tela do módulo |
+| `ui`: remoção de classe de overlay, token ou ícone | Módulos primeiro. O shell só adota quando nenhum módulo publicado depender do que saiu |
+| `web-contracts`: `/forms`, `/utils`, `/formatters` e `/validators` | Qualquer ordem, porque vão embutidos no módulo |
+| `web-contracts`, *entry point* principal: acréscimo | Shell primeiro, se o módulo usar a novidade |
+| `web-contracts`, *entry point* principal: remoção ou mudança incompatível | Módulos deixam de usar primeiro, depois o shell |
+| Angular e RxJS: *patch* ou *minor* | Shell primeiro |
+| Angular: *major* | Shell e módulos juntos |
+
+!!! warning "Só vale com a `ui` em `strictVersion: true`"
+    Em um módulo publicado sem isso, uma versão incompatível da `ui` exige publicar o shell e o módulo juntos: um dos lados receberia uma versão sem os componentes que importa, e o módulo não abriria.
+
 A divisão de responsabilidades entre o shell, os MFEs e as bibliotecas está em [Contratos Frontend](../architecture/frontend-contracts.md).
 
 ---
@@ -261,6 +282,7 @@ A divisão de responsabilidades entre o shell, os MFEs e as bibliotecas está em
         - `@source '../';` (apontando para a raiz de código-fonte do MFE)
         - `@layer utilities { @scope ([data-mfe='<id>']) { @tailwind utilities; } }` (escopa todas as classes utilitárias compiladas pelo MFE ao seu próprio atributo `data-mfe`, impedindo que classes base do MFE sobrescrevam variantes responsivas/de estado do `web-shell` ou de outros MFEs na cascata global)
     - **Overlays:** todo componente aberto por `MnvDrawerService` ou `MnvDialogService` também declara `host: { 'data-mfe': '<id>' }`, porque é montado diretamente no `document.body`. O mesmo vale para um `<ng-template>` aberto por esses serviços: cada elemento na raiz do template, seja um componente ou um elemento nativo, declara `data-mfe`.
+        - As classes do próprio painel do overlay são geradas pelo `web-shell`, e não pelo MFE. Por isso, o shell adota primeiro uma versão da `ui` que muda esses estilos ([ordem de atualização](#ordem-de-atualizacao)).
     - O MFE **não deve** importar `@import 'tailwindcss';` completo, `preflight`, `tokens.css`, fontes ou ícones nesse stylesheet federado, evitando duplicação de payload e conflitos com os estilos globais do Host.
 
 ### Exemplo de *wrapper* { #exemplo-de-wrapper }
