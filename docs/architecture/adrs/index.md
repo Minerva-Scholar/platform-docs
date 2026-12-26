@@ -6,7 +6,7 @@ Os **ADRs** registram decisões arquiteturais relevantes do projeto **Minerva-Sc
     - **O que entra:** o contexto, a escolha, o porquê, as alternativas descartadas e as consequências.
     - **O que não entra:** como aplicar a decisão (nomes, formatos, valores, rotas, passo a passo). Isso fica nos guias, e a ADR aponta para eles. Na dúvida, a pergunta é: *se isto mudar, mudamos de ideia ou só ajustamos um detalhe?*
     - **Padrões e exceções, não o que deriva deles:** uma ADR nunca precisa mudar porque surgiu um serviço, um repositório ou um tópico novo que segue o padrão.
-    - **Revisões:** a ADR só muda quando a decisão muda, com uma entrada no **sumário de revisões** no topo do documento. Uma ADR nova é criada apenas para um assunto novo ou uma substituição estrutural.
+    - **Revisões:** a ADR só muda quando a decisão muda, com uma entrada no **sumário de revisões** no topo do documento, da mais recente para a mais antiga. Uma ADR nova é criada apenas para um assunto novo ou uma substituição estrutural.
 
 ## Índice de ADRs
 
