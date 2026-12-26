@@ -383,6 +383,6 @@ Tokens semânticos: [ADR-0010](../architecture/adrs/0010-frontend-architecture-a
 !!! info "Decisão"
     - **Pacotes privados:** os pacotes `@minerva-scholar/*` vêm do GitHub Packages. O token pessoal (escopo `read:packages`) fica em `~/.npmrc`, fora dos repositórios. No Docker, ele entra exclusivamente como segredo do BuildKit (`--mount=type=secret,id=npmrc,target=/root/.npmrc`).
     - **Imagem:** apps e MFEs usam `Dockerfile` multi-stage, com build em `node` 22 Alpine e servidor estático em `nginx` Alpine.
-    - **`nginx.conf`:** expõe `/health` e serve `/remoteEntry.json` com `Cache-Control: no-cache, no-store, must-revalidate`, para que mudanças no `./Manifest` de um MFE valham no próximo recarregamento da aba ([Contratos Frontend](../architecture/frontend-contracts.md#federacao)).
+    - **`nginx.conf`:** expõe `/health` e serve `/remoteEntry.json` com `Cache-Control: no-cache, no-store, must-revalidate`, para que mudanças no `./Manifest` de um MFE valham no próximo recarregamento da aba ([Contratos Frontend](../architecture/frontend-contracts.md#federacao)). O `index.html` é servido com `Cache-Control: no-cache`, para que uma versão nova apareça no próximo carregamento. Um arquivo com extensão de recurso (`.js`, `.css`, fontes, imagens e `.json`) que não existe responde `404`, e não o `index.html`.
 
 Os workflows reutilizáveis de CI e de release dos repositórios web estão descritos em [CI/CD](../devops/ci-cd.md).
