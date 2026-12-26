@@ -70,7 +70,7 @@ Como usar cada contrato no código está em [Engenharia Frontend](../engineering
     - **Design System por compatibilidade:** a `@minerva-scholar/ui` e as bibliotecas visuais dela são compartilhadas quando a versão do shell atende à que o módulo declara. Quando não atende, o módulo carrega a própria versão.
     - **Cópia própria em cada módulo:** cada módulo usa sempre a própria cópia dos *secondary entry points* da `@minerva-scholar/web-contracts` (`/forms`, `/utils`, `/formatters` e `/validators`). Eles não têm tokens de injeção nem estado compartilhado, então versões diferentes não interferem entre si.
     - **O que não passa de uma versão para a outra:** um módulo com a própria versão da `ui` não recebe o que o shell configura nela, como as mensagens de validação. Por isso, cada módulo cuida das próprias mensagens.
-    - **Overlays:** os estilos do painel vêm sempre do shell, porque o overlay é montado fora da área do módulo. O conteúdo usa os estilos do módulo, e o comportamento vem da versão da `ui` que o módulo usa. Toasts e snackbars são inteiramente do shell.
+    - **Overlays:** os estilos do painel vêm sempre do shell, porque o overlay é montado fora da área do módulo. O conteúdo usa os estilos do módulo, e o comportamento vem da versão da `ui` que o módulo usa. Toasts e snackbars são inteiramente do shell. São overlays o *Drawer*, o *Dialog*, os menus, os *tooltips* e as listas dos campos de seleção.
 
 A ordem em que o shell e os módulos adotam cada tipo de mudança está em [Engenharia Frontend](../engineering/frontend.md#ordem-de-atualizacao).
 
