@@ -7,7 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
-| 2026-12-26 | A DLT passa a ter uma só partição. |
+| 2026-12-26 | A DLT passa a ter uma só partição. O consumo pode ser desligado por instância, para escalar separado do HTTP. |
 | 2026-12-26 | Definidos o repasse da identidade do usuário e a propagação dos erros nas chamadas entre serviços, e a separação entre client interno e externo. |
 | 2026-12-23 | A mensageria passa a ser usada só pelo starter, e o Kafka passa de obrigatório a recomendado: a decisão exige garantias, e não a ferramenta. O `X-Tenant-Id` deixa de existir ([ADR-0016](0016-installation-and-customization.md)). |
 | 2026-12-22 | Detalhada a comunicação assíncrona: eventos e comandos, um tópico por entidade (no lugar de um por evento), JSON sem registro de schemas, Outbox lida pelo próprio serviço, idempotência em tabela, DLT por consumidor, mensagens protegidas e código comum no starter. |
@@ -55,6 +55,7 @@ Com o isolamento estrito de schemas ([ADR-0004](0004-schema-per-service.md)), to
     - **JSON sem registro central de schemas:** o contrato é documentado e testado no repositório do serviço dono, sem mais um componente para manter.
     - **Transactional Outbox:** quem publica junto com uma mudança no próprio banco usa a Outbox, para que a mensagem nunca saia sem a mudança, nem o contrário. Uma tarefa do próprio serviço a lê. Uma ferramenta de captura de mudanças do banco foi descartada, porque o volume esperado não a justifica.
     - **Consumidores idempotentes:** cada um guarda as mensagens já processadas em uma tabela do próprio schema, na mesma transação do efeito. Um armazenamento externo ao banco foi descartado, porque não daria essa garantia.
+    - **Consumo no processo do serviço, desligável por instância:** o consumidor usa as mesmas regras de negócio e o mesmo banco do HTTP. Para escalar os dois separadamente, a instalação roda a mesma imagem em dois grupos, um deles com o consumo desligado. Uma aplicação separada para consumir foi descartada, porque cada serviço teria duas imagens para publicar e as regras de negócio precisariam ir para uma biblioteca comum.
     - **Falhas:** as novas tentativas ocorrem no próprio tópico, o que mantém a ordem. Esgotadas, a mensagem vai para uma **DLT (Dead Letter Topic)** de cada consumidor, para que a falha de um não afete os outros.
     - **Mensagens atrasadas:** não há proteção automática contra um evento que desfaz uma mudança mais recente, porque a resposta depende da regra de negócio. Cada consumidor avalia e trata o caso.
     - **Mensagens protegidas:** o conteúdo sensível pode ser criptografado, com uma chave secreta por tópico. Uma chave pública por consumidor foi descartada, porque obrigaria o produtor de um evento a conhecer todos os consumidores.

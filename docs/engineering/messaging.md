@@ -165,10 +165,21 @@ sequenceDiagram
 
 !!! info "Decisão"
     - **Um consumidor por serviço:** ele é identificado pelo nome técnico curto do serviço. Cada serviço recebe todas as mensagens do tópico, e as instâncias dele dividem o trabalho.
+    - **No mesmo processo do serviço:** o consumidor roda junto do HTTP, em threads próprias, e usa as mesmas regras de negócio e o mesmo banco. Não há uma aplicação separada para consumir.
     - **Confirmação depois de processar:** uma queda no meio do processamento faz a mensagem chegar de novo, e nunca se perder.
     - **Consumidor novo:** não conta com as mensagens publicadas antes de ele existir, mas pode recebê-las. Se precisar do passado, faz uma carga inicial pela API do serviço dono.
     - **Consumidor antes do produtor:** quando os dois são novos, o consumidor entra em uso primeiro, para não perder nenhuma mensagem.
     - **Tolerância:** o consumidor ignora campos que não conhece e eventos com `eventType` que não usa. Um comando com `eventType` desconhecido é inválido, porque ignorá-lo perderia o pedido.
+
+### Escalar o consumo { #escalar-o-consumo }
+
+O consumo e o HTTP dividem os recursos da instância. Quando um dos dois precisa de mais capacidade, a instalação muda só a configuração, sem alterar o código nem a imagem do serviço.
+
+!!! info "Decisão"
+    - **Consumo ligado por instância:** toda instância consome, a menos que a configuração dela desligue o consumo. Assim, o serviço pode rodar em [dois grupos](../architecture/installation.md#escalar-o-consumo), um para o HTTP e outro para o consumo.
+    - **Mensagens simultâneas por instância:** cada instância trata uma mensagem por tópico de cada vez. A configuração pode aumentar essa quantidade, o que ajuda quando o tratamento passa a maior parte do tempo esperando, como no envio de e-mails.
+    - **O limite é o paralelismo do tópico:** ele vale para a soma de todas as instâncias. Com paralelismo 3, tanto três instâncias com uma mensagem cada quanto uma instância com três já o atingem, e o que passar disso fica parado.
+    - **A ordem não muda:** as mensagens com a mesma chave continuam sendo tratadas uma de cada vez.
 
 ### Mensagens repetidas { #mensagens-repetidas }
 

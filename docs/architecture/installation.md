@@ -88,3 +88,29 @@ flowchart LR
     | Banco e mensageria | O servidor pode ser compartilhado. O banco, os tópicos e as credenciais são próprios de cada instalação |
 
 Compartilhar um servidor economiza recursos, mas uma queda ou uma atualização dele afeta todas as instalações que o usam.
+
+---
+
+## 5. Escalar o HTTP e o Consumo Separadamente { #escalar-o-consumo }
+
+Por padrão, cada instância de um serviço atende as requisições e consome as mensagens. Se uma carga grande de mensagens deixar as respostas lentas, a instalação pode dividir as instâncias do serviço em dois grupos, com a mesma imagem:
+
+```mermaid
+flowchart LR
+    G["gateway"] --> H["Grupo de HTTP<br/>consumo desligado"]
+    M["Mensageria"] --> C["Grupo de consumo<br/>consumo ligado"]
+    H --> B[("Banco do serviço")]
+    C --> B
+```
+
+!!! info "Decisão"
+    - **Grupo de HTTP:** tem o consumo desligado na configuração e é o único para onde o `gateway` encaminha as requisições.
+    - **Grupo de consumo:** mantém o consumo ligado. O servidor HTTP dele serve só para o *health check*.
+    - **Mesma versão e mesma configuração:** os dois grupos são atualizados juntos. Fora o consumo, só mudam a quantidade de instâncias e os recursos de cada uma.
+    - **Mensagens com falha:** são consultadas e [reprocessadas](../engineering/messaging.md#reprocessar-dlt) pelo grupo de HTTP, que por isso também precisa das chaves das [mensagens protegidas](../engineering/messaging.md#mensagens-protegidas).
+    - **Conexões do banco:** o limite do servidor precisa comportar a soma dos dois grupos. Cada mensagem tratada ao mesmo tempo pode ocupar uma conexão.
+
+!!! warning "Mantenha pelo menos uma instância consumindo"
+    Se todas as instâncias de um serviço tiverem o consumo desligado, as mensagens se acumulam no tópico e são apagadas no fim da retenção.
+
+A quantidade de mensagens que cada instância trata ao mesmo tempo também é configurável ([Mensageria](../engineering/messaging.md#escalar-o-consumo)). Aumentá-la costuma ser o primeiro passo, porque não exige outra instância.
