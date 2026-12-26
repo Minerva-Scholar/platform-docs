@@ -66,7 +66,11 @@ Como usar cada contrato no código está em [Engenharia Frontend](../engineering
 ## 5. Dependências Compartilhadas
 
 !!! info "Decisão"
-    Dependências centrais (`@angular/*`, `rxjs`, `@minerva-scholar/ui`, `@minerva-scholar/web-contracts`) são compartilhadas como *singletons* no Native Federation para garantir uma única instância de injeção de dependência e de Signals no navegador.
+    - **Instância única:** `@angular/*`, `rxjs` e o *entry point* principal da `@minerva-scholar/web-contracts` são compartilhados como *singletons*, para que a injeção de dependência, os Signals, a sessão e as notificações sejam os mesmos no shell e nos módulos.
+    - **Design System por compatibilidade:** a `@minerva-scholar/ui` e as bibliotecas visuais dela são compartilhadas quando a versão do shell atende à que o módulo declara. Quando não atende, o módulo carrega a própria versão.
+    - **Embutidos em cada módulo:** os *secondary entry points* da `@minerva-scholar/web-contracts` (`/forms`, `/utils`, `/formatters` e `/validators`) vão no bundle do módulo. Eles não têm tokens de injeção nem estado compartilhado, então versões diferentes não interferem entre si.
+    - **O que não passa de uma versão para a outra:** um módulo com a própria versão da `ui` não recebe o que o shell configura nela, como as mensagens de validação. Por isso, cada módulo cuida das próprias mensagens.
+    - **Overlays:** os estilos do painel vêm sempre do shell, porque o overlay é montado fora da área do módulo. O conteúdo usa os estilos do módulo, e o comportamento vem da versão da `ui` que o módulo usa. Toasts e snackbars são inteiramente do shell.
 
 ---
 

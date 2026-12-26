@@ -105,8 +105,11 @@ O motivo da fatia vertical e da direção de dependência está na [ADR-0011](..
 ## 7. Contratos, sessão e RBAC { #contratos-e-sessao }
 
 !!! info "Decisão"
-    - **Remote Native Federation:** cada MFE expõe exatamente `./Routes` e `./Manifest` em `federation.config.mjs` e compartilha as dependências centrais (`@angular/*`, `rxjs`, `@minerva-scholar/ui`, `@minerva-scholar/web-contracts`) como *singletons*.
-    - Os *secondary entry points* (`@minerva-scholar/web-contracts/formatters` e `/validators`) não exigem configuração adicional: o `shareAll` do Native Federation inclui *secondary entry points* por padrão (`includeSecondaries`), e `ignoreUnusedDeps` restringe o compartilhamento aos entry points efetivamente importados.
+    - **Remote Native Federation:** cada MFE expõe exatamente `./Routes` e `./Manifest` em `federation.config.mjs`. O compartilhamento de cada dependência é:
+        - `@angular/*`, `rxjs` e `@minerva-scholar/web-contracts`: *singleton* com `strictVersion: false`.
+        - `@minerva-scholar/ui`, `ng-primitives`, `@tanstack/angular-table` e `tailwind-merge`: *singleton* com `strictVersion: true`. Se a versão do shell não atender à declarada pelo MFE, ele carrega a própria. As quatro seguem a mesma regra, porque a `ui` depende das outras três.
+        - `@minerva-scholar/web-contracts/forms`, `/utils`, `/formatters` e `/validators`: em `skip`, para irem no bundle do MFE.
+    - **Faixa de versão da `ui`:** nas versões `0.x`, `^0.6.1` não aceita a `0.7.0`. Uma nova *minor* da `ui` no shell, portanto, isola os MFEs que ainda não a adotaram. A comparação usa a faixa declarada no `package.json` do MFE, e não a versão instalada. Por isso, a faixa começa na menor versão que tem tudo o que o MFE usa: quem usa algo novo da `0.6.2` declara `^0.6.2`, e não `^0.6.1`.
     - **`./Manifest` estritamente declarativo:** `MFE_MANIFEST: MfeModuleDescriptor` é exportado como `MFE_MANIFEST` ou `default`, assim como `./Routes` exporta `routes` ou `default`. Ele importa apenas tipos de `@minerva-scholar/web-contracts` e constantes puras de rota e de escopo, sem componentes nem serviços. As constantes podem ser compartilhadas com o `app.routes.ts` do MFE, para que os dois não divirjam.
     - **`app.config.ts` minimalista:** o MFE não registra mocks de sessão nem de notificação em runtime, porque sua execução depende do `web-shell`.
     - **Sessão:** o `accessToken` fica apenas em memória e o `refreshToken` em `localStorage`, sob responsabilidade exclusiva do `web-shell`.
@@ -216,7 +219,7 @@ export const MFE_MANIFEST: MfeModuleDescriptor = {
 
 ### Usar formatadores e validadores { #formatadores-e-validadores }
 
-Para evitar duplicação de regras de exibição e validação de dados brasileiros entre o `web-shell` e os MFEs, o `@minerva-scholar/web-contracts` expõe dois *secondary entry points*, importados separadamente do entry point principal.
+Para evitar duplicação de regras de exibição e validação de dados brasileiros entre o `web-shell` e os MFEs, o `@minerva-scholar/web-contracts` expõe os *secondary entry points* `/formatters` e `/validators`, importados separadamente do *entry point* principal.
 
 !!! info "Decisão"
     - **Critério de entrada:** só são promovidos ao pacote utilitários transversais a 2+ aplicações, puros e determinísticos, sem dependência visual e independentes de DTOs de um único microsserviço. Máscaras interativas de digitação pertencem ao `@minerva-scholar/ui`.

@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-12-26 | O Design System deixa de exigir uma única instância: o módulo com uma versão incompatível com a do shell carrega a própria. |
 | 2026-12-23 | O tema por instituição deixa de depender do `tenant_id`, que não existe mais ([ADR-0016](0016-installation-and-customization.md)). |
 
 ## Contexto
@@ -48,7 +49,8 @@ Para a camada web em **Angular**, precisamos definir:
 
     - O `web-shell` é o único responsável pela sessão. Os módulos recebem o estado autenticado por contrato e não reimplementam autenticação.
     - Um módulo nunca importa código de outro. Eles se comunicam por rotas e por contratos explícitos.
-    - As dependências centrais são compartilhadas em uma única instância, para não duplicar o runtime no navegador.
+    - O Angular, o RxJS e os contratos (`web-contracts`) são compartilhados em uma única instância, porque a sessão, a navegação e a injeção de dependência precisam ser as mesmas no shell e nos módulos.
+    - O Design System é compartilhado enquanto as versões são compatíveis. Um módulo com uma versão incompatível com a do shell carrega a própria, para que uma mudança incompatível no Design System não obrigue a publicar o shell e todos os módulos juntos.
 
 A divisão de responsabilidades está em [Contratos Frontend](../frontend-contracts.md), e as regras de código, em [Engenharia Frontend](../../engineering/frontend.md).
 
@@ -61,4 +63,5 @@ A divisão de responsabilidades está em [Contratos Frontend](../frontend-contra
     - Theming pronto desde a base para Light/Dark Mode e preparado para um tema por instituição.
 - **Negativas:**
     - Maior sobrecarga operacional de múltiplos repositórios, pipelines de CI/CD e versionamento sincronizado de versões *major* do Angular entre `web-shell` e MFEs.
-    - Exige disciplina no compartilhamento de estilos/tokens do Tailwind v4 entre Shell e MFEs e no versionamento compatível de `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`.
+    - Exige disciplina no compartilhamento de estilos/tokens do Tailwind v4 entre Shell e MFEs e na ordem em que eles adotam cada versão de `@minerva-scholar/ui` e `@minerva-scholar/web-contracts`.
+    - Enquanto um módulo e o shell usam versões incompatíveis do Design System, o navegador baixa as duas, e os componentes do módulo seguem com o comportamento da versão dele.
