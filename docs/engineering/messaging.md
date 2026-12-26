@@ -3,7 +3,9 @@
 Este guia reúne as regras e os fluxos para publicar e consumir mensagens nos microsserviços do **Minerva-Scholar**. O porquê das decisões fica na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
 
 !!! info "Decisão"
-    O código comum fica no `minerva-service-starter` e só é ativado nos serviços que usam mensageria: envelope, publicação, *Outbox*, consumo, idempotência, novas tentativas, DLT e criptografia. O serviço escreve apenas os próprios contratos e o que fazer com cada mensagem.
+    O código comum fica no `minerva-service-starter-messaging`, um módulo do repositório do starter que só os serviços que usam mensageria declaram: envelope, publicação, *Outbox*, consumo, idempotência, novas tentativas, DLT e criptografia. O serviço escreve apenas os próprios contratos e o que fazer com cada mensagem.
+
+    O que é comum a qualquer ferramenta fica separado do código da ferramenta, cada um em um módulo. O serviço declara só o `minerva-service-starter-messaging`, que traz os dois, e o código dele não tem acesso à ferramenta.
 
 ---
 
@@ -21,7 +23,7 @@ Este guia reúne as regras e os fluxos para publicar e consumir mensagens nos mi
 
     A mesma mensagem pode ser entregue mais de uma vez. Isso não é um problema da ferramenta: quem consome [trata a repetição](#mensagens-repetidas).
 
-    Nenhum serviço do Minerva usa a ferramenta diretamente nem depende dela: todos publicam e consomem só pelo starter. Um serviço de uma instituição que não possa usá-lo, por ser de outra linguagem, segue o mesmo contrato das mensagens. Outra ferramenta com as mesmas garantias pode ser acrescentada nele, sem mudar os serviços nem o formato das mensagens. O porquê está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
+    Nenhum serviço do Minerva usa a ferramenta diretamente nem depende dela: todos publicam e consomem só pelo starter. Um serviço de uma instituição que não possa usá-lo, por ser de outra linguagem, segue o mesmo contrato das mensagens. Outra ferramenta com as mesmas garantias pode ser acrescentada no starter, em outro módulo, sem mudar os serviços nem o formato das mensagens. Cada instalação escolhe a sua na configuração. O porquê está na [ADR-0006](../architecture/adrs/0006-hybrid-communication.md).
 
 ---
 

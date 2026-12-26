@@ -81,7 +81,7 @@ flowchart LR
 
 !!! info "Decisão"
     - **CI (`develop` e PRs):** executa `./mvnw verify` via `java-library-ci.yml`.
-    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>`):** via `java-library-release.yml`, define a versão `X.Y.Z` no `pom.xml` (que fica em `-SNAPSHOT` na `develop`), executa `./mvnw deploy` publicando o artefato no **GitHub Packages** (`org.minervascholar:minerva-service-starter:X.Y.Z`) com `GITHUB_TOKEN` e cria a tag Git `vX.Y.Z`.
+    - **CD (merge de PR `develop` → `main` com título `[vX.Y.Z] <tipo>(<escopo opcional>): <descrição>`):** via `java-library-release.yml`, define a versão `X.Y.Z` em todos os módulos (que ficam em `-SNAPSHOT` na `develop`), executa `./mvnw deploy` publicando os módulos no **GitHub Packages**, todos com a mesma versão (ex.: `org.minervascholar:minerva-service-starter:X.Y.Z`), com `GITHUB_TOKEN` e cria a tag Git `vX.Y.Z`.
 
 ---
 
