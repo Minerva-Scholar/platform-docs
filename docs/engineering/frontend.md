@@ -53,6 +53,7 @@ As versões exatas ficam no `package.json` de cada repositório. A escolha da st
         - O limite vale para todos os repositórios web, inclusive a `web-ui`.
     - **APIs de navegador:** acessos a APIs de navegador são protegidos com guardas SSR (`isPlatformBrowser` / `DOCUMENT`), e as limpezas são registradas via `DestroyRef`.
     - **Comentários:** o código se explica por bons nomes, funções coesas e fluxo direto. Comentários só em casos raros, para registrar um *porquê* não óbvio (contorno de limitação externa ou invariante crítica), nunca para narrar o que o código faz.
+    - **Formatação:** o Prettier formata o código, com a mesma configuração (`.prettierrc` e `.prettierignore`) em todos os repositórios web. Os arquivos Markdown ficam de fora. `pnpm format` formata, e `pnpm format:check` confere, também no CI.
 
 ---
 
@@ -373,7 +374,7 @@ Tokens semânticos: [ADR-0010](../architecture/adrs/0010-frontend-architecture-a
 !!! info "Decisão"
     - **Constantes nomeadas:** valores reutilizados nos cenários são declarados como constantes (`const ...`) no topo de cada `.spec.ts`, em vez de literais espalhados.
     - **Erros RFC 9457:** as asserções validam `status`, `Content-Type` (`application/problem+json`), `type` exato e a presença dos dados dinâmicos esperados em `detail`, sem acoplar à frase literal e sem vazamento de detalhes internos em respostas `500`.
-    - **Antes de commitar:** `pnpm test` e `pnpm build` executam sem erros.
+    - **Antes de commitar:** `pnpm format:check`, `pnpm test` e `pnpm build` executam sem erros.
 
 ---
 
