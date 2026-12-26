@@ -261,7 +261,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 !!! info "Decisão"
     - **Borda única:** todo tráfego externo passa pelo `edge` (`:8080`). Nenhum serviço publica porta; no compose local, só o banco de dados publica a própria porta, para acesso direto. O `edge` encaminha as rotas do provedor de identidade a ele e as rotas de API ao `gateway`, que:
         - encaminha `/<service>/**` aos serviços da lista recebida por variáveis de ambiente, sem nenhum serviço escrito no código;
-        - remove os cabeçalhos `X-User-*` e `X-Account-Type` enviados pelo cliente;
+        - remove os cabeçalhos `X-User-*` e `X-Account-Type` enviados pelo cliente, antes de qualquer outra etapa;
         - bloqueia rotas `/internal/` com `403`;
         - valida o JWT RS256 via JWKS em cache;
         - aplica a política de acesso publicada pelo serviço, verificando os escopos (permissões e perfis em cache na memória por 60 s);

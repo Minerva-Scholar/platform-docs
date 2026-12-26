@@ -311,7 +311,7 @@ sequenceDiagram
 
 ### Cabeçalhos propagados pelo `gateway`
 
-O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e os preenche exclusivamente após validação do JWT:
+O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo, antes de qualquer outra etapa, e os preenche exclusivamente após validação do JWT:
 
 | Cabeçalho | Origem | Exemplo |
 | --- | --- | --- |
