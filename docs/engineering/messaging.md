@@ -136,7 +136,9 @@ O `payload` de uma mensagem protegida tem só dois campos: `keyId`, o identifica
 !!! info "Decisão"
     - **Com mudança no banco:** a mensagem é gravada na *Transactional Outbox*, na mesma transação da mudança. Publicar sem a *Outbox* dentro de uma transação de banco é proibido: a mensagem poderia sair sem a mudança ser gravada, ou o contrário.
     - **Sem mudança no banco:** o serviço publica na hora, sem a *Outbox*.
-    - **Serviço sem banco com a mensageria fora do ar:** não há onde guardar a mensagem para depois. Por padrão, ele responde que está indisponível e pede para tentar mais tarde (`503`, conforme [Engenharia Backend](backend.md#erros-rfc-9457)), como na recuperação de senha do `auth-service`. Outra resposta é uma exceção, avaliada caso a caso ([Autenticação e Autorização](../architecture/auth-flow.md), seção 3).
+    - **Serviço sem banco com a mensageria fora do ar:** não há onde guardar a mensagem para depois. Por padrão, ele responde que está indisponível e pede para tentar mais tarde (`503`, conforme [Engenharia Backend](backend.md#erros-rfc-9457)), como na recuperação de senha do `auth-service`.
+    - **Publicação na hora sem confirmação a tempo:** a resposta também é `503`, porque não há como saber se a mensagem saiu.
+    - **Exceções ao `503`:** são avaliadas caso a caso. Na recuperação de senha, por exemplo, um erro no momento da publicação revelaria que a conta existe ([Autenticação e Autorização](../architecture/auth-flow.md), seção 3).
     - **`eventId`:** é gerado uma única vez, por quem publica, e se mantém em uma nova publicação da mesma mensagem.
 
 ### *Transactional Outbox* { #outbox }
