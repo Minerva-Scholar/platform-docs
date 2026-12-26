@@ -321,6 +321,7 @@ O `gateway` **sempre remove** esses cabeçalhos caso venham do cliente externo e
 | `X-User-Profiles` | Perfis do usuário, separados por espaço | `profile:<area>:<funcao> profile:<funcao>` |
 
 - As permissões (escopos) não são enviadas aos serviços.
+- Quando um serviço chama outro durante a requisição, ele repassa esses cabeçalhos, para que o serviço chamado também saiba quem é o usuário ([Engenharia Backend](../engineering/backend.md#contratos-http)).
 - Os perfis não são filtrados por serviço, porque pertencem ao usuário como um todo. Uma mudança de perfil passa a valer quando o cache expira.
 - Todo perfil tem o prefixo `profile:`, no formato `profile:<area>:<funcao>` ou `profile:<funcao>`.
 

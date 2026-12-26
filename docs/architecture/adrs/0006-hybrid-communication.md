@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-12-26 | Definido o repasse da identidade do usuário nas chamadas entre serviços. |
 | 2026-12-23 | A mensageria passa a ser usada só pelo starter, e o Kafka passa de obrigatório a recomendado: a decisão exige garantias, e não a ferramenta. O `X-Tenant-Id` deixa de existir ([ADR-0016](0016-installation-and-customization.md)). |
 | 2026-12-22 | Detalhada a comunicação assíncrona: eventos e comandos, um tópico por entidade (no lugar de um por evento), JSON sem registro de schemas, Outbox lida pelo próprio serviço, idempotência em tabela, DLT por consumidor, mensagens protegidas e código comum no starter. |
 | 2026-12-12 | O `gateway` passa a enviar `X-User-Profiles` no lugar de `X-User-Scope` e a aplicar a autorização na borda ([ADR-0013](0013-edge-authentication-and-authorization.md)). |
@@ -30,6 +31,7 @@ Com o isolamento estrito de schemas ([ADR-0004](0004-schema-per-service.md)), to
     - **Contrato único:** todos os serviços usam o mesmo formato de erro (**RFC 9457**), a mesma paginação (`0`-based, alinhada ao Spring Data) e a mesma propagação de identidade e de rastreio. A conversão da paginação para a interface é do frontend.
     - **Versão na URI, por serviço:** cada serviço evolui a própria API sem coordenar com os demais, e o `gateway` encaminha sem *path rewrite*.
     - **Identidade validada na borda:** o `gateway` valida o token e informa o usuário aos serviços ([ADR-0009](0009-identity-and-rbac.md) e [ADR-0013](0013-edge-authentication-and-authorization.md)).
+    - **Identidade repassada entre serviços:** o serviço que chama outro durante a requisição repassa a identidade do usuário nos mesmos cabeçalhos que o `gateway` envia. Colocar esses dados no contrato de cada rota foi descartado: eles já vêm do token, e cada contrato teria de repeti-los.
 
     ### 2. Comunicação assíncrona (mensageria)
 

@@ -7,6 +7,7 @@
 
 | Data | Resumo |
 | --- | --- |
+| 2026-12-26 | Os serviços também recebem os cabeçalhos de identidade de outros serviços do Minerva ([ADR-0006](0006-hybrid-communication.md)). |
 | 2026-12-13 | Registrada a exceção do compose local, em que o PostgreSQL publica a própria porta para acesso direto ao banco durante o desenvolvimento. |
 
 ## Contexto
@@ -42,7 +43,7 @@ Verificar permissão é responsabilidade da borda. O serviço deve aplicar só a
 
     ### 4. Confiança garantida pela rede
 
-    - O serviço confia nos cabeçalhos de identidade enviados pelo `gateway`, sem verificá-los de novo. O `gateway` sempre remove os que vêm do cliente.
+    - O serviço confia nos cabeçalhos de identidade que recebe do `gateway` ou de outro serviço do Minerva, sem verificá-los de novo. O `gateway` sempre remove os que vêm do cliente.
     - O `gateway` é o único caminho de entrada, e nenhum serviço publica porta. **Exceção:** no compose local, o banco de dados publica a própria porta, para acesso direto durante o desenvolvimento.
 
 O fluxo, a classificação das rotas e a renovação da política estão em [Autenticação e Autorização](../auth-flow.md). Como declarar o acesso está em [Engenharia Backend](../../engineering/backend.md#declarar-o-acesso).

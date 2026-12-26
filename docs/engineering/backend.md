@@ -174,6 +174,7 @@ O porquê está na [ADR-0016](../architecture/adrs/0016-installation-and-customi
     - Rotas com prefixo `/<service>/v1/...`, encaminhadas pelo `gateway` sem *path rewrite*. Uma versão nova só é criada em uma mudança incompatível.
     - `POST` de criação retorna `201 Created` com header `Location` relativo, gerado com `Locations.of(<Recurso>Controller.class, c -> c.findById(id))` do starter a partir da rota do `GET` do recurso criado, sem montar o caminho em texto.
     - Toda chamada HTTP de saída define os timeouts de conexão (`connect`) e de leitura (`read`), inclusive o encaminhamento do `gateway` aos serviços. As esperas de um serviço pelas próprias dependências, como o banco e outros serviços, são curtas o bastante para ele responder antes de o `gateway` desistir, porque é o serviço que sabe o que falhou.
+    - **Usuário logado fora do contrato:** os dados de quem está logado nunca são parâmetro nem campo de uma requisição entre serviços, porque já vão nos cabeçalhos. O id de um usuário só faz parte do contrato quando ele é o alvo da operação, e não quem a pediu, como em uma consulta à conta de outra pessoa.
     - Uma escrita que causaria problema se fosse repetida, como criar o mesmo registro duas vezes, exige o cabeçalho `Idempotency-Key`.
     - **Documentação OpenAPI:** gerada pelo starter, sem configuração no serviço. Com o profile `dev`, a especificação de cada versão da API fica em `/<service>/docs/openapi/v<N>` e o Swagger UI em `/<service>/docs/swagger-ui`, com os escopos do `@RequireScope` em cada operação. Sem o profile `dev`, esses caminhos não existem. Um serviço com mais de uma versão da API declara as versões em `minerva.openapi.api-versions` (padrão `v1`).
         - As rotas `/internal/` ficam fora da especificação.
@@ -288,7 +289,7 @@ public TokenResponse login(@Valid @RequestBody LoginRequest request) {
 
 ### Usar o contexto do usuário { #contexto-do-usuario }
 
-O `minerva-service-starter` resolve o contexto a partir dos cabeçalhos enviados pelo `gateway`, sem que o serviço precise conhecer JWT, JWKS ou o provedor de identidade.
+O `minerva-service-starter` resolve o contexto a partir dos cabeçalhos enviados pelo `gateway` e repassados entre os serviços, sem que o serviço precise conhecer JWT, JWKS ou o provedor de identidade.
 
 Para regras de tipo de conta (`STUDENT` / `STAFF`), posse de recurso ou personalização por perfil, o controller recebe o `RequestContext`:
 
