@@ -389,5 +389,7 @@ A telemetria dos serviços está descrita em [Observabilidade](../devops/observa
 
 !!! info "Decisão"
     - Os testes de integração usam a ferramenta de mensageria real em container, com uma classe base do starter, como já ocorre com o banco de dados ([Engenharia Backend](backend.md#testes)).
+    - As classes base ficam no `minerva-service-starter-messaging-test`, que o serviço declara só para os testes. Há uma para serviços com banco e outra para serviços sem banco.
+    - Cada teste vê só as mensagens publicadas desde o início dele. Por isso, os testes de mensageria de um serviço não rodam em paralelo.
     - A limpeza do banco entre os testes preserva toda tabela cujo nome começa com `flyway_schema_history`. Sem o histórico, o starter tentaria criar de novo uma tabela que já existe.
     - Os testes do serviço dono de um tópico usam os JSONs de exemplo do contrato ([Onde o contrato é documentado](#documentacao-do-contrato)).
