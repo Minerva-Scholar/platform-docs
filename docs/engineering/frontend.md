@@ -332,6 +332,10 @@ O motivo de cada MFE levar os próprios estilos está em [Contratos Frontend](..
 
 !!! info "Decisão"
     - **Cores:** apenas tokens semânticos de `@minerva-scholar/ui/styles/theme.css`, nunca cores literais do Tailwind.
+    - **A interface informa, não conduz:** os textos dizem o que a tela contém, o estado atual ou o que aconteceu. Nunca tentam prever nem recomendar o próximo passo de um fluxo.
+        - As ações disponíveis aparecem nos próprios controles (botão, menu, campo), e as explicações de funcionamento ficam só nos componentes próprios para isso, como a dica de um campo.
+        - A descrição de uma página diz o que ela contém (por exemplo, "Dados cadastrais e vínculos institucionais das pessoas."), e não o que fazer nela.
+        - Quando só existe uma forma de continuar o fluxo, o texto pode dizê-la: "Tente novamente" em um erro, "Selecione um edifício primeiro" em um campo que depende de outro.
     - **Ação `Cancelar`:** com aparência destrutiva. A exceção é a janela que confirma uma ação destrutiva (como excluir): nela, o `Cancelar` tem aparência secundária, para só a ação destrutiva ficar em destaque.
     - **Ações em linhas de tabela e cards** (`Abrir`, `Editar` etc.): aparência secundária, nunca sem fundo, para preservar o contraste.
     - **Formulários de cadastro e edição do domínio:** a página que não é um formulário (por exemplo, uma listagem) abre o formulário em um *Drawer*, com os switches de status por último. A página que já é o próprio formulário (por exemplo, o perfil do usuário) edita os dados nela mesma, sem *Drawer*.
