@@ -379,6 +379,7 @@ Aqui o dono do contrato é quem executa, então a ordem se inverte.
     - **Logs:** durante o processamento, o `correlationId` aparece nos logs como `requestId`. Assim, a mesma busca mostra a requisição e tudo o que ela causou nos outros serviços.
     - **Painéis de observabilidade:** mostram o atraso dos consumidores, as mensagens na DLT e as mensagens pendentes na *Outbox*.
     - **DLT:** cada envio para a DLT gera um log de erro com o tópico, o `eventId` e o motivo.
+    - **Health check:** a mensageria não entra nele. Sem ela, o serviço continua atendendo as operações que não publicam na hora, e um `503` o faria parecer fora do ar.
 
 A telemetria dos serviços está descrita em [Observabilidade](../devops/observability.md).
 

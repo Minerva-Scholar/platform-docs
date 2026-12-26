@@ -251,7 +251,7 @@ A convenção é da [ADR-0006](../architecture/adrs/0006-hybrid-communication.md
 
 !!! info "Decisão"
     - Todo serviço expõe `GET /<service>/health`, público no `gateway`.
-    - A resposta usa o `HealthResponse` do starter: `200` com `UP`, ou `503` com `DEGRADED` e o mapa de dependências.
+    - A resposta usa o `HealthResponse` do starter: `200` com `UP`, ou `503` com `DEGRADED` e o mapa de dependências. A mensageria não entra no mapa ([Mensageria](messaging.md#observabilidade)).
     - A resposta nunca expõe variáveis de ambiente.
 
 ---
